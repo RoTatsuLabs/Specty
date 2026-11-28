@@ -91,6 +91,12 @@ object AuthenticityAnalyzer {
         )
     }
 
+    /** Says so when the file name names a codec other than the one the file holds. */
+    fun withFormat(report: AuthenticityReport, info: AudioInfo): AuthenticityReport {
+        val extension = FormatCheck.wrongExtension(info.displayName, info.codec) ?: return report
+        return report.copy(notes = listOf(Note(NoteKey.WRONG_EXTENSION, extension, Codecs.displayName(info.codec))) + report.notes)
+    }
+
     /** A stored checksum settles it: a mismatch means damaged audio whatever the spectrum shows. */
     fun withChecksum(report: AuthenticityReport, result: FlacChecksum.Result?): AuthenticityReport = when (result) {
         FlacChecksum.Result.MISMATCH -> report.copy(

@@ -520,6 +520,7 @@
     <string name="note_content_reaches">Konten mencapai sekitar %1$s kHz. Tidak ada tanda sumber lossy atau hasil upsampling.</string>
     <string name="note_checksum_ok">Audio cocok dengan checksum yang tersimpan di file, jadi masih utuh.</string>
     <string name="note_checksum_mismatch">Audio tidak cocok dengan checksum yang tersimpan di file. File ini rusak, terpotong, atau diedit setelah di-encode.</string>
+    <string name="note_wrong_extension">Nama file berakhiran .%1$s, tetapi isinya audio %2$s.</string>
     <string name="verdict_damaged">Rusak</string>
     <string name="verdict_head_damaged">Rusak, audio tidak cocok dengan checksum-nya</string>
     <string name="hl_verdict_damaged">rusak</string>

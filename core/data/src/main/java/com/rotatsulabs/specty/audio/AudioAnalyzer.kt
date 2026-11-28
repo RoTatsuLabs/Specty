@@ -82,7 +82,10 @@ class AudioAnalyzer(
                     val upsample = if (info.isLossy || info.isDolbyAtmos) null else UpsampleEvidence.scan(pcm) { ensureActive() }
                     val checksum = FlacIntegrity.check(context, uri, info, pcm)
                     val authenticity = AuthenticityAnalyzer.withChecksum(
-                        AuthenticityAnalyzer.reassure(AuthenticityAnalyzer.assess(info, out.auth, levels.effectiveBitDepth, upsample), info),
+                        AuthenticityAnalyzer.withFormat(
+                            AuthenticityAnalyzer.reassure(AuthenticityAnalyzer.assess(info, out.auth, levels.effectiveBitDepth, upsample), info),
+                            info,
+                        ),
                         checksum,
                     )
                     AnalysisResult(uri, info, levels, authenticity, out.spectrogram, decoded)

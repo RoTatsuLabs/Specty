@@ -76,6 +76,7 @@ fun noteText(n: Note): String {
         NoteKey.CONTENT_REACHES -> stringResource(R.string.note_content_reaches, a[0])
         NoteKey.CHECKSUM_OK -> stringResource(R.string.note_checksum_ok)
         NoteKey.CHECKSUM_MISMATCH -> stringResource(R.string.note_checksum_mismatch)
+        NoteKey.WRONG_EXTENSION -> stringResource(R.string.note_wrong_extension, a[0], a[1])
         NoteKey.VERDICTS_DIFFER -> stringResource(R.string.hl_verdicts_differ, verdictPhrase(a[0]), verdictPhrase(a[1]))
         NoteKey.MORE_TOP_END -> stringResource(R.string.hl_more_top_end, a[0], a[1], a[2], a[3])
         NoteKey.B_REACHES_TOP -> stringResource(R.string.hl_b_reaches_top, a[0])

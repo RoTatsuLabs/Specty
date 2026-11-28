@@ -520,6 +520,7 @@
     <string name="note_content_reaches">內容延伸至約 %1$s kHz。沒有跡象顯示來源是有損音訊或經過升頻取樣。</string>
     <string name="note_checksum_ok">音訊與檔案中儲存的校驗碼一致，表示它完好無損。</string>
     <string name="note_checksum_mismatch">音訊與檔案中儲存的校驗碼不一致。它在編碼後被損毀、截斷或編輯過。</string>
+    <string name="note_wrong_extension">檔名以 .%1$s 結尾，但實際內容是 %2$s 音訊。</string>
     <string name="verdict_damaged">已損毀</string>
     <string name="verdict_head_damaged">已損毀，音訊與其校驗碼不一致</string>
     <string name="hl_verdict_damaged">已損毀</string>

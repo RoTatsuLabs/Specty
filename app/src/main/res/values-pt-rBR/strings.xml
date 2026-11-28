@@ -538,6 +538,7 @@
     <string name="note_content_reaches">O conteúdo chega a cerca de %1$s kHz. Nada indica uma fonte com perdas ou upsampling.</string>
     <string name="note_checksum_ok">O áudio corresponde à soma de verificação guardada no arquivo, então está intacto.</string>
     <string name="note_checksum_mismatch">O áudio não corresponde à soma de verificação guardada no arquivo. Ele foi danificado, cortado ou editado depois de codificado.</string>
+    <string name="note_wrong_extension">O nome do arquivo termina em .%1$s, mas ele contém áudio %2$s.</string>
     <string name="verdict_damaged">Danificado</string>
     <string name="verdict_head_damaged">Danificado, o áudio não corresponde à soma de verificação</string>
     <string name="hl_verdict_damaged">danificado</string>

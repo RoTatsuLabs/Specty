@@ -19,6 +19,7 @@ class NotesTest {
         NoteKey.CONTENT_REACHES to 1,
         NoteKey.CHECKSUM_OK to 0,
         NoteKey.CHECKSUM_MISMATCH to 0,
+        NoteKey.WRONG_EXTENSION to 2,
         NoteKey.VERDICTS_DIFFER to 2, NoteKey.MORE_TOP_END to 4, NoteKey.B_REACHES_TOP to 1, NoteKey.A_REACHES_TOP to 1,
         NoteKey.MORE_DYNAMIC to 3, NoteKey.LOUDER to 2, NoteKey.MORE_CLIPPING to 1, NoteKey.ALMOST_SAME to 0,
     )
