@@ -107,7 +107,7 @@ class BatchScanService : Service() {
                         withContext(Dispatchers.IO) { cache.save(key, result, publish = false) }
                     }
                     result.authenticity.verdict.let {
-                        it == Verdict.LOSSY_SOURCE || it == Verdict.UPSAMPLED || it == Verdict.POSSIBLE_LOSSY_SOURCE
+                        it == Verdict.LOSSY_SOURCE || it == Verdict.UPSAMPLED || it == Verdict.POSSIBLE_LOSSY_SOURCE || it == Verdict.DAMAGED
                     }
                 },
                 gate = { waitUntilSafe(queue.size) },

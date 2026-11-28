@@ -480,6 +480,7 @@ private fun VerdictCard(report: AuthenticityReport) {
         Verdict.LOSSY_CODEC -> Quad(scheme.surfaceContainerHigh, scheme.onSurface, Icons.Rounded.Info, stringResource(R.string.verdict_head_codec))
         Verdict.DOLBY_ATMOS -> Quad(scheme.inverseSurface, scheme.inverseOnSurface, Icons.Rounded.SurroundSound, stringResource(R.string.verdict_atmos))
         Verdict.INCONCLUSIVE -> Quad(scheme.surfaceContainerHigh, scheme.onSurface, Icons.Rounded.Info, stringResource(R.string.verdict_head_inconclusive))
+        Verdict.DAMAGED -> Quad(scheme.errorContainer, scheme.onErrorContainer, Icons.Rounded.Warning, stringResource(R.string.verdict_head_damaged))
     }
     var popped by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {

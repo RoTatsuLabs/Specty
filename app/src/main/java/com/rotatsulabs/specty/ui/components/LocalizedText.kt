@@ -74,6 +74,8 @@ fun noteText(n: Note): String {
         NoteKey.RISING_NOISE -> stringResource(R.string.note_rising_noise)
         NoteKey.SIXTEEN_BIT_FILE -> stringResource(R.string.note_sixteen_bit_file)
         NoteKey.CONTENT_REACHES -> stringResource(R.string.note_content_reaches, a[0])
+        NoteKey.CHECKSUM_OK -> stringResource(R.string.note_checksum_ok)
+        NoteKey.CHECKSUM_MISMATCH -> stringResource(R.string.note_checksum_mismatch)
         NoteKey.VERDICTS_DIFFER -> stringResource(R.string.hl_verdicts_differ, verdictPhrase(a[0]), verdictPhrase(a[1]))
         NoteKey.MORE_TOP_END -> stringResource(R.string.hl_more_top_end, a[0], a[1], a[2], a[3])
         NoteKey.B_REACHES_TOP -> stringResource(R.string.hl_b_reaches_top, a[0])
@@ -98,6 +100,7 @@ private fun verdictPhrase(name: String): String = stringResource(
         Verdict.LOSSY_CODEC -> R.string.hl_verdict_lossy_codec
         Verdict.DOLBY_ATMOS -> R.string.hl_verdict_atmos
         Verdict.INCONCLUSIVE -> R.string.hl_verdict_inconclusive
+        Verdict.DAMAGED -> R.string.hl_verdict_damaged
     },
 )
 

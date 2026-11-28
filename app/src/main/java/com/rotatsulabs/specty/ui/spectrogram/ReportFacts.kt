@@ -36,6 +36,7 @@ object ReportFacts {
         Verdict.LOSSY_CODEC -> "Lossy format"
         Verdict.DOLBY_ATMOS -> "Dolby Atmos"
         Verdict.INCONCLUSIVE -> "Inconclusive"
+        Verdict.DAMAGED -> "Damaged audio"
     }
 
     /** Short facts about the file, in reading order. */

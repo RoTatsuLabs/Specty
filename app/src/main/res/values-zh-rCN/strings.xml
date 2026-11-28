@@ -518,6 +518,11 @@
     <string name="note_rising_noise">24 kHz 以上的频谱向频带顶端上升。这是噪声整形（如由 DSD 转换的 PCM），并非音乐，因此不计为内容。</string>
     <string name="note_sixteen_bit_file">该文件存储的是 16 位采样，因此无论采样率多高，都不是 Hi-Res。</string>
     <string name="note_content_reaches">内容延伸至约 %1$s kHz。没有迹象表明来源是有损音频或经过升采样。</string>
+    <string name="note_checksum_ok">音频与文件中保存的校验和一致，说明它完好无损。</string>
+    <string name="note_checksum_mismatch">音频与文件中保存的校验和不一致。它在编码后被损坏、截断或编辑过。</string>
+    <string name="verdict_damaged">已损坏</string>
+    <string name="verdict_head_damaged">已损坏，音频与其校验和不一致</string>
+    <string name="hl_verdict_damaged">已损坏</string>
     <string name="verdict_head_rolloff">高频逐渐衰减</string>
     <string name="verdict_short_rolloff">衰减</string>
     <string name="hl_verdict_rolloff">高频逐渐衰减</string>

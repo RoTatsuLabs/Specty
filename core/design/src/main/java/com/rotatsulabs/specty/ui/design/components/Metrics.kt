@@ -75,7 +75,7 @@ data class VerdictStyle(val label: String, val container: Color, val content: Co
 fun verdictColors(verdict: Verdict, s: ColorScheme): Pair<Color, Color>? = when (verdict) {
     Verdict.GENUINE -> s.tertiaryContainer to s.onTertiaryContainer
     Verdict.HI_RES -> s.primaryContainer to s.onPrimaryContainer
-    Verdict.LOSSY_SOURCE, Verdict.UPSAMPLED -> s.errorContainer to s.onErrorContainer
+    Verdict.LOSSY_SOURCE, Verdict.UPSAMPLED, Verdict.DAMAGED -> s.errorContainer to s.onErrorContainer
     Verdict.POSSIBLE_LOSSY_SOURCE -> s.secondaryContainer to s.onSecondaryContainer
     // A description of the spectrum, not a finding about the source, so no warning colour.
     Verdict.BAND_LIMITED, Verdict.ROLLOFF -> s.surfaceContainerHigh to s.onSurfaceVariant
@@ -97,6 +97,7 @@ fun verdictStyle(verdict: Verdict): VerdictStyle? {
         Verdict.ROLLOFF -> VerdictStyle(stringResource(R.string.verdict_rolloff), s.surfaceContainerHigh, s.onSurfaceVariant, Icons.AutoMirrored.Rounded.TrendingDown, s.onSurfaceVariant)
         Verdict.LOSSY_CODEC -> VerdictStyle(stringResource(R.string.verdict_lossy), s.surfaceContainerHighest, s.onSurfaceVariant, Icons.Rounded.Info, s.onSurfaceVariant)
         Verdict.DOLBY_ATMOS -> VerdictStyle(stringResource(R.string.verdict_atmos), s.inverseSurface, s.inverseOnSurface, Icons.Rounded.SurroundSound, s.primary)
+        Verdict.DAMAGED -> VerdictStyle(stringResource(R.string.verdict_damaged), s.errorContainer, s.onErrorContainer, Icons.Rounded.Warning, s.error)
         Verdict.INCONCLUSIVE -> VerdictStyle(stringResource(R.string.verdict_unclear), s.surfaceContainerHigh, s.onSurfaceVariant, Icons.Rounded.Info, s.onSurfaceVariant)
     }
 }

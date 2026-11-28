@@ -27,8 +27,8 @@ enum class ResultFilter {
             null -> Unchecked
             Verdict.GENUINE -> Lossless
             Verdict.HI_RES -> HiRes
-            // The same three verdicts the library scan reports as "need a look".
-            Verdict.LOSSY_SOURCE, Verdict.UPSAMPLED, Verdict.POSSIBLE_LOSSY_SOURCE -> NeedsLook
+            // The same three verdicts the library scan reports as "need a look", and damaged audio.
+            Verdict.LOSSY_SOURCE, Verdict.UPSAMPLED, Verdict.POSSIBLE_LOSSY_SOURCE, Verdict.DAMAGED -> NeedsLook
             Verdict.LOSSY_CODEC -> LossyFormat
             Verdict.DOLBY_ATMOS -> Atmos
             // Observations about the spectrum say nothing for or against the source, so they sit with the unclear ones.

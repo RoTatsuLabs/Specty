@@ -196,6 +196,9 @@ enum class Verdict {
     LOSSY_CODEC,
     DOLBY_ATMOS,
     INCONCLUSIVE,
+
+    /** The decoded audio does not match the checksum the encoder stored, so it was damaged, cut or edited. */
+    DAMAGED,
 }
 
 /**

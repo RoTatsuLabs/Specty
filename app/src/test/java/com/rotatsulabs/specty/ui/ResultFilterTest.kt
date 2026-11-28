@@ -30,7 +30,7 @@ class ResultFilterTest {
 
     @Test
     fun needsALookMatchesWhatTheScanFlags() {
-        val flagged = setOf(Verdict.LOSSY_SOURCE, Verdict.UPSAMPLED, Verdict.POSSIBLE_LOSSY_SOURCE)
+        val flagged = setOf(Verdict.LOSSY_SOURCE, Verdict.UPSAMPLED, Verdict.POSSIBLE_LOSSY_SOURCE, Verdict.DAMAGED)
         for (v in Verdict.entries) assertEquals(v.name, v in flagged, ResultFilter.of(v) == ResultFilter.NeedsLook)
     }
 

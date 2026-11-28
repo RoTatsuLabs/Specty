@@ -91,6 +91,16 @@ object AuthenticityAnalyzer {
         )
     }
 
+    /** A stored checksum settles it: a mismatch means damaged audio whatever the spectrum shows. */
+    fun withChecksum(report: AuthenticityReport, result: FlacChecksum.Result?): AuthenticityReport = when (result) {
+        FlacChecksum.Result.MISMATCH -> report.copy(
+            verdict = Verdict.DAMAGED, confidence = 100, encoderGuess = null, hiRes = null,
+            notes = listOf(Note(NoteKey.CHECKSUM_MISMATCH)),
+        )
+        FlacChecksum.Result.MATCH -> report.copy(notes = report.notes + Note(NoteKey.CHECKSUM_OK))
+        else -> report
+    }
+
     private val KEPT_NOTES = setOf(
         NoteKey.BITS_PADDED, NoteKey.SIXTEEN_BIT_FILE, NoteKey.FLOOR_AT_16BIT, NoteKey.FLOOR_BELOW_16BIT,
         NoteKey.RATE_UNCONFIRMED, NoteKey.TOP_AT_PEAKS, NoteKey.RISING_NOISE,

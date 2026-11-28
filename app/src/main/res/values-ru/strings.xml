@@ -545,6 +545,11 @@
     <string name="note_rising_noise">Выше 24 кГц спектр растёт к верхнему краю полосы. Это формирование шума (noise shaping), как в PCM, полученном из DSD, а не музыка, поэтому оно не считается содержимым.</string>
     <string name="note_sixteen_bit_file">Файл хранит 16-битные отсчёты, поэтому он не является Hi-Res при любой частоте дискретизации.</string>
     <string name="note_content_reaches">Содержимое доходит примерно до %1$s кГц. Ничто не указывает на источник с потерями или апсемплинг.</string>
+    <string name="note_checksum_ok">Звук совпадает с контрольной суммой, сохранённой в файле, поэтому он не повреждён.</string>
+    <string name="note_checksum_mismatch">Звук не совпадает с контрольной суммой, сохранённой в файле. Он был повреждён, обрезан или изменён после кодирования.</string>
+    <string name="verdict_damaged">Повреждён</string>
+    <string name="verdict_head_damaged">Повреждён, звук не совпадает с контрольной суммой</string>
+    <string name="hl_verdict_damaged">повреждён</string>
     <string name="verdict_head_rolloff">Плавный спад на высоких частотах</string>
     <string name="verdict_short_rolloff">Спад</string>
     <string name="hl_verdict_rolloff">с плавным спадом</string>
