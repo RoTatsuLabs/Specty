@@ -438,7 +438,7 @@ private fun verdictShort(r: AnalysisResult): String {
         com.rotatsulabs.specty.audio.Verdict.LOSSY_CODEC -> stringResource(R.string.verdict_short_codec)
         com.rotatsulabs.specty.audio.Verdict.DOLBY_ATMOS -> stringResource(R.string.verdict_atmos)
         com.rotatsulabs.specty.audio.Verdict.INCONCLUSIVE -> stringResource(R.string.verdict_head_inconclusive)
-        com.rotatsulabs.specty.audio.Verdict.DAMAGED -> stringResource(R.string.verdict_damaged)
+        com.rotatsulabs.specty.audio.Verdict.DAMAGED -> stringResource(R.string.verdict_head_damaged)
     }
     val evidence = when (r.authenticity.evidence) {
         com.rotatsulabs.specty.audio.Evidence.STRONG -> stringResource(R.string.insight_conf_high)

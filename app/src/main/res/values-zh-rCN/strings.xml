@@ -521,7 +521,6 @@
     <string name="note_checksum_ok">音频与文件中保存的校验和一致，说明它完好无损。</string>
     <string name="note_checksum_mismatch">音频与文件中保存的校验和不一致。它在编码后被损坏、截断或编辑过。</string>
     <string name="note_wrong_extension">文件名以 .%1$s 结尾，但实际内容是 %2$s 音频。</string>
-    <string name="verdict_damaged">已损坏</string>
     <string name="verdict_head_damaged">已损坏，音频与其校验和不一致</string>
     <string name="hl_verdict_damaged">已损坏</string>
     <string name="verdict_head_rolloff">高频逐渐衰减</string>

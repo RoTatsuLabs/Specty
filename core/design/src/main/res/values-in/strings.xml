@@ -6,6 +6,7 @@
     <string name="verdict_lossless">Lossless</string>
     <string name="verdict_lossy">Lossy</string>
     <string name="verdict_unclear">Belum jelas</string>
+    <string name="verdict_damaged">Rusak</string>
     <string name="palette_violet">Ungu</string>
     <string name="palette_azure">Biru</string>
     <string name="palette_teal">Teal</string>

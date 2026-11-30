@@ -548,7 +548,6 @@
     <string name="note_checksum_ok">Звук совпадает с контрольной суммой, сохранённой в файле, поэтому он не повреждён.</string>
     <string name="note_checksum_mismatch">Звук не совпадает с контрольной суммой, сохранённой в файле. Он был повреждён, обрезан или изменён после кодирования.</string>
     <string name="note_wrong_extension">Имя файла заканчивается на .%1$s, но внутри звук в формате %2$s.</string>
-    <string name="verdict_damaged">Повреждён</string>
     <string name="verdict_head_damaged">Повреждён, звук не совпадает с контрольной суммой</string>
     <string name="hl_verdict_damaged">повреждён</string>
     <string name="verdict_head_rolloff">Плавный спад на высоких частотах</string>
