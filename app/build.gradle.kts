@@ -107,6 +107,7 @@ dependencies {
     implementation(project(":core:audio"))
     implementation(project(":core:data"))
     implementation(project(":core:design"))
+    implementation(project(":core:kit"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)

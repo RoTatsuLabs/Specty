@@ -139,7 +139,6 @@
     <string name="toast_storage_permission">Izin penyimpanan diperlukan untuk menyimpan gambar</string>
     <string name="explicit_label">Eksplisit</string>
     <string name="channel_short">Ch %1$d</string>
-    <string name="count_of">%1$d dari %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
@@ -162,8 +161,6 @@
     <string name="verdict_short_band">Pemotongan tajam</string>
     <string name="verdict_short_codec">Format lossy</string>
     <string name="card_file">File</string>
-    <string name="card_levels">Level dan dinamika</string>
-    <string name="card_channels">Statistik per kanal</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Rentang Dinamis</string>
@@ -182,13 +179,10 @@
     <string name="stat_dr_meter">Meter DR</string>
     <string name="stat_peak">Puncak</string>
     <string name="stat_clipping">Clipping</string>
-    <string name="stat_no_clipping">Tidak ada clipping</string>
-    <string name="stat_clip_samples">%1$s sampel</string>
     <string name="stat_samples">Sampel</string>
     <string name="stat_effective_depth">Kedalaman Efektif</string>
     <string name="stat_none">Tidak ada</string>
     <string name="stat_loudest">Bagian terkeras</string>
-    <string name="stat_clipped_sections">Bagian yang clipping</string>
     <string name="edge_cutoff">Cutoff Spektral</string>
     <string name="edge_rolloff">Roll-off Spektral</string>
     <string name="edge_empty_above">Kosong di atas %1$s</string>
@@ -209,16 +203,12 @@
     <string name="insight_cutoff_found_line">Cutoff ditemukan di %1$d dari %2$d bagian, garis menandai %3$s kHz.</string>
     <string name="timeline_title">Kenyaringan dari waktu ke waktu</string>
     <string name="timeline_silence">senyap</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  puncak %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  puncak %3$s dBFS  ·  %4$d clipping"</string>
-    <string name="timeline_hint">Sentuh grafik untuk membaca satu titik. Garis: kenyaringan, area berwarna: puncak, tanda merah: clipping.</string>
     <string name="stereo_title">Stereo dan offset</string>
     <string name="stereo_correlation">Korelasi</string>
     <string name="stereo_out_of_phase">-1 berlawanan fase</string>
     <string name="stereo_mono">+1 mono</string>
     <string name="stereo_note_phase">Pembatalan fase kuat: level dapat hilang atau lenyap saat digabung ke mono.</string>
     <string name="stereo_note_wide">Citra sangat lebar dengan sedikit kesamaan antarkanal.</string>
-    <string name="stereo_note_normal">Lebar stereo normal.</string>
     <string name="stereo_note_mono">Kanal hampir identik; pada dasarnya mono.</string>
     <string name="stereo_balance">Keseimbangan</string>
     <string name="stereo_centred">Di tengah</string>
@@ -530,4 +520,24 @@
     <string name="term_rolloff">Roll-off</string>
     <string name="term_rolloff_body">Penurunan bertahap di bagian atas spektrum tanpa tepi yang tajam. Filter mastering, rekaman lama, dan filter low-pass yang landai menghasilkannya, dan ini tidak menunjukkan asal lossy.</string>
     <string name="dock_queued">%1$d dalam antrean</string>
+    <string name="speaker_left">Kiri</string>
+    <string name="speaker_right">Kanan</string>
+    <string name="speaker_front_left">Depan kiri</string>
+    <string name="speaker_front_right">Depan kanan</string>
+    <string name="speaker_center">Tengah</string>
+    <string name="speaker_subwoofer">Subwoofer</string>
+    <string name="speaker_surround_left">Surround kiri</string>
+    <string name="speaker_surround_right">Surround kanan</string>
+    <string name="speaker_rear_left">Belakang kiri</string>
+    <string name="speaker_rear_right">Belakang kanan</string>
+    <string name="analysis_tab_channels">Kanal</string>
+    <string name="stat_range">Rentang</string>
+    <string name="stat_clipped_samples">Sampel terpotong</string>
+    <string name="timeline_clipped_of">%1$d dari %2$d terpotong</string>
+    <string name="timeline_peak">puncak %1$s dBFS</string>
+    <string name="timeline_clipped">%1$d terpotong</string>
+    <string name="stereo_width_phase">Fase berlawanan</string>
+    <string name="stereo_width_wide">Sangat lebar</string>
+    <string name="stereo_width_normal">Lebar normal</string>
+    <string name="stereo_width_mono">Hampir mono</string>
 </resources>

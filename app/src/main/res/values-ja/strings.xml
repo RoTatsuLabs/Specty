@@ -139,7 +139,6 @@
     <string name="toast_storage_permission">画像を保存するにはストレージの権限が必要です</string>
     <string name="explicit_label">露骨な表現</string>
     <string name="channel_short">Ch %1$d</string>
-    <string name="count_of">%1$d / %2$d</string>
     <string name="sentence_sep">""</string>
 
     <!-- Analysis -->
@@ -162,8 +161,6 @@
     <string name="verdict_short_band">鋭いカットオフ</string>
     <string name="verdict_short_codec">非可逆形式</string>
     <string name="card_file">ファイル</string>
-    <string name="card_levels">レベルとダイナミクス</string>
-    <string name="card_channels">チャンネル別の数値</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">ダイナミックレンジ</string>
@@ -182,13 +179,10 @@
     <string name="stat_dr_meter">DR メーター</string>
     <string name="stat_peak">ピーク</string>
     <string name="stat_clipping">クリッピング</string>
-    <string name="stat_no_clipping">クリッピングなし</string>
-    <string name="stat_clip_samples">%1$s サンプル</string>
     <string name="stat_samples">サンプル</string>
     <string name="stat_effective_depth">実効ビット深度</string>
     <string name="stat_none">なし</string>
     <string name="stat_loudest">最も大きい部分</string>
-    <string name="stat_clipped_sections">クリッピングした区間</string>
     <string name="edge_cutoff">スペクトルのカットオフ</string>
     <string name="edge_rolloff">スペクトルのロールオフ</string>
     <string name="edge_empty_above">%1$s より上は空</string>
@@ -209,16 +203,12 @@
     <string name="insight_cutoff_found_line">%2$d 区間のうち %1$d 区間でカットオフが見つかりました。線は %3$s kHz を示します。</string>
     <string name="timeline_title">時間ごとのラウドネス</string>
     <string name="timeline_silence">無音</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  ピーク %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  ピーク %3$s dBFS  ·  クリップ %4$d 件"</string>
-    <string name="timeline_hint">グラフに触れると値を読み取れます。線はラウドネス、塗りはピーク、赤い目盛りはクリッピングです。</string>
     <string name="stereo_title">ステレオとオフセット</string>
     <string name="stereo_correlation">相関</string>
     <string name="stereo_out_of_phase">-1 逆相</string>
     <string name="stereo_mono">+1 モノラル</string>
     <string name="stereo_note_phase">位相の打ち消しが強く、モノラルに合成するとレベルが下がったり消えたりすることがあります。</string>
     <string name="stereo_note_wide">非常に広い音像で、左右のチャンネルに共通する成分がほとんどありません。</string>
-    <string name="stereo_note_normal">ステレオの広がりは標準的です。</string>
     <string name="stereo_note_mono">左右のチャンネルがほぼ同一で、実質モノラルです。</string>
     <string name="stereo_balance">バランス</string>
     <string name="stereo_centred">中央</string>
@@ -530,4 +520,24 @@
     <string name="term_rolloff">ロールオフ</string>
     <string name="term_rolloff_body">スペクトルの上端が鋭い境目なしに徐々に弱まる形です。マスタリングのフィルター、古い録音、緩やかなローパスでも起こり、非可逆が元であることを示すものではありません。</string>
     <string name="dock_queued">待機中 %1$d 件</string>
+    <string name="speaker_left">左</string>
+    <string name="speaker_right">右</string>
+    <string name="speaker_front_left">フロント左</string>
+    <string name="speaker_front_right">フロント右</string>
+    <string name="speaker_center">センター</string>
+    <string name="speaker_subwoofer">サブウーファー</string>
+    <string name="speaker_surround_left">サラウンド左</string>
+    <string name="speaker_surround_right">サラウンド右</string>
+    <string name="speaker_rear_left">リア左</string>
+    <string name="speaker_rear_right">リア右</string>
+    <string name="analysis_tab_channels">チャンネル</string>
+    <string name="stat_range">レンジ</string>
+    <string name="stat_clipped_samples">クリップしたサンプル</string>
+    <string name="timeline_clipped_of">%2$d区間中%1$dがクリップ</string>
+    <string name="timeline_peak">ピーク %1$s dBFS</string>
+    <string name="timeline_clipped">クリップ %1$d</string>
+    <string name="stereo_width_phase">逆相</string>
+    <string name="stereo_width_wide">非常に広い</string>
+    <string name="stereo_width_normal">標準の広がり</string>
+    <string name="stereo_width_mono">ほぼモノラル</string>
 </resources>

@@ -146,7 +146,6 @@
     <string name="toast_storage_permission">Storage permission is needed to save images</string>
     <string name="explicit_label">Explicit</string>
     <string name="channel_short">Ch %1$d</string>
-    <string name="count_of">%1$d of %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
@@ -154,7 +153,6 @@
     <string name="analysis_export">Export as image</string>
     <string name="analysis_share_title">Share analysis</string>
     <string name="analysis_failed_title">Could not analyse this file</string>
-    <string name="badge_atmos" translatable="false">DOLBY ATMOS</string>
     <string name="verdict_head_genuine">Lossless, no sign of a lossy origin</string>
     <string name="verdict_head_hires">Hi-Res lossless, no sign of a lossy origin</string>
     <string name="verdict_head_lossy_source">Likely transcoded from a lossy source</string>
@@ -170,8 +168,6 @@
     <string name="verdict_short_band">Sharp cutoff</string>
     <string name="verdict_short_codec">Lossy format</string>
     <string name="card_file">File</string>
-    <string name="card_levels">Levels and dynamics</string>
-    <string name="card_channels">Per-channel stats</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Dynamic Range</string>
@@ -192,13 +188,10 @@
     <string name="stat_rms" translatable="false">RMS</string>
     <string name="stat_lufs" translatable="false">LUFS</string>
     <string name="stat_clipping">Clipping</string>
-    <string name="stat_no_clipping">No clipping</string>
-    <string name="stat_clip_samples">%1$s samples</string>
     <string name="stat_samples">Samples</string>
     <string name="stat_effective_depth">Effective Depth</string>
     <string name="stat_none">None</string>
     <string name="stat_loudest">Loudest part</string>
-    <string name="stat_clipped_sections">Clipped sections</string>
     <string name="edge_cutoff">Spectral Cutoff</string>
     <string name="edge_rolloff">Spectral Roll-off</string>
     <string name="edge_empty_above">Empty above %1$s</string>
@@ -219,16 +212,12 @@
     <string name="insight_cutoff_found_line">Cutoff found in %1$d of %2$d sections, line marks %3$s kHz.</string>
     <string name="timeline_title">Loudness over time</string>
     <string name="timeline_silence">silence</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  peak %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  peak %3$s dBFS  ·  %4$d clipped"</string>
-    <string name="timeline_hint">Touch the graph to read a point. Line: loudness, shaded: peak, red ticks: clipping.</string>
     <string name="stereo_title">Stereo and offset</string>
     <string name="stereo_correlation">Correlation</string>
     <string name="stereo_out_of_phase">-1 out of phase</string>
     <string name="stereo_mono">+1 mono</string>
     <string name="stereo_note_phase">Strong phase cancellation: this can lose level or vanish when summed to mono.</string>
     <string name="stereo_note_wide">Very wide image with little in common between the channels.</string>
-    <string name="stereo_note_normal">Normal stereo width.</string>
     <string name="stereo_note_mono">Nearly identical channels; effectively mono.</string>
     <string name="stereo_balance">Balance</string>
     <string name="stereo_centred">Centred</string>
@@ -552,4 +541,24 @@
     <string name="term_rolloff">Roll-off</string>
     <string name="term_rolloff_body">A gradual fade of the top of the spectrum with no sharp edge. Mastering filters, older recordings and soft low-pass filters all do this, and it does not show a lossy origin.</string>
     <string name="dock_queued">%1$d queued</string>
+    <string name="speaker_left">Left</string>
+    <string name="speaker_right">Right</string>
+    <string name="speaker_front_left">Front left</string>
+    <string name="speaker_front_right">Front right</string>
+    <string name="speaker_center">Center</string>
+    <string name="speaker_subwoofer">Subwoofer</string>
+    <string name="speaker_surround_left">Surround left</string>
+    <string name="speaker_surround_right">Surround right</string>
+    <string name="speaker_rear_left">Rear left</string>
+    <string name="speaker_rear_right">Rear right</string>
+    <string name="analysis_tab_channels">Channels</string>
+    <string name="stat_range">Range</string>
+    <string name="stat_clipped_samples">Clipped samples</string>
+    <string name="timeline_clipped_of">%1$d of %2$d clipped</string>
+    <string name="timeline_peak">peak %1$s dBFS</string>
+    <string name="timeline_clipped">%1$d clipped</string>
+    <string name="stereo_width_phase">Out of phase</string>
+    <string name="stereo_width_wide">Very wide</string>
+    <string name="stereo_width_normal">Normal width</string>
+    <string name="stereo_width_mono">Near mono</string>
 </resources>

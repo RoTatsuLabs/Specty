@@ -139,7 +139,6 @@
     <string name="toast_storage_permission">儲存圖片需要儲存空間權限</string>
     <string name="explicit_label">Explicit</string>
     <string name="channel_short">聲道 %1$d</string>
-    <string name="count_of">%1$d / %2$d</string>
     <string name="sentence_sep">""</string>
 
     <!-- Analysis -->
@@ -162,8 +161,6 @@
     <string name="verdict_short_band">陡峭截止</string>
     <string name="verdict_short_codec">有損格式</string>
     <string name="card_file">檔案</string>
-    <string name="card_levels">電平與動態</string>
-    <string name="card_channels">各聲道統計</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">動態範圍</string>
@@ -182,13 +179,10 @@
     <string name="stat_dr_meter">DR 值</string>
     <string name="stat_peak">峰值</string>
     <string name="stat_clipping">削波</string>
-    <string name="stat_no_clipping">沒有削波</string>
-    <string name="stat_clip_samples">%1$s 個取樣</string>
     <string name="stat_samples">取樣數</string>
     <string name="stat_effective_depth">有效位元深度</string>
     <string name="stat_none">無</string>
     <string name="stat_loudest">最響的部分</string>
-    <string name="stat_clipped_sections">出現削波的片段</string>
     <string name="edge_cutoff">頻譜截止</string>
     <string name="edge_rolloff">頻譜衰減</string>
     <string name="edge_empty_above">%1$s 以上為空</string>
@@ -209,16 +203,12 @@
     <string name="insight_cutoff_found_line">在 %2$d 個片段中的 %1$d 個發現了截止，線條標示在 %3$s kHz。</string>
     <string name="timeline_title">響度隨時間變化</string>
     <string name="timeline_silence">靜音</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  峰值 %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  峰值 %3$s dBFS  ·  削波 %4$d 處"</string>
-    <string name="timeline_hint">觸碰圖表可讀取某一點。線條：響度，陰影：峰值，紅色刻痕：削波。</string>
     <string name="stereo_title">立體聲與偏移</string>
     <string name="stereo_correlation">相關性</string>
     <string name="stereo_out_of_phase">-1 反相</string>
     <string name="stereo_mono">+1 單聲道</string>
     <string name="stereo_note_phase">相位抵消嚴重：合併成單聲道時，電平可能下降甚至消失。</string>
     <string name="stereo_note_wide">聲像極寬，兩個聲道的共同內容很少。</string>
-    <string name="stereo_note_normal">立體聲寬度正常。</string>
     <string name="stereo_note_mono">兩個聲道幾乎相同，實際上是單聲道。</string>
     <string name="stereo_balance">平衡</string>
     <string name="stereo_centred">置中</string>
@@ -530,4 +520,24 @@
     <string name="term_rolloff">衰減</string>
     <string name="term_rolloff_body">頻譜高端逐漸減弱，沒有陡峭的邊緣。母帶濾波、較早的錄音和平緩的低通濾波都會這樣，這並不代表來源有損。</string>
     <string name="dock_queued">佇列中 %1$d 首</string>
+    <string name="speaker_left">左聲道</string>
+    <string name="speaker_right">右聲道</string>
+    <string name="speaker_front_left">前左</string>
+    <string name="speaker_front_right">前右</string>
+    <string name="speaker_center">中置</string>
+    <string name="speaker_subwoofer">重低音</string>
+    <string name="speaker_surround_left">左環繞</string>
+    <string name="speaker_surround_right">右環繞</string>
+    <string name="speaker_rear_left">左後</string>
+    <string name="speaker_rear_right">右後</string>
+    <string name="analysis_tab_channels">聲道</string>
+    <string name="stat_range">範圍</string>
+    <string name="stat_clipped_samples">削波取樣</string>
+    <string name="timeline_clipped_of">%1$d/%2$d 段削波</string>
+    <string name="timeline_peak">峰值 %1$s dBFS</string>
+    <string name="timeline_clipped">削波 %1$d</string>
+    <string name="stereo_width_phase">反相</string>
+    <string name="stereo_width_wide">非常寬</string>
+    <string name="stereo_width_normal">寬度正常</string>
+    <string name="stereo_width_mono">接近單聲道</string>
 </resources>

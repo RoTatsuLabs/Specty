@@ -63,9 +63,6 @@ object Fmt {
             else -> "Spectral Cutoff" to "Not determined"
         }
     }
-
-    fun perChannel(peak: Double, rms: Double, dr: Double): String =
-        String.format(Locale.US, "P %.1f / R %.1f / DR %.1f", peak, rms, dr)
 }
 
 private val explicitMark = Regex("""\s*[\[(]\s*(?:E|Explicit)\s*[\])]""", RegexOption.IGNORE_CASE)

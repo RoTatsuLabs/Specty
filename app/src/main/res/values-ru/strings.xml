@@ -154,7 +154,6 @@
     <string name="toast_storage_permission">Для сохранения изображений нужно разрешение на доступ к памяти</string>
     <string name="explicit_label">Explicit</string>
     <string name="channel_short">Кан. %1$d</string>
-    <string name="count_of">%1$d из %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
@@ -177,8 +176,6 @@
     <string name="verdict_short_band">Резкий срез</string>
     <string name="verdict_short_codec">Формат с потерями</string>
     <string name="card_file">Файл</string>
-    <string name="card_levels">Уровни и динамика</string>
-    <string name="card_channels">Статистика по каналам</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Динамический диапазон</string>
@@ -197,13 +194,10 @@
     <string name="stat_dr_meter">Измеритель DR</string>
     <string name="stat_peak">Пик</string>
     <string name="stat_clipping">Клиппинг</string>
-    <string name="stat_no_clipping">Клиппинга нет</string>
-    <string name="stat_clip_samples">отсчётов: %1$s</string>
     <string name="stat_samples">Отсчёты</string>
     <string name="stat_effective_depth">Эффективная разрядность</string>
     <string name="stat_none">Нет</string>
     <string name="stat_loudest">Самая громкая часть</string>
-    <string name="stat_clipped_sections">Участки с клиппингом</string>
     <string name="edge_cutoff">Спектральный срез</string>
     <string name="edge_rolloff">Спектральный спад</string>
     <string name="edge_empty_above">Пусто выше %1$s</string>
@@ -224,16 +218,12 @@
     <string name="insight_cutoff_found_line">Срез найден на %1$d из %2$d участков, линия отмечает %3$s кГц.</string>
     <string name="timeline_title">Громкость во времени</string>
     <string name="timeline_silence">тишина</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  пик %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  пик %3$s dBFS  ·  клиппинг: %4$d"</string>
-    <string name="timeline_hint">Коснитесь графика, чтобы увидеть значение. Линия: громкость, заливка: пик, красные отметки: клиппинг.</string>
     <string name="stereo_title">Стерео и смещение</string>
     <string name="stereo_correlation">Корреляция</string>
     <string name="stereo_out_of_phase">-1 противофаза</string>
     <string name="stereo_mono">+1 моно</string>
     <string name="stereo_note_phase">Сильное фазовое подавление: при сведении в моно уровень может упасть или звук пропасть.</string>
     <string name="stereo_note_wide">Очень широкая панорама, каналы почти не связаны.</string>
-    <string name="stereo_note_normal">Обычная ширина стерео.</string>
     <string name="stereo_note_mono">Каналы почти одинаковы, фактически моно.</string>
     <string name="stereo_balance">Баланс</string>
     <string name="stereo_centred">По центру</string>
@@ -557,4 +547,24 @@
     <string name="term_rolloff">Спад</string>
     <string name="term_rolloff_body">Плавное затухание верхней части спектра без резкого края. Так действуют фильтры при мастеринге, старые записи и мягкие фильтры низких частот, и это не говорит о lossy-происхождении.</string>
     <string name="dock_queued">в очереди: %1$d</string>
+    <string name="speaker_left">Левый</string>
+    <string name="speaker_right">Правый</string>
+    <string name="speaker_front_left">Передний левый</string>
+    <string name="speaker_front_right">Передний правый</string>
+    <string name="speaker_center">Центральный</string>
+    <string name="speaker_subwoofer">Сабвуфер</string>
+    <string name="speaker_surround_left">Боковой левый</string>
+    <string name="speaker_surround_right">Боковой правый</string>
+    <string name="speaker_rear_left">Задний левый</string>
+    <string name="speaker_rear_right">Задний правый</string>
+    <string name="analysis_tab_channels">Каналы</string>
+    <string name="stat_range">Диапазон</string>
+    <string name="stat_clipped_samples">Обрезано семплов</string>
+    <string name="timeline_clipped_of">Клиппинг: %1$d из %2$d</string>
+    <string name="timeline_peak">пик %1$s dBFS</string>
+    <string name="timeline_clipped">клиппинг: %1$d</string>
+    <string name="stereo_width_phase">Противофаза</string>
+    <string name="stereo_width_wide">Очень широко</string>
+    <string name="stereo_width_normal">Обычная ширина</string>
+    <string name="stereo_width_mono">Почти моно</string>
 </resources>

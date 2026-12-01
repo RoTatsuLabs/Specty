@@ -149,7 +149,6 @@
     <string name="toast_storage_permission">É preciso permissão de armazenamento para salvar imagens</string>
     <string name="explicit_label">Explícito</string>
     <string name="channel_short">Can. %1$d</string>
-    <string name="count_of">%1$d de %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
@@ -172,8 +171,6 @@
     <string name="verdict_short_band">Corte abrupto</string>
     <string name="verdict_short_codec">Formato lossy</string>
     <string name="card_file">Arquivo</string>
-    <string name="card_levels">Níveis e dinâmica</string>
-    <string name="card_channels">Estatísticas por canal</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Faixa dinâmica</string>
@@ -192,13 +189,10 @@
     <string name="stat_dr_meter">Medidor DR</string>
     <string name="stat_peak">Pico</string>
     <string name="stat_clipping">Clipping</string>
-    <string name="stat_no_clipping">Sem clipping</string>
-    <string name="stat_clip_samples">%1$s amostras</string>
     <string name="stat_samples">Amostras</string>
     <string name="stat_effective_depth">Profundidade efetiva</string>
     <string name="stat_none">Nenhum</string>
     <string name="stat_loudest">Trecho mais alto</string>
-    <string name="stat_clipped_sections">Trechos com clipping</string>
     <string name="edge_cutoff">Corte espectral</string>
     <string name="edge_rolloff">Roll-off espectral</string>
     <string name="edge_empty_above">Vazio acima de %1$s</string>
@@ -219,16 +213,12 @@
     <string name="insight_cutoff_found_line">Corte encontrado em %1$d de %2$d trechos, a linha marca %3$s kHz.</string>
     <string name="timeline_title">Loudness ao longo do tempo</string>
     <string name="timeline_silence">silêncio</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  pico %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  pico %3$s dBFS  ·  %4$d com clipping"</string>
-    <string name="timeline_hint">Toque no gráfico para ler um ponto. Linha: loudness, área sombreada: pico, marcas vermelhas: clipping.</string>
     <string name="stereo_title">Estéreo e offset</string>
     <string name="stereo_correlation">Correlação</string>
     <string name="stereo_out_of_phase">-1 fora de fase</string>
     <string name="stereo_mono">+1 mono</string>
     <string name="stereo_note_phase">Forte cancelamento de fase: o nível pode cair ou sumir ao somar em mono.</string>
     <string name="stereo_note_wide">Imagem muito ampla, com pouco em comum entre os canais.</string>
-    <string name="stereo_note_normal">Largura estéreo normal.</string>
     <string name="stereo_note_mono">Canais quase idênticos; na prática, mono.</string>
     <string name="stereo_balance">Balanço</string>
     <string name="stereo_centred">Centralizado</string>
@@ -548,4 +538,24 @@
     <string name="term_rolloff">Roll-off</string>
     <string name="term_rolloff_body">Uma queda gradual do topo do espectro, sem borda abrupta. Filtros de masterização, gravações antigas e filtros passa-baixa suaves fazem isso, e não indica origem lossy.</string>
     <string name="dock_queued">%1$d na fila</string>
+    <string name="speaker_left">Esquerdo</string>
+    <string name="speaker_right">Direito</string>
+    <string name="speaker_front_left">Frontal esquerdo</string>
+    <string name="speaker_front_right">Frontal direito</string>
+    <string name="speaker_center">Central</string>
+    <string name="speaker_subwoofer">Subwoofer</string>
+    <string name="speaker_surround_left">Surround esquerdo</string>
+    <string name="speaker_surround_right">Surround direito</string>
+    <string name="speaker_rear_left">Traseiro esquerdo</string>
+    <string name="speaker_rear_right">Traseiro direito</string>
+    <string name="analysis_tab_channels">Canais</string>
+    <string name="stat_range">Faixa</string>
+    <string name="stat_clipped_samples">Amostras cortadas</string>
+    <string name="timeline_clipped_of">%1$d de %2$d cortadas</string>
+    <string name="timeline_peak">pico %1$s dBFS</string>
+    <string name="timeline_clipped">%1$d cortadas</string>
+    <string name="stereo_width_phase">Fora de fase</string>
+    <string name="stereo_width_wide">Muito amplo</string>
+    <string name="stereo_width_normal">Largura normal</string>
+    <string name="stereo_width_mono">Quase mono</string>
 </resources>
