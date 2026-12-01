@@ -8,8 +8,6 @@ import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
-import com.rotatsulabs.specty.ui.design.components.IconBadge
-import com.rotatsulabs.specty.ui.design.components.MetricTile
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
 import com.rotatsulabs.specty.ui.design.components.Pill
 import com.rotatsulabs.specty.ui.spectrogram.rememberPlayback
@@ -50,19 +48,15 @@ import androidx.compose.material.icons.rounded.Explicit
 import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
-import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material3.Card
@@ -103,18 +97,19 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.rotatsulabs.specty.R
 import com.rotatsulabs.specty.audio.AnalysisResult
+import com.rotatsulabs.specty.kit.InfoChip as KitInfoChip
+import com.rotatsulabs.specty.kit.SegmentedTabs
+import com.rotatsulabs.specty.ui.KitFromMaterial
 import com.rotatsulabs.specty.audio.AudioInfo
 import com.rotatsulabs.specty.audio.AuthenticityReport
 import com.rotatsulabs.specty.audio.DecodedFormat
 import com.rotatsulabs.specty.audio.Codecs
-import com.rotatsulabs.specty.audio.Verdict
 import com.rotatsulabs.specty.ui.AnalysisState
 import com.rotatsulabs.specty.ui.components.CoverImage
 import com.rotatsulabs.specty.ui.components.Fmt
 import com.rotatsulabs.specty.ui.components.decodedSummary
 import com.rotatsulabs.specty.ui.components.effectiveDepthLabel
 import com.rotatsulabs.specty.ui.components.failureText
-import com.rotatsulabs.specty.ui.components.noteText
 import com.rotatsulabs.specty.ui.components.stageText
 import com.rotatsulabs.specty.ui.components.spectralEdge
 import com.rotatsulabs.specty.ui.components.Reveal
@@ -137,7 +132,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.ui.draw.scale
 import kotlin.math.roundToInt
 import com.rotatsulabs.specty.ui.components.Stat
 import com.rotatsulabs.specty.ui.components.StatGrid
@@ -146,7 +140,6 @@ import com.rotatsulabs.specty.ui.theme.Motion
 import com.rotatsulabs.specty.ui.design.Spacing
 import com.rotatsulabs.specty.ui.design.FadeThrough
 import androidx.compose.animation.togetherWith
-import kotlinx.coroutines.delay
 
 @Composable
 fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, onReanalyse: () -> Unit, modifier: Modifier = Modifier, onFullscreen: (Int) -> Unit = {}, onExport: () -> Unit = {}, flight: CoverFlight? = null, links: TagLinks = TagLinks.None) {
@@ -179,12 +172,14 @@ fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, onReanalyse: () -> 
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (state) {
-                is AnalysisState.Running -> RunningContent(state)
-                is AnalysisState.Failed -> FailedContent(failureText(state.failure, state.detail), onBack)
-                is AnalysisState.Done -> ResultContent(state.result, onFullscreen, flight, links)
-                is AnalysisState.Limited -> LimitedContent(state.info, state.report)
-                AnalysisState.Idle -> Unit
+            KitFromMaterial {
+                when (state) {
+                    is AnalysisState.Running -> RunningContent(state)
+                    is AnalysisState.Failed -> FailedContent(failureText(state.failure, state.detail), onBack)
+                    is AnalysisState.Done -> ResultContent(state.result, onFullscreen, flight, links)
+                    is AnalysisState.Limited -> LimitedContent(state.info, state.report)
+                    AnalysisState.Idle -> Unit
+                }
             }
         }
     }
@@ -248,7 +243,7 @@ private fun LimitedContent(info: AudioInfo, report: AuthenticityReport) {
             Text(info.title.withoutExplicitMark(), style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             if (isExplicit(info.tags)) ExplicitMark()
         }
-        VerdictCard(report)
+        VerdictPanel(report)
         FileCard(info, decoded = null, showDecoded = false)
         Spacer(Modifier.height(16.dp))
     }
@@ -268,12 +263,14 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
     // Who the file is and the verdict come first; the detail sits behind a switcher so nothing is a long scroll.
     val summary: @Composable () -> Unit = {
         Hero(result, flight, links)
-        Reveal(1) { VerdictCard(result.authenticity) }
-        Reveal(2) { MetricTiles(result) }
+        Reveal(1) { VerdictPanel(result.authenticity) }
+        Reveal(2) { StatRow(result) }
     }
     val detail: @Composable () -> Unit = {
-        com.rotatsulabs.specty.ui.design.components.OptionSegmentedControl(
-            ResultSection.entries, section, { section = it }, { stringResource(it.labelRes) }, Modifier.fillMaxWidth(),
+        SegmentedTabs(
+            labels = ResultSection.entries.map { stringResource(it.labelRes) },
+            selectedIndex = section.ordinal,
+            onSelect = { section = ResultSection.entries[it] },
         )
         androidx.compose.animation.AnimatedContent(
             targetState = section,
@@ -386,10 +383,10 @@ private fun Hero(result: AnalysisResult, flight: CoverFlight?, links: TagLinks) 
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val lossless = info.isLossless
-                InfoChip(Codecs.displayName(info.codec), if (lossless) scheme.tertiaryContainer else scheme.secondaryContainer, if (lossless) scheme.onTertiaryContainer else scheme.onSecondaryContainer)
-                InfoChip(Fmt.kHz(info.sampleRate.toDouble()))
-                info.bitDepth?.let { InfoChip("$it-bit") }
-                InfoChip(Fmt.size(info.sizeBytes))
+                KitInfoChip(Codecs.displayName(info.codec), container = if (lossless) scheme.tertiaryContainer else scheme.secondaryContainer, content = if (lossless) scheme.onTertiaryContainer else scheme.onSecondaryContainer)
+                KitInfoChip(Fmt.kHz(info.sampleRate.toDouble()))
+                info.bitDepth?.let { KitInfoChip("$it-bit") }
+                KitInfoChip(Fmt.size(info.sizeBytes))
                 when {
                     info.isDolbyAtmos -> QualityBadge(stringResource(R.string.badge_atmos), Icons.Rounded.SurroundSound, scheme.primary, scheme.tertiary)
                 }
@@ -459,81 +456,9 @@ private fun QualityBadge(label: String, icon: androidx.compose.ui.graphics.vecto
 }
 
 @Composable
-private fun InfoChip(
-    text: String,
-    container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    content: Color = MaterialTheme.colorScheme.onSurface,
-) = Pill(text, container = container, content = content)
-
-@Composable
-private fun VerdictCard(report: AuthenticityReport) {
-    val scheme = MaterialTheme.colorScheme
-    val (container, content, icon, headline) = when (report.verdict) {
-        Verdict.GENUINE -> Quad(scheme.tertiaryContainer, scheme.onTertiaryContainer, Icons.Rounded.Verified, stringResource(R.string.verdict_head_genuine))
-        Verdict.HI_RES -> Quad(scheme.primaryContainer, scheme.onPrimaryContainer, Icons.Rounded.HighQuality, stringResource(R.string.verdict_head_hires))
-        Verdict.LOSSY_SOURCE -> Quad(scheme.errorContainer, scheme.onErrorContainer, Icons.Rounded.Warning, stringResource(R.string.verdict_head_lossy_source))
-        Verdict.POSSIBLE_LOSSY_SOURCE -> Quad(scheme.secondaryContainer, scheme.onSecondaryContainer, Icons.Rounded.WarningAmber, stringResource(R.string.verdict_head_possible))
-        Verdict.UPSAMPLED -> Quad(scheme.errorContainer, scheme.onErrorContainer, Icons.Rounded.Warning, stringResource(R.string.verdict_head_upsampled))
-        // Observations about the spectrum, not findings about the source: neutral colours and no warning icon.
-        Verdict.BAND_LIMITED -> Quad(scheme.surfaceContainerHigh, scheme.onSurface, Icons.Rounded.Info, stringResource(R.string.verdict_head_band))
-        Verdict.ROLLOFF -> Quad(scheme.surfaceContainerHigh, scheme.onSurface, Icons.Rounded.Info, stringResource(R.string.verdict_head_rolloff))
-        Verdict.LOSSY_CODEC -> Quad(scheme.surfaceContainerHigh, scheme.onSurface, Icons.Rounded.Info, stringResource(R.string.verdict_head_codec))
-        Verdict.DOLBY_ATMOS -> Quad(scheme.inverseSurface, scheme.inverseOnSurface, Icons.Rounded.SurroundSound, stringResource(R.string.verdict_atmos))
-        Verdict.INCONCLUSIVE -> Quad(scheme.surfaceContainerHigh, scheme.onSurface, Icons.Rounded.Info, stringResource(R.string.verdict_head_inconclusive))
-        Verdict.DAMAGED -> Quad(scheme.errorContainer, scheme.onErrorContainer, Icons.Rounded.Warning, stringResource(R.string.verdict_head_damaged))
-    }
-    var popped by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(350)
-        popped = true
-    }
-    val pop by animateFloatAsState(if (popped) 1f else 0f, spring(dampingRatio = 0.4f, stiffness = 260f), label = "verdictPop")
-    SpectyCard(modifier = Modifier.fillMaxWidth(), corners = SpectyShapes.Hero, color = container) {
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides content) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                IconBadge(icon, Modifier.scale(pop), container = content.copy(alpha = 0.14f), content = content, shape = verdictShape(report.verdict), size = 56.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(headline, style = MaterialTheme.typography.titleMedium)
-                    Text(noteText(report.notes), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun ExplicitMark() {
     Icon(Icons.Rounded.Explicit, contentDescription = stringResource(R.string.explicit_label), modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
-
-private data class Quad(val container: Color, val content: Color, val icon: ImageVector, val headline: String)
-
-/** Three headline numbers as a joined row of tiles, with large radii outside and small ones between. */
-@Composable
-private fun MetricTiles(result: AnalysisResult) {
-    val levels = result.levels
-    val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        val tiles = listOf(
-            Triple(stringResource(R.string.stat_dynamic_range), Fmt.db(levels.dynamicRangeDb), SpectyShapes.TileStart),
-            Triple(stringResource(R.string.stat_loudness), Fmt.lufs(levels.lufs), SpectyShapes.TileMiddle),
-            Triple(stringResource(R.string.stat_true_peak), Fmt.dbtp(levels.truePeakDbtp), SpectyShapes.TileEnd),
-        )
-        val colours = listOf(
-            scheme.primaryContainer to scheme.onPrimaryContainer,
-            scheme.secondaryContainer to scheme.onSecondaryContainer,
-            scheme.tertiaryContainer to scheme.onTertiaryContainer,
-        )
-        tiles.forEachIndexed { i, (label, text, corners) ->
-            MetricTile(
-                label, text.substringBeforeLast(' '), Modifier.weight(1f),
-                unit = text.substringAfterLast(' ', "").ifEmpty { null }, corners = corners,
-                container = colours[i].first, content = colours[i].second, countUp = true, onClick = {},
-            )
-        }
-    }
-}
-
 
 @Composable
 internal fun SectionCard(title: String, content: @Composable () -> Unit) {
@@ -622,16 +547,3 @@ private fun ChannelsCard(result: AnalysisResult) {
         }
     }
 }
-
-/** Each verdict gets its own Material shape, so the badge reads before the icon does. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun verdictShape(verdict: Verdict): androidx.compose.ui.graphics.Shape =
-    when (verdict) {
-        Verdict.GENUINE -> androidx.compose.material3.MaterialShapes.Cookie12Sided
-        Verdict.HI_RES -> androidx.compose.material3.MaterialShapes.Sunny
-        Verdict.LOSSY_SOURCE, Verdict.UPSAMPLED -> androidx.compose.material3.MaterialShapes.Diamond
-        Verdict.POSSIBLE_LOSSY_SOURCE -> androidx.compose.material3.MaterialShapes.Clover4Leaf
-        else -> androidx.compose.material3.MaterialShapes.Cookie9Sided
-    }.toShape()
-
