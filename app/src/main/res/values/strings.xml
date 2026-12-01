@@ -543,7 +543,6 @@
     <string name="note_checksum_ok">The audio matches the checksum stored in the file, so it is intact.</string>
     <string name="note_checksum_mismatch">The audio does not match the checksum stored in the file. It was damaged, cut or edited after it was encoded.</string>
     <string name="note_wrong_extension">The file name ends in .%1$s, but it holds %2$s audio.</string>
-    <string name="verdict_damaged">Damaged</string>
     <string name="verdict_head_damaged">Damaged, the audio does not match its checksum</string>
     <string name="hl_verdict_damaged">damaged</string>
     <string name="verdict_head_rolloff">Gradual high-frequency roll-off</string>

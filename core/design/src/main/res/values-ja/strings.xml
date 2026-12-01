@@ -6,6 +6,7 @@
     <string name="verdict_lossless">ロスレス</string>
     <string name="verdict_lossy">非可逆</string>
     <string name="verdict_unclear">不明</string>
+    <string name="verdict_damaged">破損</string>
     <string name="palette_violet">バイオレット</string>
     <string name="palette_azure">アズール</string>
     <string name="palette_teal">ティール</string>

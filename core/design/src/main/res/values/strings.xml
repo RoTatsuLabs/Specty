@@ -8,6 +8,7 @@
     <string name="verdict_lossless">Lossless</string>
     <string name="verdict_lossy">Lossy</string>
     <string name="verdict_unclear">Unclear</string>
+    <string name="verdict_damaged">Damaged</string>
     <string name="palette_violet">Violet</string>
     <string name="palette_azure">Azure</string>
     <string name="palette_teal">Teal</string>

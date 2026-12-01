@@ -6,6 +6,7 @@
     <string name="verdict_lossless">無損</string>
     <string name="verdict_lossy">有損</string>
     <string name="verdict_unclear">不明確</string>
+    <string name="verdict_damaged">已損毀</string>
     <string name="palette_violet">紫羅蘭</string>
     <string name="palette_azure">天藍</string>
     <string name="palette_teal">青綠</string>

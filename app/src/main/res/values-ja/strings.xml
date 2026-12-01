@@ -521,7 +521,6 @@
     <string name="note_checksum_ok">音声がファイルに保存されたチェックサムと一致しているため、破損していません。</string>
     <string name="note_checksum_mismatch">音声がファイルに保存されたチェックサムと一致しません。エンコード後に破損、切り詰め、または編集された可能性があります。</string>
     <string name="note_wrong_extension">ファイル名は .%1$s で終わっていますが、中身は %2$s の音声です。</string>
-    <string name="verdict_damaged">破損</string>
     <string name="verdict_head_damaged">破損しています。音声がチェックサムと一致しません</string>
     <string name="hl_verdict_damaged">破損</string>
     <string name="verdict_head_rolloff">高域の緩やかなロールオフ</string>

@@ -6,6 +6,7 @@
     <string name="verdict_lossless">Lossless</string>
     <string name="verdict_lossy">Lossy</string>
     <string name="verdict_unclear">Неясно</string>
+    <string name="verdict_damaged">Повреждён</string>
     <string name="palette_violet">Фиолетовая</string>
     <string name="palette_azure">Лазурная</string>
     <string name="palette_teal">Бирюзовая</string>

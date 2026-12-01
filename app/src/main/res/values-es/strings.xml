@@ -539,7 +539,6 @@
     <string name="note_checksum_ok">El audio coincide con la suma de verificación guardada en el archivo, así que está intacto.</string>
     <string name="note_checksum_mismatch">El audio no coincide con la suma de verificación guardada en el archivo. Se dañó, se cortó o se editó después de codificarlo.</string>
     <string name="note_wrong_extension">El nombre del archivo termina en .%1$s, pero contiene audio %2$s.</string>
-    <string name="verdict_damaged">Dañado</string>
     <string name="verdict_head_damaged">Dañado, el audio no coincide con su suma de verificación</string>
     <string name="hl_verdict_damaged">dañado</string>
     <string name="verdict_head_rolloff">Caída gradual en altas frecuencias</string>
