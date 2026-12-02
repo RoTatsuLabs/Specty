@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import com.rotatsulabs.specty.ui.design.rememberIsWide
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -45,7 +44,6 @@ import androidx.compose.material.icons.rounded.DataObject
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Explicit
-import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Memory
@@ -74,7 +72,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.material3.toShape
@@ -83,10 +80,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -115,21 +110,9 @@ import com.rotatsulabs.specty.ui.components.spectralEdge
 import com.rotatsulabs.specty.ui.components.Reveal
 import com.rotatsulabs.specty.ui.components.pressScale
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.foundation.background
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.unit.sp
 import com.rotatsulabs.specty.ui.design.CoverFlight
 import com.rotatsulabs.specty.ui.design.coverTarget
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import kotlin.math.roundToInt
@@ -387,71 +370,8 @@ private fun Hero(result: AnalysisResult, flight: CoverFlight?, links: TagLinks) 
                 KitInfoChip(Fmt.kHz(info.sampleRate.toDouble()))
                 info.bitDepth?.let { KitInfoChip("$it-bit") }
                 KitInfoChip(Fmt.size(info.sizeBytes))
-                when {
-                    info.isDolbyAtmos -> QualityBadge(stringResource(R.string.badge_atmos), Icons.Rounded.SurroundSound, scheme.primary, scheme.tertiary)
-                }
             }
         }
-    }
-}
-
-/** Quality tag (Dolby Atmos, Lossless, Hi-Res Lossless): a gradient capsule that pops in, with a pulsing icon and a light sweep. */
-@Composable
-private fun QualityBadge(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, from: Color, to: Color) {
-    val scheme = MaterialTheme.colorScheme
-    val transition = rememberInfiniteTransition(label = "quality")
-    val sweep by transition.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart),
-        label = "sweep",
-    )
-    val pulse by transition.animateFloat(
-        1f, 1.22f,
-        infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
-        label = "pulse",
-    )
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { shown = true }
-    val pop by animateFloatAsState(if (shown) 1f else 0f, spring(dampingRatio = 0.45f, stiffness = 300f), label = "atmosPop")
-    Row(
-        Modifier
-            .graphicsLayer {
-                scaleX = pop
-                scaleY = pop
-            }
-            .clip(CircleShape)
-            .background(Brush.horizontalGradient(listOf(from, to)))
-            .drawWithContent {
-                drawContent()
-                val x = size.width * (sweep * 1.8f - 0.4f)
-                drawRect(
-                    Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = 0.38f), Color.Transparent),
-                        startX = x - size.width * 0.25f,
-                        endX = x + size.width * 0.25f,
-                    ),
-                )
-            }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp).graphicsLayer {
-                scaleX = pulse
-                scaleY = pulse
-            },
-            tint = scheme.onPrimary,
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
-            color = scheme.onPrimary,
-        )
     }
 }
 

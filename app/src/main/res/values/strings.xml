@@ -154,7 +154,6 @@
     <string name="analysis_export">Export as image</string>
     <string name="analysis_share_title">Share analysis</string>
     <string name="analysis_failed_title">Could not analyse this file</string>
-    <string name="badge_atmos" translatable="false">DOLBY ATMOS</string>
     <string name="verdict_head_genuine">Lossless, no sign of a lossy origin</string>
     <string name="verdict_head_hires">Hi-Res lossless, no sign of a lossy origin</string>
     <string name="verdict_head_lossy_source">Likely transcoded from a lossy source</string>
