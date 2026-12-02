@@ -7,7 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 @Immutable
-class KitTypography(fontFamily: FontFamily = FontFamily.Default) {
+class KitTypography(private val fontFamily: FontFamily = FontFamily.Default) {
     private fun style(size: Int, line: Int, weight: FontWeight) =
         TextStyle(fontFamily = fontFamily, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 
