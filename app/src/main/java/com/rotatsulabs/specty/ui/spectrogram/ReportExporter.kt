@@ -30,15 +30,14 @@ class ReportTheme(
     val secondaryContainer: Int, val onSecondaryContainer: Int,
     val tertiaryContainer: Int, val onTertiaryContainer: Int,
     val verdict: Int, val onVerdict: Int,
-    val tag: Int, val onTag: Int,
 ) {
     companion object {
-        fun of(s: ColorScheme, verdict: Pair<Color, Color>, tag: Pair<Color, Color>) = ReportTheme(
+        fun of(s: ColorScheme, verdict: Pair<Color, Color>) = ReportTheme(
             s.surface.toArgb(), s.surfaceContainer.toArgb(), s.onSurface.toArgb(), s.onSurfaceVariant.toArgb(), s.outlineVariant.toArgb(),
             s.primary.toArgb(), s.primaryContainer.toArgb(), s.onPrimaryContainer.toArgb(),
             s.secondaryContainer.toArgb(), s.onSecondaryContainer.toArgb(),
             s.tertiaryContainer.toArgb(), s.onTertiaryContainer.toArgb(),
-            verdict.first.toArgb(), verdict.second.toArgb(), tag.first.toArgb(), tag.second.toArgb(),
+            verdict.first.toArgb(), verdict.second.toArgb(),
         )
     }
 }
@@ -238,7 +237,6 @@ object ReportExporter {
     /** File facts: the quality tag first, in the same solid colours the library uses. */
     private fun details(k: Ink, w: Float, result: AnalysisResult): Laid {
         val chipText = k.text(13f, k.theme.onSurface, 600, 0.004f)
-        val tagText = k.text(13f, k.theme.onTag, 700, 0.004f)
         val chipH = k.dp(34f)
         val chipGap = k.dp(8f)
         class Chip(val label: String, val bg: Int, val paint: TextPaint, val x: Float, val y: Float, val w: Float)
@@ -251,7 +249,6 @@ object ReportExporter {
             chips += Chip(label, bg, paint, x, y, cw)
             x += cw + chipGap
         }
-        ReportFacts.quality(result.info, result.authenticity.verdict)?.let { add(it.label, k.theme.tag, tagText) }
         ReportFacts.chips(result.info).forEach { add(it, k.theme.card, chipText) }
         return Laid(y + chipH) { c, left, top ->
             for (chip in chips) {

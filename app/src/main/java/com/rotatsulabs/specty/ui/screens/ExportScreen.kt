@@ -148,18 +148,10 @@ fun ExportScreen(result: AnalysisResult, appearance: Appearance, onBack: () -> U
         }
     }
     val theme = remember(scheme, result) {
-        val quality = ReportFacts.quality(result.info, result.authenticity.verdict)
-        val tagVerdict = when (quality) {
-            ReportFacts.Quality.Lossless -> Verdict.GENUINE
-            ReportFacts.Quality.HiRes -> Verdict.HI_RES
-            ReportFacts.Quality.Atmos -> Verdict.DOLBY_ATMOS
-            null -> null
-        }
         val neutral = scheme.surfaceContainerHigh to scheme.onSurface
         ReportTheme.of(
             scheme,
             verdict = verdictColors(result.authenticity.verdict, scheme) ?: neutral,
-            tag = tagVerdict?.let { verdictColors(it, scheme) } ?: neutral,
         )
     }
 
