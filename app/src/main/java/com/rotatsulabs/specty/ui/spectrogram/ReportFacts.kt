@@ -11,20 +11,6 @@ import java.util.Locale
 object ReportFacts {
     data class Metric(val label: String, val value: String, val unit: String = "")
 
-    /** The tag shown beside the file facts; Atmos wins over the lossless tags. */
-    enum class Quality(val label: String) {
-        Lossless("Lossless"),
-        HiRes("Hi-Res Lossless"),
-        Atmos("Dolby Atmos"),
-    }
-
-    fun quality(info: AudioInfo, verdict: Verdict): Quality? = when {
-        info.isDolbyAtmos -> Quality.Atmos
-        verdict == Verdict.HI_RES -> Quality.HiRes
-        verdict == Verdict.GENUINE -> Quality.Lossless
-        else -> null
-    }
-
     fun headline(verdict: Verdict): String = when (verdict) {
         Verdict.GENUINE -> "Lossless, no sign of a lossy origin"
         Verdict.HI_RES -> "Hi-Res lossless, no sign of a lossy origin"

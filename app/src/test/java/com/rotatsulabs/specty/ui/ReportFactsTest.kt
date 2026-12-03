@@ -5,10 +5,8 @@ import com.rotatsulabs.specty.audio.ChannelStats
 import com.rotatsulabs.specty.audio.LevelStats
 import com.rotatsulabs.specty.audio.Verdict
 import com.rotatsulabs.specty.ui.spectrogram.ReportFacts
-import com.rotatsulabs.specty.ui.spectrogram.ReportFacts.Quality
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,21 +20,6 @@ class ReportFactsTest {
         peakDb = -1.2, rmsDb = -18.9, lufs = lufs, truePeakDbtp = -0.9, clippedSamples = 1_500, framesPerChannel = 1000,
         effectiveBitDepth = depth, channels = listOf(ChannelStats(-1.2, -18.9)), drTt = dr, correlation = corr,
     )
-
-    @Test
-    fun theTagFollowsTheVerdict() {
-        assertEquals(Quality.Lossless, ReportFacts.quality(info(), Verdict.GENUINE))
-        assertEquals(Quality.HiRes, ReportFacts.quality(info(rate = 96000), Verdict.HI_RES))
-        assertNull(ReportFacts.quality(info(), Verdict.LOSSY_SOURCE))
-        assertNull(ReportFacts.quality(info("mp3"), Verdict.LOSSY_CODEC))
-    }
-
-    @Test
-    fun atmosWinsOverTheLosslessTags() {
-        val atmos = info("eac3", 48000, null, 6, "Dolby Digital Plus + Dolby Atmos")
-        assertEquals(Quality.Atmos, ReportFacts.quality(atmos, Verdict.DOLBY_ATMOS))
-        assertEquals(Quality.Atmos, ReportFacts.quality(atmos, Verdict.GENUINE))
-    }
 
     @Test
     fun everyVerdictHasAHeadline() {
