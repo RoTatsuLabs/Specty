@@ -92,6 +92,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.rotatsulabs.specty.R
 import com.rotatsulabs.specty.audio.AnalysisResult
+import com.rotatsulabs.specty.kit.Fluid
 import com.rotatsulabs.specty.kit.InfoChip as KitInfoChip
 import com.rotatsulabs.specty.kit.SegmentedTabs
 import com.rotatsulabs.specty.ui.KitFromMaterial
@@ -121,7 +122,6 @@ import com.rotatsulabs.specty.ui.components.StatGrid
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramCard
 import com.rotatsulabs.specty.ui.theme.Motion
 import com.rotatsulabs.specty.ui.design.Spacing
-import com.rotatsulabs.specty.ui.design.FadeThrough
 import androidx.compose.animation.togetherWith
 
 @Composable
@@ -257,7 +257,7 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
         )
         androidx.compose.animation.AnimatedContent(
             targetState = section,
-            transitionSpec = { FadeThrough.enter() togetherWith FadeThrough.exit() },
+            transitionSpec = { Fluid.pages(targetState.ordinal > initialState.ordinal) },
             label = "resultSection",
         ) { shown ->
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Lg)) {

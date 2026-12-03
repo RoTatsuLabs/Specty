@@ -72,7 +72,7 @@ fun FilterChip(
             Modifier
                 .height(32.dp)
                 .graphicsLayer {
-                    val scale = 1f - 0.04f * press
+                    val scale = PressMath.scale(press)
                     scaleX = scale
                     scaleY = scale
                 }

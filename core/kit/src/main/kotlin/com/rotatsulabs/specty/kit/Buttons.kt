@@ -99,7 +99,7 @@ fun Button(
             Modifier
                 .height(size.height)
                 .graphicsLayer {
-                    val scale = 1f - 0.04f * press
+                    val scale = PressMath.scale(press)
                     scaleX = scale
                     scaleY = scale
                 }
@@ -160,7 +160,7 @@ fun IconButton(
             Modifier
                 .size(size.height)
                 .graphicsLayer {
-                    val scale = 1f - 0.04f * press
+                    val scale = PressMath.scale(press)
                     scaleX = scale
                     scaleY = scale
                 }

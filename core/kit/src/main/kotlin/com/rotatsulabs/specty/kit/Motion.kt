@@ -13,6 +13,9 @@ object Motion {
         Speed.Slow -> spring(dampingRatio = 0.8f, stiffness = 200f)
     }
 
+    /** A springy release with a visible bounce, for what answers a touch. */
+    fun <T> bounce(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.42f, stiffness = 520f)
+
     fun <T> effects(speed: Speed = Speed.Default): FiniteAnimationSpec<T> = when (speed) {
         Speed.Fast -> spring(dampingRatio = 1f, stiffness = 3800f)
         Speed.Default -> spring(dampingRatio = 1f, stiffness = 1600f)

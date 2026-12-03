@@ -8,17 +8,31 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
-/** 0 at rest and 1 while pressed, on a bouncy spring. */
+/** 0 at rest and 1 while pressed: it goes down fast and comes back on a bounce, so a release overshoots. */
 @Composable
 internal fun rememberPress(source: InteractionSource): Float {
     val pressed by source.collectIsPressedAsState()
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(pressed) { progress.animateTo(if (pressed) 1f else 0f, Motion.spatial(Speed.Fast)) }
+    LaunchedEffect(pressed) {
+        progress.animateTo(if (pressed) 1f else 0f, if (pressed) Motion.spatial(Speed.Fast) else Motion.bounce())
+    }
     return progress.value
+}
+
+/** Shrinks on a press and swells back with a bounce, for content that is not a button shape of its own. */
+@Composable
+internal fun Modifier.pressBounce(source: InteractionSource): Modifier {
+    val press = rememberPress(source)
+    return graphicsLayer {
+        val scale = PressMath.scale(press)
+        scaleX = scale
+        scaleY = scale
+    }
 }
 
 /** Grows what is measured to at least 48 dp each way, keeping it centred, so small controls stay easy to hit. */

@@ -80,16 +80,14 @@ fun SegmentedTabs(
 private fun RowScope.Tab(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = Kit.colors
     val color by animateColorAsState(if (selected) colors.onSecondary else colors.onSurfaceVariant, Motion.effects(), label = "tab")
+    val source = remember { MutableInteractionSource() }
     Box(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .selectable(
-                selected = selected, interactionSource = remember { MutableInteractionSource() }, indication = null,
-                role = Role.Tab, onClick = onClick,
-            ),
+            .selectable(selected = selected, interactionSource = source, indication = null, role = Role.Tab, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = color, style = Kit.typography.labelLarge, maxLines = 1)
+        Text(label, color = color, style = Kit.typography.labelLarge, maxLines = 1, modifier = Modifier.pressBounce(source))
     }
 }
