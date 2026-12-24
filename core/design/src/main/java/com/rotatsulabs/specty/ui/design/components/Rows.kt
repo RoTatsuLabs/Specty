@@ -77,12 +77,13 @@ fun ListRow(
     }
     val body: @Composable () -> Unit = {
         ListItem(
-            headlineContent = { Text(title) },
             supportingContent = if (supporting != null) ({ Text(supporting) }) else null,
             leadingContent = lead,
             trailingContent = trailing,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+        ) {
+            Text(title)
+        }
     }
     val shape = corners.toShape()
     if (onClick != null) {
