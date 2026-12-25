@@ -17,6 +17,14 @@ import com.rotatsulabs.specty.ui.design.OverlayScreen
 import com.rotatsulabs.specty.ui.design.OverlayDepth
 import com.rotatsulabs.specty.ui.design.BackGesture
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import com.rotatsulabs.specty.data.Track
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
@@ -66,8 +74,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.AnimatedContent
-import com.rotatsulabs.specty.ui.design.components.SegmentedControl
-import com.rotatsulabs.specty.ui.design.components.Segment
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Label
@@ -117,6 +123,8 @@ import com.rotatsulabs.specty.ui.theme.ThemeMode
 import com.rotatsulabs.specty.ui.theme.isDarkFor
 
 private val fftChoices = listOf(1024, 2048, 4096)
+private const val SKIP_MAX_SECONDS = 180
+private const val SKIP_STEP_SECONDS = 15
 
 /** The settings tab. */
 @Composable
@@ -380,15 +388,7 @@ fun SettingsScreen(
                             icon = Icons.Rounded.Timer,
                             corners = groupCorners(2, 3),
                         ) {
-                            SegmentedControl(
-                                listOf(
-                                    Segment(0, stringResource(R.string.settings_skip_off)),
-                                    Segment(30, stringResource(R.string.settings_skip_30)),
-                                    Segment(60, stringResource(R.string.settings_skip_60)),
-                                    Segment(120, stringResource(R.string.settings_skip_120)),
-                                ),
-                                minSeconds, onMinSeconds,
-                            )
+                            SkipShortSlider(minSeconds, onMinSeconds)
                         }
                     }
                 }
@@ -523,6 +523,30 @@ fun SettingsScreen(
                 Box(Modifier.weight(1f)) { page(lastOpen) }
             }
         }
+    }
+}
+
+/** Drags between off and three minutes; the value is only saved once the finger lifts. */
+@Composable
+private fun SkipShortSlider(seconds: Int, onChange: (Int) -> Unit) {
+    var value by remember(seconds) { mutableFloatStateOf(seconds.toFloat()) }
+    val shown = value.roundToInt()
+    val label = if (shown == 0) stringResource(R.string.settings_skip_off) else stringResource(R.string.settings_skip_seconds, shown)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { onChange(value.roundToInt()) },
+            valueRange = 0f..SKIP_MAX_SECONDS.toFloat(),
+            steps = SKIP_MAX_SECONDS / SKIP_STEP_SECONDS - 1,
+            modifier = Modifier.weight(1f).semantics { stateDescription = label },
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(min = 48.dp),
+        )
     }
 }
 

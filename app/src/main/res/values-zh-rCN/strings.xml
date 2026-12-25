@@ -424,9 +424,7 @@
     <string name="settings_skip_short">跳过较短的文件</string>
     <string name="settings_skip_short_desc">曲库扫描会忽略短于此时长的文件。</string>
     <string name="settings_skip_off">关</string>
-    <string name="settings_skip_30">30 秒</string>
-    <string name="settings_skip_60">1 分钟</string>
-    <string name="settings_skip_120">2 分钟</string>
+    <string name="settings_skip_seconds">%1$d 秒</string>
     <string name="settings_reduce_motion">减少动效</string>
     <string name="settings_reduce_motion_desc">减少滑动，导航栏不再拉伸。</string>
     <string name="settings_preview_title">示例曲目</string>

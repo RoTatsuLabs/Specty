@@ -448,9 +448,7 @@
     <string name="settings_skip_short">Пропускать короткие файлы</string>
     <string name="settings_skip_short_desc">Сканирование медиатеки пропускает файлы короче этого значения.</string>
     <string name="settings_skip_off">Выкл.</string>
-    <string name="settings_skip_30">30 с</string>
-    <string name="settings_skip_60">1 мин</string>
-    <string name="settings_skip_120">2 мин</string>
+    <string name="settings_skip_seconds">%1$d с</string>
     <string name="settings_reduce_motion">Меньше анимации</string>
     <string name="settings_reduce_motion_desc">Меньше сдвигов, нижняя панель больше не растягивается.</string>
     <string name="settings_preview_title">Пример трека</string>

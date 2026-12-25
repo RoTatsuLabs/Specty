@@ -444,9 +444,7 @@
     <string name="settings_skip_short">Skip short files</string>
     <string name="settings_skip_short_desc">Library scans leave out files shorter than this.</string>
     <string name="settings_skip_off">Off</string>
-    <string name="settings_skip_30">30 s</string>
-    <string name="settings_skip_60">1 min</string>
-    <string name="settings_skip_120">2 min</string>
+    <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reduce motion</string>
     <string name="settings_reduce_motion_desc">Fewer slides, and the nav bar no longer stretches.</string>
     <string name="settings_preview_title">Sample track</string>

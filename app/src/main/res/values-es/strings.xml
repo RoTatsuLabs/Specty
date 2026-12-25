@@ -440,9 +440,7 @@
     <string name="settings_skip_short">Omitir archivos cortos</string>
     <string name="settings_skip_short_desc">Los escaneos de la biblioteca dejan fuera los archivos más cortos que esto.</string>
     <string name="settings_skip_off">Desactivado</string>
-    <string name="settings_skip_30">30 s</string>
-    <string name="settings_skip_60">1 min</string>
-    <string name="settings_skip_120">2 min</string>
+    <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reducir movimiento</string>
     <string name="settings_reduce_motion_desc">Menos deslizamientos, y la barra de navegación ya no se estira.</string>
     <string name="settings_preview_title">Pista de ejemplo</string>

@@ -424,9 +424,7 @@
     <string name="settings_skip_short">Lewati berkas pendek</string>
     <string name="settings_skip_short_desc">Pemindaian pustaka melewati berkas yang lebih pendek dari ini.</string>
     <string name="settings_skip_off">Mati</string>
-    <string name="settings_skip_30">30 dtk</string>
-    <string name="settings_skip_60">1 mnt</string>
-    <string name="settings_skip_120">2 mnt</string>
+    <string name="settings_skip_seconds">%1$d dtk</string>
     <string name="settings_reduce_motion">Kurangi gerakan</string>
     <string name="settings_reduce_motion_desc">Lebih sedikit geseran, dan bilah navigasi tidak lagi melar.</string>
     <string name="settings_preview_title">Lagu contoh</string>

@@ -440,9 +440,7 @@
     <string name="settings_skip_short">Ignorar arquivos curtos</string>
     <string name="settings_skip_short_desc">As varreduras da biblioteca deixam de fora arquivos menores que isto.</string>
     <string name="settings_skip_off">Desativado</string>
-    <string name="settings_skip_30">30 s</string>
-    <string name="settings_skip_60">1 min</string>
-    <string name="settings_skip_120">2 min</string>
+    <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reduzir movimento</string>
     <string name="settings_reduce_motion_desc">Menos transições deslizantes, e a barra de navegação não estica mais.</string>
     <string name="settings_preview_title">Faixa de exemplo</string>

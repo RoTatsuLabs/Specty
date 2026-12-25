@@ -424,9 +424,7 @@
     <string name="settings_skip_short">短いファイルをスキップ</string>
     <string name="settings_skip_short_desc">ライブラリのスキャンで、これより短いファイルを除外します。</string>
     <string name="settings_skip_off">オフ</string>
-    <string name="settings_skip_30">30 秒</string>
-    <string name="settings_skip_60">1 分</string>
-    <string name="settings_skip_120">2 分</string>
+    <string name="settings_skip_seconds">%1$d 秒</string>
     <string name="settings_reduce_motion">視覚効果を減らす</string>
     <string name="settings_reduce_motion_desc">スライドを減らし、ナビゲーションバーが伸びなくなります。</string>
     <string name="settings_preview_title">サンプル曲</string>
