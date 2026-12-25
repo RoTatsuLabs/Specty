@@ -8,8 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
@@ -21,6 +19,8 @@ import com.rotatsulabs.specty.ui.design.components.VerdictLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,6 +77,7 @@ import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
 import com.rotatsulabs.specty.ui.theme.Motion
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
+import com.rotatsulabs.specty.ui.design.components.groupCorners
 
 /** Only the tags matter on a page; the other fields are never read there. */
 internal val TagFields = TrackFields<Track>(
@@ -105,28 +106,6 @@ private fun LibraryCollection<Track>.subtitle(): String {
     } else {
         val who = if (various) stringResource(R.string.album_various) else artist
         listOfNotNull(who, tracks).joinToString("  ·  ")
-    }
-}
-
-@Composable
-private fun CollectionCover(
-    c: LibraryCollection<Track>, size: Modifier, sizePx: Int,
-    flight: CoverFlight? = null, onBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
-) {
-    val style = com.rotatsulabs.specty.ui.LocalRowStyle.current
-    // The same shape as a track's cover, chosen once in Settings, so a track, an album and an artist always match.
-    val shape = style.coverShape.toShape()
-    val uri = c.items.first().uri
-    CoverImage(
-        uri = uri, shape = shape,
-        modifier = size.reportBounds(onBounds).graphicsLayer { alpha = if (flight?.hides(uri) == true) 0f else 1f },
-        sizePx = sizePx,
-    ) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(if (c.kind == BrowseKind.Artists) Icons.Rounded.Person else Icons.Rounded.Album, contentDescription = null, modifier = Modifier.size(28.dp))
-            }
-        }
     }
 }
 
@@ -223,9 +202,8 @@ internal fun pageFields(verdicts: Map<String, Verdict>, keyFor: (Track) -> Strin
 )
 
 /**
- * The page of one album or artist, laid out like a store page. An artist opens on a full-width cover that fades into
- * the background with the name over it; an album opens on a centred cover with its title and artist under it. Both
- * then show how the tracks measured, and the tracks themselves in a flat list with thin dividers.
+ * The page of one album or artist: the cover and name, how the tracks measured, an artist's albums side by side,
+ * then the tracks as one segmented group.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -264,7 +242,17 @@ fun CollectionScreen(
             item(key = "summary") { Summary(summary) }
             if (albums.isNotEmpty()) {
                 item(key = "albumsHeader") { PageHeader(stringResource(R.string.browse_albums)) }
-                items(albums, key = { it.id }) { a -> AlbumCard(a, { onOpenCollection(a.id) }) }
+                item(key = "albums") {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(albums, key = { it.id }) { a ->
+                            CollectionCard(
+                                c = a, checked = a.items.count { verdicts[keyFor(it)] != null },
+                                onClick = { _, _ -> onOpenCollection(a.id) },
+                                modifier = Modifier.width(168.dp),
+                            )
+                        }
+                    }
+                }
             }
             item(key = "tracksHeader") {
                 TracksBar(
@@ -274,14 +262,12 @@ fun CollectionScreen(
             }
             items(tracks.size, key = { "t" + tracks[it].uri }) { i ->
                 val t = tracks[i]
-                Column(Modifier.padding(horizontal = 12.dp)) {
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 1.dp)) {
                     PageTrackRow(
                         track = t, number = i + 1, verdict = verdicts[keyFor(t)], thumb = artistPage, flight = flight,
+                        corners = groupCorners(i, tracks.size),
                         onOpen = { bounds, cover -> onOpenTrack(t, bounds, cover) },
                     )
-                    if (i < tracks.size - 1) {
-                        HorizontalDivider(Modifier.padding(start = if (artistPage) 72.dp else 44.dp, end = 4.dp), color = scheme.outlineVariant.copy(alpha = 0.5f))
-                    }
                 }
             }
             item(key = "bottom") { Spacer(Modifier.navigationBarsPadding().height(if (dockVisible) 130.dp else 40.dp)) }
@@ -358,23 +344,24 @@ private fun CollectionHero(collection: LibraryCollection<Track>, onOpenCollectio
 @Composable
 private fun Summary(summary: List<Pair<ResultFilter, Int>>) {
     if (summary.isEmpty()) return
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    Surface(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+        shape = SpectyShapes.Card.toShape(), color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        ResultBar(summary)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) { summary.forEach { (kind, n) -> ResultChip(kind, n) } }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ResultBar(summary)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) { summary.forEach { (kind, n) -> ResultChip(kind, n) } }
+        }
     }
 }
 
 @Composable
 private fun ResultBar(summary: List<Pair<ResultFilter, Int>>) {
     val scheme = MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth(0.8f).height(8.dp).clip(CircleShape)) {
+    Row(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape)) {
         summary.forEach { (kind, n) ->
             val color = when (kind) {
                 ResultFilter.Lossless, ResultFilter.HiRes, ResultFilter.Atmos -> scheme.tertiary
@@ -386,27 +373,7 @@ private fun ResultBar(summary: List<Pair<ResultFilter, Int>>) {
     }
 }
 
-/** One of an artist's albums as a rounded card: cover, name and what is on it. */
-@Composable
-private fun AlbumCard(c: LibraryCollection<Track>, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    MorphSurface(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        corners = SpectyShapes.Card, color = scheme.surfaceContainer, onClick = onClick,
-    ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            CollectionCover(c, Modifier.size(88.dp), 264)
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(c.title(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(c.stats(), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = scheme.onSurfaceVariant)
-        }
-    }
-}
-
-/** A track in the flat list: a number (or, on an artist page, its cover), the title, and its result. */
+/** A track in the group: a number (or, on an artist page, its cover), the title, and its result. */
 @Composable
 private fun PageTrackRow(
     track: Track,
@@ -414,6 +381,7 @@ private fun PageTrackRow(
     verdict: Verdict?,
     thumb: Boolean,
     flight: CoverFlight?,
+    corners: Corners,
     onOpen: (Rect?, CoverSource?) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -422,10 +390,10 @@ private fun PageTrackRow(
     val style = com.rotatsulabs.specty.ui.LocalRowStyle.current
     MorphSurface(
         Modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInRoot() },
-        corners = SpectyShapes.Row, color = androidx.compose.ui.graphics.Color.Transparent,
+        corners = corners, color = scheme.surfaceContainerLow,
         onClick = { onOpen(bounds, if (thumb) CoverSource(coverBounds, com.rotatsulabs.specty.ui.rowCoverSpec(style), 156) else null) },
     ) {
-        Row(Modifier.padding(vertical = if (style.compact) 6.dp else 10.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(vertical = if (style.compact) 6.dp else 10.dp, horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             if (thumb) {
                 CoverImage(uri = track.uri, shape = style.coverShape.toShape(),
                     modifier = Modifier.size(if (style.compact) 44.dp else 52.dp).onGloballyPositioned { coverBounds = it.boundsInRoot() }
