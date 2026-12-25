@@ -494,7 +494,8 @@
     <string name="term_upsampled_body">A file stored at a higher sample rate than its content ever had, so the extra range is empty. The spectrogram stops at the old limit.</string>
     <string name="term_band_limited">Band-limited</string>
     <string name="term_band_limited_body">Audio that ends at a sharp edge below the file\'s top frequency, without other signs of a lossy or upsampled origin.</string>
-    <string name="settings_preview">Preview</string>
+    <string name="settings_spec_step">Frequency step: %1$s Hz</string>
+    <string name="settings_spec_span">Time window: %1$s ms</string>
     <string name="settings_navigation">Navigation bar</string>
     <string name="settings_tab_titles">Tab titles</string>
     <string name="settings_tab_titles_desc">When the bar\'s destinations show their names.</string>

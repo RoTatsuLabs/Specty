@@ -490,7 +490,8 @@
     <string name="term_upsampled_body">Um arquivo salvo com taxa de amostragem maior do que a que o conteúdo já teve, então a faixa extra está vazia. O espectrograma termina no limite antigo.</string>
     <string name="term_band_limited">Banda limitada</string>
     <string name="term_band_limited_body">Áudio que termina em uma borda abrupta abaixo da frequência máxima do arquivo, sem outros indícios de origem lossy ou com upsampling.</string>
-    <string name="settings_preview">Pré-visualização</string>
+    <string name="settings_spec_step">Passo de frequência: %1$s Hz</string>
+    <string name="settings_spec_span">Janela de tempo: %1$s ms</string>
     <string name="settings_navigation">Barra de navegação</string>
     <string name="settings_tab_titles">Títulos das abas</string>
     <string name="settings_tab_titles_desc">Quando os destinos da barra mostram o nome.</string>

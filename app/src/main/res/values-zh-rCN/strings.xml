@@ -474,7 +474,8 @@
     <string name="term_upsampled_body">文件的采样率高于其内容原有的采样率，多出的频段是空的。频谱图会在原来的上限处截止。</string>
     <string name="term_band_limited">频带受限</string>
     <string name="term_band_limited_body">在文件最高频率以下以陡峭边缘结束的音频，没有其他迹象表明来源有损或经过升采样。</string>
-    <string name="settings_preview">预览</string>
+    <string name="settings_spec_step">频率步长：%1$s Hz</string>
+    <string name="settings_spec_span">时间窗口：%1$s ms</string>
     <string name="settings_navigation">导航栏</string>
     <string name="settings_tab_titles">标签标题</string>
     <string name="settings_tab_titles_desc">导航栏中各目的地何时显示名称。</string>

@@ -490,7 +490,8 @@
     <string name="term_upsampled_body">Un archivo guardado con una frecuencia de muestreo mayor que la que tuvo su contenido, por lo que el rango extra está vacío. El espectrograma se corta en el límite antiguo.</string>
     <string name="term_band_limited">Banda limitada</string>
     <string name="term_band_limited_body">Audio que termina en un borde marcado por debajo de la frecuencia máxima del archivo, sin otros indicios de un origen con pérdida o con aumento de frecuencia.</string>
-    <string name="settings_preview">Vista previa</string>
+    <string name="settings_spec_step">Paso de frecuencia: %1$s Hz</string>
+    <string name="settings_spec_span">Ventana de tiempo: %1$s ms</string>
     <string name="settings_navigation">Barra de navegación</string>
     <string name="settings_tab_titles">Títulos de las pestañas</string>
     <string name="settings_tab_titles_desc">Cuándo muestran su nombre los destinos de la barra.</string>

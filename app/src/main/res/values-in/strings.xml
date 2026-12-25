@@ -474,7 +474,8 @@
     <string name="term_upsampled_body">Berkas dengan sample rate lebih tinggi daripada isi aslinya, sehingga rentang tambahannya kosong. Spektrogram berhenti di batas lama.</string>
     <string name="term_band_limited">Terbatas pita (band-limited)</string>
     <string name="term_band_limited_body">Audio yang berakhir di tepi tajam di bawah frekuensi tertinggi file, tanpa tanda lain dari asal lossy atau hasil upsampling.</string>
-    <string name="settings_preview">Pratinjau</string>
+    <string name="settings_spec_step">Langkah frekuensi: %1$s Hz</string>
+    <string name="settings_spec_span">Jendela waktu: %1$s ms</string>
     <string name="settings_navigation">Bilah navigasi</string>
     <string name="settings_tab_titles">Judul tab</string>
     <string name="settings_tab_titles_desc">Kapan tujuan di bilah menampilkan namanya.</string>

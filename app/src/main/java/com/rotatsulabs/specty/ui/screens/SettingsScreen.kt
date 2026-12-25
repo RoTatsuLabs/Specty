@@ -15,9 +15,7 @@ import com.rotatsulabs.specty.ui.design.underlay
 import com.rotatsulabs.specty.ui.design.OverlayScreen
 import com.rotatsulabs.specty.ui.design.OverlayDepth
 import com.rotatsulabs.specty.ui.design.BackGesture
-import com.rotatsulabs.specty.ui.components.withoutExplicitMark
 import kotlin.math.roundToInt
-import com.rotatsulabs.specty.ui.components.CoverImage
 import com.rotatsulabs.specty.data.Track
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
@@ -40,13 +38,8 @@ import com.rotatsulabs.specty.ui.toShape
 import com.rotatsulabs.specty.ui.RowDensity
 import com.rotatsulabs.specty.ui.RowStyle
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramPalette
-import com.rotatsulabs.specty.ui.spectrogram.SpectrogramRenderer
-import com.rotatsulabs.specty.ui.spectrogram.SpectrogramSample
-import com.rotatsulabs.specty.audio.Verdict
 import com.rotatsulabs.specty.ui.design.components.verdictStyle
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -244,14 +237,14 @@ fun SettingsScreen(
                         }
                     }
                     Section.Appearance -> {
-                        Reveal(0) { SettingGroup(stringResource(R.string.settings_preview)) { AppearancePreview(rowStyle, previewTracks, navLabels) } }
                         Reveal(0) {
                             // Dynamic colour needs Android 12, so older versions skip that row and always show the palette.
                             val dynamic = appearance.dynamicColor && DYNAMIC_COLOR_SUPPORTED
-                            val paletteAt = if (DYNAMIC_COLOR_SUPPORTED) 2 else 1
-                            val rows = 4 + (if (DYNAMIC_COLOR_SUPPORTED) 1 else 0) + (if (dynamic) 0 else 1)
+                            val paletteAt = if (DYNAMIC_COLOR_SUPPORTED) 3 else 2
+                            val rows = 5 + (if (DYNAMIC_COLOR_SUPPORTED) 1 else 0) + (if (dynamic) 0 else 1)
                             SettingGroup(null) {
-                                SettingBlock(stringResource(R.string.settings_theme), icon = Icons.Rounded.DarkMode, corners = groupCorners(0, rows)) {
+                                ThemePreview(groupCorners(0, rows))
+                                SettingBlock(stringResource(R.string.settings_theme), icon = Icons.Rounded.DarkMode, corners = groupCorners(1, rows)) {
                                     ChoiceTiles(
                                         ThemeMode.entries, appearance.mode, { if (it != appearance.mode) themed { onThemeMode(it) } }, { stringResource(it.labelRes) },
                                     ) { mode, tint ->
@@ -267,7 +260,7 @@ fun SettingsScreen(
                                         checked = appearance.dynamicColor,
                                         onChecked = { checked -> themed { onDynamicColor(checked) } },
                                         icon = Icons.Rounded.Palette,
-                                        corners = groupCorners(1, rows),
+                                        corners = groupCorners(2, rows),
                                     )
                                 }
                                 if (!dynamic) {
@@ -307,13 +300,14 @@ fun SettingsScreen(
 
                         Reveal(1) {
                             SettingGroup(stringResource(R.string.settings_lists)) {
-                                SettingBlock(stringResource(R.string.settings_density), icon = Icons.Rounded.ViewAgenda, corners = groupCorners(0, 5)) {
+                                ListPreview(rowStyle, previewTracks, groupCorners(0, 6))
+                                SettingBlock(stringResource(R.string.settings_density), icon = Icons.Rounded.ViewAgenda, corners = groupCorners(1, 6)) {
                                     OptionSegmentedControl(
                                         RowDensity.entries, rowStyle.density, onDensity,
                                         { stringResource(if (it == RowDensity.Compact) R.string.density_compact else R.string.density_comfortable) },
                                     )
                                 }
-                                SettingBlock(stringResource(R.string.settings_cover_shape), icon = Icons.Rounded.Image, corners = groupCorners(1, 5)) {
+                                SettingBlock(stringResource(R.string.settings_cover_shape), icon = Icons.Rounded.Image, corners = groupCorners(2, 6)) {
                                     ChoiceTiles(
                                         CoverShape.entries, rowStyle.coverShape, onCoverShape,
                                         { stringResource(when (it) { CoverShape.Rounded -> R.string.shape_rounded; CoverShape.Circle -> R.string.shape_circle; CoverShape.Cookie -> R.string.shape_cookie }) },
@@ -323,22 +317,23 @@ fun SettingsScreen(
                                 }
                                 SettingToggleRow(
                                     title = stringResource(R.string.settings_show_result),
-                                    checked = rowStyle.showResult, onChecked = onShowResult, icon = Icons.Rounded.Verified, corners = groupCorners(2, 5),
+                                    checked = rowStyle.showResult, onChecked = onShowResult, icon = Icons.Rounded.Verified, corners = groupCorners(3, 6),
                                 )
                                 SettingToggleRow(
                                     title = stringResource(R.string.settings_show_format),
-                                    checked = rowStyle.showFormat, onChecked = onShowFormat, icon = Icons.Rounded.AudioFile, corners = groupCorners(3, 5),
+                                    checked = rowStyle.showFormat, onChecked = onShowFormat, icon = Icons.Rounded.AudioFile, corners = groupCorners(4, 6),
                                 )
                                 SettingToggleRow(
                                     title = stringResource(R.string.settings_show_folder),
-                                    checked = rowStyle.showFolder, onChecked = onShowFolder, icon = Icons.Rounded.FolderOpen, corners = groupCorners(4, 5),
+                                    checked = rowStyle.showFolder, onChecked = onShowFolder, icon = Icons.Rounded.FolderOpen, corners = groupCorners(5, 6),
                                 )
                             }
                         }
 
                     Reveal(2) {
                         SettingGroup(stringResource(R.string.settings_navigation)) {
-                            SettingBlock(stringResource(R.string.settings_tab_titles), icon = Icons.Rounded.Label, corners = groupCorners(0, 1)) {
+                            NavPreview(navLabels, groupCorners(0, 2))
+                            SettingBlock(stringResource(R.string.settings_tab_titles), icon = Icons.Rounded.Label, corners = groupCorners(1, 2)) {
                                 OptionDropdown(
                                     com.rotatsulabs.specty.ui.design.components.NavLabels.entries, navLabels, onNavLabels,
                                     { stringResource(when (it) { com.rotatsulabs.specty.ui.design.components.NavLabels.Always -> R.string.tab_titles_always; com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly -> R.string.tab_titles_active; com.rotatsulabs.specty.ui.design.components.NavLabels.Never -> R.string.tab_titles_never }) },
@@ -420,13 +415,13 @@ fun SettingsScreen(
                             )
                         }
                         val palette = SpectrogramPalette.entries[paletteIndex]
-                        Reveal(0) { SpectrogramPreview(fftSize, windowFn, palette) }
-                        Reveal(2) {
+                        Reveal(0) {
                             SettingGroup(null) {
+                                SpectrogramPreview(fftSize, windowFn, palette, groupCorners(0, 5))
                                 SettingBlock(
                                     stringResource(R.string.settings_preset),
                                     icon = Icons.Rounded.Tune,
-                                    corners = groupCorners(0, 4),
+                                    corners = groupCorners(1, 5),
                                 ) {
                                     OptionSegmentedControl(
                                         SpecPreset.entries, preset,
@@ -438,11 +433,11 @@ fun SettingsScreen(
                                     stringResource(R.string.settings_window_size),
                                     supporting = stringResource(R.string.settings_window_size_desc),
                                     icon = Icons.Rounded.Straighten,
-                                    corners = groupCorners(1, 4),
+                                    corners = groupCorners(2, 5),
                                 ) {
                                     OptionSegmentedControl(fftChoices, fftSize, onFftSize, { "$it" })
                                 }
-                                SettingBlock(stringResource(R.string.settings_window_fn), supporting = stringResource(windowFn.noteRes), icon = Icons.Rounded.Functions, corners = groupCorners(2, 4)) {
+                                SettingBlock(stringResource(R.string.settings_window_fn), supporting = stringResource(windowFn.noteRes), icon = Icons.Rounded.Functions, corners = groupCorners(3, 5)) {
                                     OptionDropdown(WindowFn.entries.toList(), windowFn, onWindowFn, { it.label })
                                     Spacer(Modifier.height(8.dp))
                                     Text(
@@ -454,7 +449,7 @@ fun SettingsScreen(
                                 SettingBlock(
                                     stringResource(R.string.settings_spec_palette),
                                     icon = Icons.Rounded.ColorLens,
-                                    corners = groupCorners(3, 4),
+                                    corners = groupCorners(4, 5),
                                 ) {
                                     OptionDropdown(
                                         SpectrogramPalette.entries.toList(), palette,
@@ -534,81 +529,6 @@ fun SettingsScreen(
     }
 }
 
-/**
- * A miniature of the library in the live colours and list style: two track rows and the floating bar. A change of
- * theme, palette, pure black, row size, cover shape or row details shows here at once.
- */
-@Composable
-private fun AppearancePreview(style: RowStyle, tracks: List<Track>, navLabels: com.rotatsulabs.specty.ui.design.components.NavLabels) {
-    val scheme = MaterialTheme.colorScheme
-    androidx.compose.material3.Surface(
-        Modifier.fillMaxWidth(),
-        shape = com.rotatsulabs.specty.ui.design.SpectyShapes.Card.toShape(),
-        color = scheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.material3.Surface(
-                Modifier.fillMaxWidth(),
-                shape = com.rotatsulabs.specty.ui.design.SpectyShapes.Tile.toShape(),
-                color = scheme.surface,
-            ) {
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    PreviewRow(style, Verdict.GENUINE, tracks.getOrNull(0))
-                    PreviewRow(style, Verdict.POSSIBLE_LOSSY_SOURCE, tracks.getOrNull(1))
-                }
-            }
-            PreviewNavBar(navLabels)
-        }
-    }
-}
-
-/** The real floating bar, so it can be held, swiped and tapped here exactly as in the library, with the chosen tab titles. */
-@Composable
-private fun PreviewNavBar(labels: com.rotatsulabs.specty.ui.design.components.NavLabels) {
-    var selected by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val items = com.rotatsulabs.specty.ui.spectyNavItems()
-    com.rotatsulabs.specty.ui.design.components.SpectyNavigationBar(
-        items, selected, { selected = it }, Modifier.fillMaxWidth(),
-        separated = 1, labels = labels, embedded = true,
-    )
-}
-
-@Composable
-private fun PreviewRow(style: RowStyle, verdict: Verdict, track: Track?) {
-    val scheme = MaterialTheme.colorScheme
-    androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = if (style.compact) 4.dp else 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-    ) {
-        val coverSize = if (style.compact) 40.dp else 52.dp
-        val placeholder: @Composable () -> Unit = {
-            androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer) {
-                androidx.compose.foundation.layout.Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Icon(Icons.Rounded.GraphicEq, contentDescription = null, modifier = Modifier.size(24.dp))
-                }
-            }
-        }
-        if (track != null) {
-            CoverImage(uri = track.uri, shape = style.coverShape.toShape(), modifier = Modifier.size(coverSize), sizePx = 180, fallback = placeholder)
-        } else {
-            androidx.compose.foundation.layout.Box(Modifier.size(coverSize).clip(style.coverShape.toShape())) { placeholder() }
-        }
-        Column(Modifier.weight(1f)) {
-            Text(track?.title?.withoutExplicitMark() ?: stringResource(R.string.settings_preview_title), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(
-                (track?.artist ?: stringResource(R.string.settings_preview_sub)) + if (style.showFormat) "  ·  " + (track?.extension?.takeIf { it.isNotEmpty() } ?: "FLAC") else "",
-                style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
-            if (style.showFolder) Text((track?.let { trackFolder(it) }) ?: "Music/Laufey", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
-        }
-        if (style.showResult) {
-            com.rotatsulabs.specty.ui.design.components.VerdictLabel(verdict)
-        }
-    }
-}
-
 /** Big tiles to pick from, each with a small picture of its choice above the label, like the theme and shape pickers of other apps. */
 @Composable
 private fun <T> ChoiceTiles(items: List<T>, selected: T, onSelect: (T) -> Unit, label: @Composable (T) -> String, picture: @Composable (T, androidx.compose.ui.graphics.Color) -> Unit) {
@@ -647,30 +567,6 @@ private enum class SpecPreset(val labelRes: Int, val fft: Int, val window: Windo
 
     companion object {
         fun of(fft: Int, window: WindowFn): SpecPreset = entries.firstOrNull { it != Custom && it.fft == fft && it.window == window } ?: Custom
-    }
-}
-
-/** A synthetic spectrogram drawn with the current window and palette, so a change shows at once. */
-@Composable
-private fun SpectrogramPreview(fftSize: Int, window: WindowFn, palette: SpectrogramPalette) {
-    val bitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, fftSize, window, palette) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            SpectrogramRenderer.render(SpectrogramSample.build(fftSize, window), 0, palette).asImageBitmap()
-        }
-    }
-    val description = stringResource(R.string.settings_spec_preview_desc)
-    androidx.compose.material3.Surface(
-        Modifier.fillMaxWidth().height(160.dp).semantics { contentDescription = description },
-        shape = com.rotatsulabs.specty.ui.design.SpectyShapes.Card.toShape(),
-        color = androidx.compose.ui.graphics.Color.Black,
-    ) {
-        bitmap?.let {
-            androidx.compose.foundation.Image(
-                it, contentDescription = null, modifier = Modifier.fillMaxSize(),
-                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
-                filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
-            )
-        }
     }
 }
 

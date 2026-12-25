@@ -474,7 +474,8 @@
     <string name="term_upsampled_body">檔案的取樣率高於其內容原有的取樣率，多出的頻段是空的。頻譜圖會在原本的上限處截止。</string>
     <string name="term_band_limited">頻帶受限</string>
     <string name="term_band_limited_body">在檔案最高頻率以下以陡峭邊緣結束的音訊，沒有其他跡象顯示來源有損或經過升頻取樣。</string>
-    <string name="settings_preview">預覽</string>
+    <string name="settings_spec_step">頻率間距：%1$s Hz</string>
+    <string name="settings_spec_span">時間視窗：%1$s ms</string>
     <string name="settings_navigation">導覽列</string>
     <string name="settings_tab_titles">標籤標題</string>
     <string name="settings_tab_titles_desc">導覽列中各目的地何時顯示名稱。</string>

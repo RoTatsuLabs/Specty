@@ -498,7 +498,8 @@
     <string name="term_upsampled_body">Файл с более высокой частотой дискретизации, чем была у исходного звука, поэтому добавочный диапазон пуст. Спектрограмма обрывается на прежней границе.</string>
     <string name="term_band_limited">Ограниченная полоса</string>
     <string name="term_band_limited_body">Звук, который обрывается резким краем ниже верхней частоты файла, без других признаков lossy-происхождения или апсемплинга.</string>
-    <string name="settings_preview">Предпросмотр</string>
+    <string name="settings_spec_step">Шаг по частоте: %1$s Гц</string>
+    <string name="settings_spec_span">Окно по времени: %1$s мс</string>
     <string name="settings_navigation">Панель навигации</string>
     <string name="settings_tab_titles">Названия вкладок</string>
     <string name="settings_tab_titles_desc">Когда пункты панели показывают свои названия.</string>

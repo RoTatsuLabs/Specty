@@ -474,7 +474,8 @@
     <string name="term_upsampled_body">元の音源より高いサンプルレートで保存されたファイルです。増えた帯域は空っぽで、スペクトログラムは元の上限で途切れます。</string>
     <string name="term_band_limited">帯域制限</string>
     <string name="term_band_limited_body">ファイルの上限周波数より下で鋭い境目で終わる音声で、非可逆やアップサンプリングを示す他の手がかりがないもの。</string>
-    <string name="settings_preview">プレビュー</string>
+    <string name="settings_spec_step">周波数の刻み：%1$s Hz</string>
+    <string name="settings_spec_span">時間窓：%1$s ms</string>
     <string name="settings_navigation">ナビゲーションバー</string>
     <string name="settings_tab_titles">タブのタイトル</string>
     <string name="settings_tab_titles_desc">バーの各項目に名前を表示するタイミングです。</string>
