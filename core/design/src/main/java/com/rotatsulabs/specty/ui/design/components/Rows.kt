@@ -1,21 +1,18 @@
 package com.rotatsulabs.specty.ui.design.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toShape
@@ -70,19 +67,15 @@ fun ListRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val lead: (@Composable () -> Unit)? = when {
-        leading != null -> leading
-        icon != null -> ({ IconBadge(icon) })
-        else -> null
-    }
     val body: @Composable () -> Unit = {
-        ListItem(
-            supportingContent = if (supporting != null) ({ Text(supporting) }) else null,
-            leadingContent = lead,
-            trailingContent = trailing,
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(title)
+            if (leading != null) leading() else if (icon != null) RowIcon(icon)
+            RowText(title, supporting, Modifier.weight(1f))
+            trailing?.invoke()
         }
     }
     val shape = corners.toShape()
@@ -90,6 +83,25 @@ fun ListRow(
         Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), shape = shape, color = color, content = body)
     } else {
         Surface(modifier = modifier.fillMaxWidth(), shape = shape, color = color, content = body)
+    }
+}
+
+/** The small tinted square the analysis cards use for their icons. */
+@Composable
+private fun RowIcon(icon: ImageVector) {
+    Box(
+        Modifier.size(32.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) }
+}
+
+@Composable
+private fun RowText(title: String, supporting: String?, modifier: Modifier) {
+    Column(modifier) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        if (supporting != null) {
+            Text(supporting, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -121,7 +133,7 @@ fun SettingGroup(
                 modifier = Modifier.padding(start = 20.dp, bottom = 8.dp),
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp), content = content)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), content = content)
     }
 }
 
@@ -161,25 +173,12 @@ fun SettingBlock(
     corners: Corners = SpectyShapes.Row,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        modifier.fillMaxWidth(),
-        shape = corners.toShape(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) {
-                    IconBadge(icon)
-                    Spacer(Modifier.width(16.dp))
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
-                    if (supporting != null) {
-                        Text(supporting, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+    Surface(modifier.fillMaxWidth(), shape = corners.toShape(), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (icon != null) RowIcon(icon)
+                RowText(title, supporting, Modifier.weight(1f))
             }
-            Spacer(Modifier.height(12.dp))
             content()
         }
     }

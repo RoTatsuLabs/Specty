@@ -264,7 +264,6 @@ fun SettingsScreen(
                                 if (DYNAMIC_COLOR_SUPPORTED) {
                                     SettingToggleRow(
                                         title = stringResource(R.string.settings_dynamic_colour),
-                                        supporting = stringResource(R.string.settings_dynamic_colour_desc),
                                         checked = appearance.dynamicColor,
                                         onChecked = { checked -> themed { onDynamicColor(checked) } },
                                         icon = Icons.Rounded.Palette,
@@ -272,7 +271,7 @@ fun SettingsScreen(
                                     )
                                 }
                                 if (!dynamic) {
-                                    SettingBlock(stringResource(R.string.settings_palette), supporting = stringResource(R.string.settings_palette_desc), icon = Icons.Rounded.ColorLens, corners = groupCorners(paletteAt, rows)) {
+                                    SettingBlock(stringResource(R.string.settings_palette), icon = Icons.Rounded.ColorLens, corners = groupCorners(paletteAt, rows)) {
                                         SwatchRow(
                                             appearance.seed, onSeed, dark = dark,
                                             onSelectAt = { seed, at -> if (seed != appearance.seed) themed(at) { onSeed(seed) } },
@@ -296,7 +295,7 @@ fun SettingsScreen(
                                     icon = Icons.Rounded.Animation,
                                     corners = groupCorners(rows - 2, rows),
                                 )
-                                SettingBlock(stringResource(R.string.settings_app_language), supporting = stringResource(R.string.settings_language_desc), icon = Icons.Rounded.Language, corners = groupCorners(rows - 1, rows)) {
+                                SettingBlock(stringResource(R.string.settings_app_language), icon = Icons.Rounded.Language, corners = groupCorners(rows - 1, rows)) {
                                     OptionDropdown(
                                         AppLanguage.Choice.entries, language,
                                         { language = it; scope.launch { AppLanguage.change(context, it) } },
@@ -308,13 +307,13 @@ fun SettingsScreen(
 
                         Reveal(1) {
                             SettingGroup(stringResource(R.string.settings_lists)) {
-                                SettingBlock(stringResource(R.string.settings_density), supporting = stringResource(R.string.settings_density_desc), icon = Icons.Rounded.ViewAgenda, corners = groupCorners(0, 5)) {
+                                SettingBlock(stringResource(R.string.settings_density), icon = Icons.Rounded.ViewAgenda, corners = groupCorners(0, 5)) {
                                     OptionSegmentedControl(
                                         RowDensity.entries, rowStyle.density, onDensity,
                                         { stringResource(if (it == RowDensity.Compact) R.string.density_compact else R.string.density_comfortable) },
                                     )
                                 }
-                                SettingBlock(stringResource(R.string.settings_cover_shape), supporting = stringResource(R.string.settings_cover_shape_desc), icon = Icons.Rounded.Image, corners = groupCorners(1, 5)) {
+                                SettingBlock(stringResource(R.string.settings_cover_shape), icon = Icons.Rounded.Image, corners = groupCorners(1, 5)) {
                                     ChoiceTiles(
                                         CoverShape.entries, rowStyle.coverShape, onCoverShape,
                                         { stringResource(when (it) { CoverShape.Rounded -> R.string.shape_rounded; CoverShape.Circle -> R.string.shape_circle; CoverShape.Cookie -> R.string.shape_cookie }) },
@@ -323,15 +322,15 @@ fun SettingsScreen(
                                     }
                                 }
                                 SettingToggleRow(
-                                    title = stringResource(R.string.settings_show_result), supporting = stringResource(R.string.settings_show_result_desc),
+                                    title = stringResource(R.string.settings_show_result),
                                     checked = rowStyle.showResult, onChecked = onShowResult, icon = Icons.Rounded.Verified, corners = groupCorners(2, 5),
                                 )
                                 SettingToggleRow(
-                                    title = stringResource(R.string.settings_show_format), supporting = stringResource(R.string.settings_show_format_desc),
+                                    title = stringResource(R.string.settings_show_format),
                                     checked = rowStyle.showFormat, onChecked = onShowFormat, icon = Icons.Rounded.AudioFile, corners = groupCorners(3, 5),
                                 )
                                 SettingToggleRow(
-                                    title = stringResource(R.string.settings_show_folder), supporting = stringResource(R.string.settings_show_folder_desc),
+                                    title = stringResource(R.string.settings_show_folder),
                                     checked = rowStyle.showFolder, onChecked = onShowFolder, icon = Icons.Rounded.FolderOpen, corners = groupCorners(4, 5),
                                 )
                             }
@@ -339,7 +338,7 @@ fun SettingsScreen(
 
                     Reveal(2) {
                         SettingGroup(stringResource(R.string.settings_navigation)) {
-                            SettingBlock(stringResource(R.string.settings_tab_titles), supporting = stringResource(R.string.settings_tab_titles_desc), icon = Icons.Rounded.Label, corners = groupCorners(0, 1)) {
+                            SettingBlock(stringResource(R.string.settings_tab_titles), icon = Icons.Rounded.Label, corners = groupCorners(0, 1)) {
                                 OptionDropdown(
                                     com.rotatsulabs.specty.ui.design.components.NavLabels.entries, navLabels, onNavLabels,
                                     { stringResource(when (it) { com.rotatsulabs.specty.ui.design.components.NavLabels.Always -> R.string.tab_titles_always; com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly -> R.string.tab_titles_active; com.rotatsulabs.specty.ui.design.components.NavLabels.Never -> R.string.tab_titles_never }) },
@@ -426,7 +425,6 @@ fun SettingsScreen(
                             SettingGroup(null) {
                                 SettingBlock(
                                     stringResource(R.string.settings_preset),
-                                    supporting = stringResource(R.string.settings_preset_desc),
                                     icon = Icons.Rounded.Tune,
                                     corners = groupCorners(0, 4),
                                 ) {
@@ -455,7 +453,6 @@ fun SettingsScreen(
                                 }
                                 SettingBlock(
                                     stringResource(R.string.settings_spec_palette),
-                                    supporting = stringResource(R.string.settings_spec_palette_desc),
                                     icon = Icons.Rounded.ColorLens,
                                     corners = groupCorners(3, 4),
                                 ) {
