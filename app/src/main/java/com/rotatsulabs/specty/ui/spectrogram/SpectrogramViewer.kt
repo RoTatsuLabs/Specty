@@ -1,9 +1,31 @@
 package com.rotatsulabs.specty.ui.spectrogram
 
+import androidx.activity.compose.BackHandler
+import com.rotatsulabs.specty.kit.FilterChip
+import com.rotatsulabs.specty.kit.IconButton
+import com.rotatsulabs.specty.kit.Kit
+import com.rotatsulabs.specty.kit.SegmentedTabs
+import com.rotatsulabs.specty.kit.Surface
+import com.rotatsulabs.specty.kit.Text
+import com.rotatsulabs.specty.ui.KitFromMaterial
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
-import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
-import com.rotatsulabs.specty.ui.design.components.Pill
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -27,8 +49,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -38,9 +58,6 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.TransformOrigin
 import com.rotatsulabs.specty.ui.design.Corners
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
-import com.rotatsulabs.specty.ui.components.OptionDropdown
-import com.rotatsulabs.specty.ui.design.components.Segment
-import com.rotatsulabs.specty.ui.design.components.SegmentedControl
 import com.rotatsulabs.specty.ui.theme.Motion
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -49,9 +66,6 @@ import androidx.compose.material.icons.rounded.CropRotate
 import androidx.compose.material.icons.rounded.ZoomOutMap
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -128,7 +142,7 @@ internal fun niceStep(range: Double, target: Int = 5): Double {
  * Full-screen spectrogram. One finger reads out frequency, time and level under the touch; two fingers
  * zoom (each axis follows the finger spread) and pan; double tap resets the view.
  */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SpectrogramViewer(spectrogram: Spectrogram, title: String, initialView: Int, onClose: () -> Unit, cutoffHz: Double? = null) {
     val context = LocalContext.current
@@ -341,68 +355,129 @@ fun SpectrogramViewer(spectrogram: Spectrogram, title: String, initialView: Int,
 
         var showOptions by remember { mutableStateOf(false) }
         fun resetZoom() { x0 = 0f; x1 = 1f; f0 = 0f; f1 = 1f; touch = null }
+        BackHandler(showOptions) { showOptions = false }
 
-        // The bar owns the top strip; the plot starts below it, so nothing is covered.
-        Row(
-            Modifier.fillMaxWidth().height(BAR_HEIGHT).padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ExpressiveIconButton(Icons.Rounded.Close, stringResource(R.string.action_close), onClose)
-            Box(Modifier.weight(1f)) {
-                Pill(
-                    readout ?: title,
-                    container = Color.Black.copy(alpha = 0.55f), content = Color.White,
+        KitFromMaterial {
+            // The bar owns the top strip; the plot starts below it, so nothing is covered.
+            Row(
+                Modifier.fillMaxWidth().height(BAR_HEIGHT).padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClose, Icons.Rounded.Close, stringResource(R.string.action_close))
+                Box(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                    Text(
+                        readout ?: title,
+                        Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = Color.White, style = Kit.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                IconButton(
+                    { showOptions = !showOptions }, Icons.Rounded.Tune, stringResource(R.string.spec_display_options),
+                    selected = showOptions,
                 )
+                IconButton({ landscape = !landscape }, Icons.Rounded.CropRotate, stringResource(R.string.spec_landscape), selected = landscape)
+                IconButton(::resetZoom, Icons.Rounded.ZoomOutMap, stringResource(R.string.spec_reset_zoom))
             }
-            ExpressiveIconButton(Icons.Rounded.Tune, stringResource(R.string.spec_display_options), { showOptions = !showOptions }, toggled = showOptions)
-            ExpressiveIconButton(Icons.Rounded.CropRotate, stringResource(R.string.spec_landscape), { landscape = !landscape }, toggled = landscape)
-            ExpressiveIconButton(Icons.Rounded.ZoomOutMap, stringResource(R.string.spec_reset_zoom), { resetZoom() })
-        }
 
-        if (showOptions) {
-            ModalBottomSheet(onDismissRequest = { showOptions = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-                Column(
-                    Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+            if (showOptions) {
+                Box(Modifier.fillMaxSize().padding(top = BAR_HEIGHT).pointerInput(Unit) { detectTapGestures { showOptions = false } })
+            }
+            // A side panel on a wide screen and a bottom panel on a tall one, so the plot stays visible while choosing.
+            val wide = canvasSize.width > canvasSize.height
+            AnimatedVisibility(
+                showOptions,
+                Modifier.align(if (wide) Alignment.TopEnd else Alignment.BottomCenter),
+                enter = fadeIn(tween(160)) +
+                    if (wide) slideInHorizontally(tween(300, easing = PanelEasing)) { it } else slideInVertically(tween(300, easing = PanelEasing)) { it },
+                exit = fadeOut(tween(120)) +
+                    if (wide) slideOutHorizontally(tween(160)) { it } else slideOutVertically(tween(160)) { it },
+            ) {
+                Surface(
+                    if (wide) {
+                        Modifier.padding(top = BAR_HEIGHT, end = 8.dp, bottom = 8.dp).width(320.dp).fillMaxHeight()
+                    } else {
+                        Modifier.fillMaxWidth().heightIn(max = 440.dp)
+                    },
+                    if (wide) Kit.shapes.extraLarge else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                    Kit.colors.surfaceContainer,
                 ) {
-                    val caption = MaterialTheme.typography.labelLarge
-                    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                    Text(stringResource(R.string.spec_palette), style = caption, color = muted)
-                    OptionDropdown(
-                        SpectrogramPalette.entries.toList(), SpectrogramPalette.entries[paletteIndex],
-                        { paletteIndex = it.ordinal; prefs.edit().putInt("spectrogram_palette", it.ordinal).apply() },
-                        { it.label },
-                    )
-                    Text(stringResource(R.string.spec_freq_scale), style = caption, color = muted)
-                    SegmentedControl(
-                        segments = listOf(Segment(false, stringResource(R.string.spec_linear)), Segment(true, stringResource(R.string.spec_log))),
-                        selected = options.log,
-                        onSelect = { options = options.copy(log = it).also { o -> o.save(prefs) }; resetZoom() },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Text(stringResource(R.string.spec_level_range), style = caption, color = muted)
-                    SegmentedControl(
-                        segments = DbRange.entries.map { Segment(it, stringResource(it.labelRes)) },
-                        selected = options.range,
-                        onSelect = { options = options.copy(range = it).also { o -> o.save(prefs) } },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (spectrogram.views.size > 1) {
-                        Text(stringResource(R.string.spec_channel), style = caption, color = muted)
-                        SegmentedControl(
-                            segments = viewLabels(spectrogram).mapIndexed { i, l -> Segment(i, l) },
-                            selected = view,
-                            onSelect = { view = it },
-                            scrollable = true,
-                            modifier = Modifier.fillMaxWidth(),
+                    Column(
+                        Modifier.pointerInput(Unit) { detectTapGestures { } }.verticalScroll(rememberScrollState()).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OptionLabel(stringResource(R.string.spec_palette))
+                        PaletteTiles(palette) {
+                            paletteIndex = it.ordinal
+                            prefs.edit().putInt("spectrogram_palette", it.ordinal).apply()
+                        }
+                        OptionLabel(stringResource(R.string.spec_freq_scale))
+                        SegmentedTabs(
+                            listOf(stringResource(R.string.spec_linear), stringResource(R.string.spec_log)),
+                            if (options.log) 1 else 0,
+                            { options = options.copy(log = it == 1).also { o -> o.save(prefs) }; resetZoom() },
                         )
+                        OptionLabel(stringResource(R.string.spec_level_range))
+                        SegmentedTabs(
+                            DbRange.entries.map { stringResource(it.labelRes) },
+                            options.range.ordinal,
+                            { options = options.copy(range = DbRange.entries[it]).also { o -> o.save(prefs) } },
+                        )
+                        if (spectrogram.views.size > 1) {
+                            OptionLabel(stringResource(R.string.spec_channel))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                viewLabels(spectrogram).forEachIndexed { index, label ->
+                                    FilterChip(label, view == index, { _ -> view = index })
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
     }
 }
+
+@Composable
+private fun OptionLabel(text: String) {
+    Text(text, Modifier.padding(start = 4.dp, top = 4.dp), color = Kit.colors.onSurfaceVariant, style = Kit.typography.labelLarge)
+}
+
+/** Each palette as its own colour ramp, quiet on the left and loud on the right. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PaletteTiles(selected: SpectrogramPalette, onSelect: (SpectrogramPalette) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        maxItemsInEachRow = 3,
+    ) {
+        SpectrogramPalette.entries.forEach { palette ->
+            val on = palette == selected
+            val colors = remember(palette) { SpectrogramRenderer.gradientColors(palette) }
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(Kit.shapes.large)
+                    .background(if (on) Kit.colors.secondaryContainer else Kit.colors.surfaceContainerHigh)
+                    .selectable(selected = on, role = Role.RadioButton) { onSelect(palette) }
+                    .padding(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(Modifier.fillMaxWidth().height(28.dp).clip(Kit.shapes.medium).background(Brush.horizontalGradient(colors)))
+                Text(
+                    palette.label, color = if (on) Kit.colors.onSecondaryContainer else Kit.colors.onSurfaceVariant,
+                    style = Kit.typography.labelMedium, maxLines = 1,
+                )
+            }
+        }
+        // Empty cells keep a short last row's tiles the same width as the others.
+        repeat((3 - SpectrogramPalette.entries.size % 3) % 3) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+private val PanelEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 /** Height of the control strip above the plot. */
 private val BAR_HEIGHT = 64.dp
