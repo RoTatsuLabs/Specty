@@ -99,7 +99,7 @@ private fun level(db: Double): String = if (db <= -150.0) "\u2212\u221E" else f1
 
 /** An icon in a small tinted square, the card's title and an optional note at the end. */
 @Composable
-private fun CardHeader(icon: ImageVector, title: String, trailing: String? = null) {
+internal fun CardHeader(icon: ImageVector, title: String, trailing: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
             Modifier.size(32.dp).clip(Kit.shapes.medium).background(Kit.colors.surfaceContainerHighest),
@@ -126,14 +126,14 @@ private fun ValueChip(
 }
 
 @Composable
-private fun Card(content: @Composable () -> Unit) {
+internal fun Card(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxWidth(), Kit.shapes.extraLarge, Kit.colors.surfaceContainer) {
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
     }
 }
 
 @Composable
-private fun Caption(text: String) {
+internal fun Caption(text: String) {
     Text(text, color = Kit.colors.onSurfaceVariant, style = Kit.typography.bodySmall)
 }
 

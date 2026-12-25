@@ -2,19 +2,33 @@ package com.rotatsulabs.specty.ui.screens
 
 import com.rotatsulabs.specty.ui.components.isExplicit
 import com.rotatsulabs.specty.ui.components.withoutExplicitMark
-import com.rotatsulabs.specty.ui.design.Corners
-import com.rotatsulabs.specty.ui.design.SpectyShapes
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
-import com.rotatsulabs.specty.ui.design.Spacing
 import androidx.compose.animation.togetherWith
-import com.rotatsulabs.specty.ui.design.components.MorphSurface
-import com.rotatsulabs.specty.ui.design.components.Pill
 import com.rotatsulabs.specty.ui.design.components.ShapeLoader
-import com.rotatsulabs.specty.ui.design.components.SpectyCard
 import com.rotatsulabs.specty.ui.design.components.WavyProgressBar
 import android.graphics.Bitmap
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material.icons.automirrored.rounded.CompareArrows
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Summarize
+import androidx.compose.material.icons.rounded.TableRows
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Shape
+import com.rotatsulabs.specty.kit.Icon
+import com.rotatsulabs.specty.kit.ItemColumn
+import com.rotatsulabs.specty.kit.ItemRow
+import com.rotatsulabs.specty.kit.Kit
+import com.rotatsulabs.specty.kit.SegmentedTabs
+import com.rotatsulabs.specty.kit.Surface
+import com.rotatsulabs.specty.kit.Text
+import com.rotatsulabs.specty.ui.KitFromMaterial
+import com.rotatsulabs.specty.ui.design.FadeThrough
+import com.rotatsulabs.specty.ui.design.components.Pill
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,19 +49,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Explicit
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,7 +83,6 @@ import com.rotatsulabs.specty.ui.components.Fmt
 import com.rotatsulabs.specty.ui.components.Reveal
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramPalette
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramRenderer
-import com.rotatsulabs.specty.ui.theme.Motion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
@@ -103,30 +106,32 @@ fun CompareScreen(state: CompareState, onBack: () -> Unit, modifier: Modifier = 
         topBar = { ExpressiveTopBar(stringResource(R.string.compare_title), onBack = onBack) },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
-            when (state) {
-                is CompareState.Running -> Column(
-                    Modifier.fillMaxSize().padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    ShapeLoader(size = 72.dp)
-                    Spacer(Modifier.height(24.dp))
-                    Text(state.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(stageText(state.stage), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(16.dp))
-                    WavyProgressBar(state.progress)
-                }
-                is CompareState.Failed -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
-                    SpectyCard(corners = SpectyShapes.Hero, color = MaterialTheme.colorScheme.errorContainer) {
-                        Text(stringResource(R.string.compare_failed), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                        Spacer(Modifier.height(8.dp))
-                        Text(failureText(state.failure, state.detail), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-                        Spacer(Modifier.height(12.dp))
-                        ExpressiveButton(stringResource(R.string.action_back), onBack, kind = ButtonKind.Tonal)
+            KitFromMaterial {
+                when (state) {
+                    is CompareState.Running -> Column(
+                        Modifier.fillMaxSize().padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        ShapeLoader(size = 72.dp)
+                        Spacer(Modifier.height(24.dp))
+                        Text(state.title, style = Kit.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(stageText(state.stage), style = Kit.typography.bodyMedium, color = Kit.colors.onSurfaceVariant)
+                        Spacer(Modifier.height(16.dp))
+                        WavyProgressBar(state.progress)
                     }
+                    is CompareState.Failed -> Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+                        Surface(Modifier.fillMaxWidth(), Kit.shapes.extraLarge, Kit.colors.errorContainer) {
+                            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(stringResource(R.string.compare_failed), style = Kit.typography.titleMedium)
+                                Text(failureText(state.failure, state.detail), style = Kit.typography.bodyMedium)
+                                ExpressiveButton(stringResource(R.string.action_back), onBack, kind = ButtonKind.Tonal)
+                            }
+                        }
+                    }
+                    is CompareState.Ready -> ReadyContent(state.a, state.b)
+                    CompareState.Idle -> Unit
                 }
-                is CompareState.Ready -> ReadyContent(state.a, state.b)
-                CompareState.Idle -> Unit
             }
         }
     }
@@ -139,36 +144,32 @@ private enum class CompareSection(val labelRes: Int) {
 
 @Composable
 private fun ReadyContent(a: AnalysisResult, b: AnalysisResult) {
-    val scheme = MaterialTheme.colorScheme
-    var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(CompareSection.Summary) }
+    var section by rememberSaveable { mutableStateOf(CompareSection.Summary) }
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.Gutter),
-        verticalArrangement = Arrangement.spacedBy(Spacing.Lg),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Reveal(0) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.Sm)) {
-                FileTag("A", a, scheme.primaryContainer, scheme.onPrimaryContainer, Modifier.weight(1f))
-                FileTag("B", b, scheme.tertiaryContainer, scheme.onTertiaryContainer, Modifier.weight(1f))
+            ItemRow {
+                item { shape -> FileTile("A", a, shape, Kit.colors.primaryContainer) }
+                item { shape -> FileTile("B", b, shape, Kit.colors.tertiaryContainer) }
             }
         }
-        com.rotatsulabs.specty.ui.design.components.OptionSegmentedControl(
-            CompareSection.entries, section, { section = it }, { stringResource(it.labelRes) }, Modifier.fillMaxWidth(),
+        SegmentedTabs(
+            CompareSection.entries.map { stringResource(it.labelRes) },
+            section.ordinal,
+            { section = CompareSection.entries[it] },
+            icons = listOf(Icons.Rounded.Summarize, Icons.Rounded.GraphicEq),
         )
-        androidx.compose.animation.AnimatedContent(
+        AnimatedContent(
             targetState = section,
-            transitionSpec = { com.rotatsulabs.specty.ui.design.FadeThrough.enter() togetherWith com.rotatsulabs.specty.ui.design.FadeThrough.exit() },
+            transitionSpec = { FadeThrough.enter() togetherWith FadeThrough.exit() },
             label = "compareSection",
         ) { shown ->
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Lg)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (shown) {
                     CompareSection.Summary -> {
-                        SectionCard(stringResource(R.string.compare_differs)) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                CompareMath.highlights(a.authenticity, a.levels, b.authenticity, b.levels).forEach {
-                                    Text(noteText(it), style = MaterialTheme.typography.bodyMedium)
-                                }
-                            }
-                        }
+                        DiffersCard(a, b)
                         MetricsTable(a, b)
                     }
                     CompareSection.Spectra -> {
@@ -179,24 +180,36 @@ private fun ReadyContent(a: AnalysisResult, b: AnalysisResult) {
                 }
             }
         }
-        Spacer(Modifier.height(Spacing.Lg))
+        Spacer(Modifier.navigationBarsPadding().height(16.dp))
+    }
+}
+
+/** Which file a column is, its title and what the analysis made of it. */
+@Composable
+private fun FileTile(letter: String, r: AnalysisResult, shape: Shape, container: Color) {
+    Surface(Modifier.fillMaxSize(), shape, container) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(letter, style = Kit.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+                if (isExplicit(r.info.tags)) Icon(Icons.Rounded.Explicit, stringResource(R.string.explicit_label), size = 18.dp)
+            }
+            Text(r.info.title.withoutExplicitMark(), style = Kit.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(verdictShort(r), style = Kit.typography.labelMedium)
+        }
     }
 }
 
 @Composable
-private fun FileTag(letter: String, r: AnalysisResult, container: Color, content: Color, modifier: Modifier) {
-    MorphSurface(modifier, SpectyShapes.Tile, container, content, morphOnPress = false) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Pill(letter, container = content.copy(alpha = 0.16f), content = content)
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(r.info.title.withoutExplicitMark(), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (isExplicit(r.info.tags)) Icon(Icons.Rounded.Explicit, contentDescription = stringResource(R.string.explicit_label), modifier = Modifier.size(18.dp))
+private fun DiffersCard(a: AnalysisResult, b: AnalysisResult) {
+    Card {
+        CardHeader(Icons.AutoMirrored.Rounded.CompareArrows, stringResource(R.string.compare_differs))
+        ItemColumn(outer = 16.dp) {
+            CompareMath.highlights(a.authenticity, a.levels, b.authenticity, b.levels).forEach { note ->
+                item { shape ->
+                    Surface(Modifier.fillMaxWidth(), shape, Kit.colors.surfaceContainerHigh) {
+                        Text(noteText(note), Modifier.padding(horizontal = 14.dp, vertical = 12.dp), style = Kit.typography.bodyMedium)
+                    }
                 }
-                Text(
-                    "${Codecs.displayName(r.info.codec)} · ${Fmt.kHz(r.info.sampleRate.toDouble())}",
-                    style = MaterialTheme.typography.labelMedium, maxLines = 1,
-                )
             }
         }
     }
@@ -211,15 +224,11 @@ private fun palette(context: android.content.Context): SpectrogramPalette {
 private fun SpectrogramsCard(a: AnalysisResult, b: AnalysisResult) {
     val context = LocalContext.current
     val palette = remember { palette(context) }
-    SectionCard(stringResource(R.string.compare_spectrograms)) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            StackedImage("A", a.spectrogram, palette)
-            StackedImage("B", b.spectrogram, palette)
-            Text(
-                stringResource(R.string.compare_same_scale),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    Card {
+        CardHeader(Icons.Rounded.GraphicEq, stringResource(R.string.compare_spectrograms))
+        StackedImage("A", a.spectrogram, palette)
+        StackedImage("B", b.spectrogram, palette)
+        Caption(stringResource(R.string.compare_same_scale))
     }
 }
 
@@ -268,7 +277,8 @@ private fun DifferenceCard(a: Spectrogram, b: Spectrogram) {
         }
     }
     val top = min(a.sampleRate, b.sampleRate) / 2.0
-    SectionCard(stringResource(R.string.compare_diff_title)) {
+    Card {
+        CardHeader(Icons.Rounded.Contrast, stringResource(R.string.compare_diff_title))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 7f).clip(RoundedCornerShape(18.dp)).background(Color.Black)) {
                 diff?.first?.let {
@@ -276,17 +286,16 @@ private fun DifferenceCard(a: Spectrogram, b: Spectrogram) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.compare_b_quieter), style = MaterialTheme.typography.labelSmall, color = Color(0xFF5C9BFF))
-                Text(stringResource(R.string.compare_same), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.compare_b_louder), style = MaterialTheme.typography.labelSmall, color = Color(0xFFFF6A40))
+                Text(stringResource(R.string.compare_b_quieter), style = Kit.typography.labelSmall, color = Color(0xFF5C9BFF))
+                Text(stringResource(R.string.compare_same), style = Kit.typography.labelSmall, color = Kit.colors.onSurfaceVariant)
+                Text(stringResource(R.string.compare_b_louder), style = Kit.typography.labelSmall, color = Color(0xFFFF6A40))
             }
-            Text(
+            Caption(
                 buildList {
                     diff?.second?.let { add(stringResource(R.string.compare_diff_avg, String.format(Locale.US, "%.1f", it))) }
                     add(stringResource(R.string.compare_diff_freq, Fmt.kHz(top)))
                     if (abs(a.durationSec - b.durationSec) > max(a.durationSec, b.durationSec) * 0.02) add(stringResource(R.string.compare_diff_length))
                 }.joinToString(stringResource(R.string.sentence_sep)),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -297,12 +306,12 @@ private fun SpectrumCard(a: Spectrogram, b: Spectrogram) {
     val curves by produceState<Pair<FloatArray, FloatArray>?>(null, a, b) {
         value = withContext(Dispatchers.Default) { CompareMath.averageSpectrum(a) to CompareMath.averageSpectrum(b) }
     }
-    val scheme = MaterialTheme.colorScheme
-    val colorA = scheme.primary
-    val colorB = scheme.tertiary
-    val grid = scheme.outlineVariant
+    val colorA = Kit.colors.primary
+    val colorB = Kit.colors.tertiary
+    val grid = Kit.colors.outlineVariant
     val maxHz = max(a.sampleRate, b.sampleRate) / 2.0
-    SectionCard(stringResource(R.string.compare_avg_title)) {
+    Card {
+        CardHeader(Icons.AutoMirrored.Rounded.ShowChart, stringResource(R.string.compare_avg_title))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Canvas(Modifier.fillMaxWidth().height(170.dp)) {
                 val lo = -110f; val hi = -10f
@@ -332,13 +341,13 @@ private fun SpectrumCard(a: Spectrogram, b: Spectrogram) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("0", style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                Text("0", style = Kit.typography.labelSmall, color = Kit.colors.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Legend(colorA, "A"); Legend(colorB, "B")
                 }
-                Text(Fmt.kHz(maxHz), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
+                Text(Fmt.kHz(maxHz), style = Kit.typography.labelSmall, color = Kit.colors.onSurfaceVariant)
             }
-            Text(stringResource(R.string.compare_avg_note), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            Caption(stringResource(R.string.compare_avg_note))
         }
     }
 }
@@ -346,8 +355,8 @@ private fun SpectrumCard(a: Spectrogram, b: Spectrogram) {
 @Composable
 private fun Legend(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Surface(shape = CircleShape, color = color, modifier = Modifier.size(10.dp)) {}
-        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Text(label, style = Kit.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
     }
 }
 
@@ -386,41 +395,42 @@ private fun MetricsTable(a: AnalysisResult, b: AnalysisResult) {
             pick(la.clippedSamples.toDouble(), lb.clippedSamples.toDouble(), false, 1.0),
         ),
         Row3(stringResource(R.string.edge_cutoff), spectralEdge(a.authenticity).second, spectralEdge(b.authenticity).second, pick(topEnd(a), topEnd(b), true, 1000.0)),
-        Row3(stringResource(R.string.compare_verdict), verdictShort(a), verdictShort(b)),
         Row3(
             stringResource(R.string.stereo_correlation),
             la.correlation?.let { String.format(Locale.US, "%+.2f", it) } ?: na,
             lb.correlation?.let { String.format(Locale.US, "%+.2f", it) } ?: na,
         ),
     )
-    val scheme = MaterialTheme.colorScheme
-    SectionCard(stringResource(R.string.compare_side_title)) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                Spacer(Modifier.weight(0.34f))
-                Text("A", Modifier.weight(0.33f), fontWeight = FontWeight.Bold, color = scheme.primary)
-                Text("B", Modifier.weight(0.33f), fontWeight = FontWeight.Bold, color = scheme.tertiary)
-            }
-            rows.forEachIndexed { i, r ->
-                MorphSurface(Modifier.fillMaxWidth(), Corners(14.dp), if (i % 2 == 0) scheme.surfaceContainerHigh else Color.Transparent, morphOnPress = false) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(r.label, Modifier.weight(0.34f), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                        Cell(r.a, r.better == 0, Modifier.weight(0.33f))
-                        Cell(r.b, r.better == 1, Modifier.weight(0.33f))
+    Card {
+        CardHeader(Icons.Rounded.TableRows, stringResource(R.string.compare_side_title))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            Spacer(Modifier.weight(0.34f))
+            Text("A", Modifier.weight(0.33f), style = Kit.typography.labelLarge, color = Kit.colors.primary)
+            Text("B", Modifier.weight(0.33f), style = Kit.typography.labelLarge, color = Kit.colors.tertiary)
+        }
+        ItemColumn(outer = 16.dp) {
+            rows.forEach { r ->
+                item { shape ->
+                    Surface(Modifier.fillMaxWidth(), shape, Kit.colors.surfaceContainerHigh) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(r.label, Modifier.weight(0.34f), style = Kit.typography.bodySmall, color = Kit.colors.onSurfaceVariant)
+                            Cell(r.a, r.better == 0, Modifier.weight(0.33f))
+                            Cell(r.b, r.better == 1, Modifier.weight(0.33f))
+                        }
                     }
                 }
             }
-            Text(stringResource(R.string.compare_better_note), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
+        Caption(stringResource(R.string.compare_better_note))
     }
 }
 
 @Composable
 private fun Cell(text: String, better: Boolean, modifier: Modifier) {
     Text(
-        text, modifier, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-        fontWeight = if (better) FontWeight.Bold else FontWeight.Normal,
-        color = if (better) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        text, modifier,
+        style = Kit.typography.bodyMedium.copy(fontFeatureSettings = "tnum", fontWeight = if (better) FontWeight.Bold else FontWeight.Normal),
+        color = if (better) Kit.colors.primary else Kit.colors.onSurface,
         maxLines = 2, overflow = TextOverflow.Ellipsis,
     )
 }

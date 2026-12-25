@@ -344,13 +344,3 @@ private fun Hero(result: AnalysisResult, flight: CoverFlight?, links: TagLinks) 
 private fun ExplicitMark() {
     Icon(Icons.Rounded.Explicit, contentDescription = stringResource(R.string.explicit_label), modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
-
-@Composable
-internal fun SectionCard(title: String, content: @Composable () -> Unit) {
-    SpectyCard(Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(16.dp))
-        content()
-    }
-}
-
