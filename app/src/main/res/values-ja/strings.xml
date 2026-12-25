@@ -352,30 +352,15 @@
     <string name="language_system">システムの設定</string>
 
     <!-- Library filter -->
-    <string name="filter_open">結果で絞り込む</string>
-    <string name="filter_title">結果で絞り込む</string>
-    <string name="filter_subtitle">1つ以上選んでください。どれかに当てはまる曲が表示されます。</string>
     <string name="filter_unchecked">未チェック</string>
-    <string name="filter_unchecked_hint">まだ解析していません</string>
     <string name="filter_lossless">ロスレス</string>
-    <string name="filter_lossless_hint">本物のロスレス音声</string>
-    <string name="filter_hires_hint">48 kHz を超えるロスレス</string>
     <string name="filter_needs_look">要確認</string>
-    <string name="filter_needs_look_hint">非可逆音源からの変換、またはアップサンプリングの可能性が高い</string>
     <string name="filter_lossy_format">非可逆形式</string>
-    <string name="filter_lossy_format_hint">MP3、AAC などの非可逆コーデック</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">オブジェクトオーディオ。非可逆が元かどうかは判定しません</string>
     <string name="filter_unclear">不明</string>
-    <string name="filter_unclear_hint">ロールオフ、鋭いカットオフ、または証拠が不十分</string>
-    <string name="filter_reset">リセット</string>
     <string name="filter_clear">フィルターを解除</string>
-    <string name="filter_remove">フィルター %1$s を外す</string>
     <string name="filter_empty_title">一致する曲がありません</string>
     <string name="filter_empty_message">ライブラリには、これらの結果の曲がまだありません。フィルターを解除すると、すべて表示されます。</string>
-    <plurals name="filter_show">
-        <item quantity="other">%1$d 曲を表示</item>
-    </plurals>
     <string name="sort_album">アルバム</string>
     <string name="sort_modified">更新日時</string>
     <string name="sort_result">結果</string>
@@ -540,4 +525,7 @@
     <string name="stereo_width_wide">非常に広い</string>
     <string name="stereo_width_normal">標準の広がり</string>
     <string name="stereo_width_mono">ほぼモノラル</string>
+    <string name="filter_all">すべて</string>
+    <string name="library_check_all">すべて確認</string>
+    <string name="library_checked_of">%2$d曲中%1$d曲を確認済み</string>
 </resources>

@@ -364,32 +364,15 @@
     <string name="language_system">Predeterminado del sistema</string>
 
     <!-- Library filter -->
-    <string name="filter_open">Filtrar por resultado</string>
-    <string name="filter_title">Filtrar por resultado</string>
-    <string name="filter_subtitle">Elegir uno o más. Una pista aparece si coincide con alguno.</string>
     <string name="filter_unchecked">Sin revisar</string>
-    <string name="filter_unchecked_hint">Aún no analizada</string>
     <string name="filter_lossless">Sin pérdida</string>
-    <string name="filter_lossless_hint">Audio sin pérdida real</string>
-    <string name="filter_hires_hint">Sin pérdida por encima de 48 kHz</string>
     <string name="filter_needs_look">Por revisar</string>
-    <string name="filter_needs_look_hint">Probablemente hecho desde una fuente con pérdida o con frecuencia aumentada</string>
     <string name="filter_lossy_format">Formato con pérdida</string>
-    <string name="filter_lossy_format_hint">MP3, AAC y otros códecs con pérdida</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">Audio de objetos, sin evaluar el origen con pérdida</string>
     <string name="filter_unclear">Poco claro</string>
-    <string name="filter_unclear_hint">Caída gradual, corte marcado o pruebas insuficientes</string>
-    <string name="filter_reset">Restablecer</string>
     <string name="filter_clear">Borrar filtros</string>
-    <string name="filter_remove">Quitar el filtro %1$s</string>
     <string name="filter_empty_title">Ninguna pista coincide</string>
     <string name="filter_empty_message">Nada de la biblioteca tiene aún estos resultados. Borrar el filtro para verlo todo.</string>
-    <plurals name="filter_show">
-        <item quantity="one">Mostrar %1$d pista</item>
-        <item quantity="many">Mostrar %1$d de pistas</item>
-        <item quantity="other">Mostrar %1$d pistas</item>
-    </plurals>
     <string name="sort_album">Álbum</string>
     <string name="sort_modified">Modificado</string>
     <string name="sort_result">Resultado</string>
@@ -558,4 +541,7 @@
     <string name="stereo_width_wide">Muy amplio</string>
     <string name="stereo_width_normal">Amplitud normal</string>
     <string name="stereo_width_mono">Casi mono</string>
+    <string name="filter_all">Todo</string>
+    <string name="library_check_all">Revisar todo</string>
+    <string name="library_checked_of">%1$d de %2$d revisadas</string>
 </resources>

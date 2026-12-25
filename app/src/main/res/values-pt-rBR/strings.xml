@@ -364,32 +364,15 @@
     <string name="language_system">Padrão do sistema</string>
 
     <!-- Library filter -->
-    <string name="filter_open">Filtrar por resultado</string>
-    <string name="filter_title">Filtrar por resultado</string>
-    <string name="filter_subtitle">Escolha um ou mais. Uma faixa aparece quando corresponde a qualquer um deles.</string>
     <string name="filter_unchecked">Não verificado</string>
-    <string name="filter_unchecked_hint">Ainda não analisado</string>
     <string name="filter_lossless">Lossless</string>
-    <string name="filter_lossless_hint">Áudio lossless de verdade</string>
-    <string name="filter_hires_hint">Lossless acima de 48 kHz</string>
     <string name="filter_needs_look">Merece atenção</string>
-    <string name="filter_needs_look_hint">Provavelmente feito de uma fonte lossy ou com upsampling</string>
     <string name="filter_lossy_format">Formato lossy</string>
-    <string name="filter_lossy_format_hint">MP3, AAC e outros codecs lossy</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">Áudio de objetos, sem avaliação de origem lossy</string>
     <string name="filter_unclear">Pouco claro</string>
-    <string name="filter_unclear_hint">Roll-off, corte abrupto ou evidência insuficiente</string>
-    <string name="filter_reset">Redefinir</string>
     <string name="filter_clear">Limpar filtros</string>
-    <string name="filter_remove">Remover filtro %1$s</string>
     <string name="filter_empty_title">Nenhuma faixa corresponde</string>
     <string name="filter_empty_message">Nada na sua biblioteca tem esses resultados ainda. Limpe o filtro para ver tudo.</string>
-    <plurals name="filter_show">
-        <item quantity="one">Mostrar %1$d faixa</item>
-        <item quantity="many">Mostrar %1$d de faixas</item>
-        <item quantity="other">Mostrar %1$d faixas</item>
-    </plurals>
     <string name="sort_album">Álbum</string>
     <string name="sort_modified">Modificação</string>
     <string name="sort_result">Resultado</string>
@@ -558,4 +541,7 @@
     <string name="stereo_width_wide">Muito amplo</string>
     <string name="stereo_width_normal">Largura normal</string>
     <string name="stereo_width_mono">Quase mono</string>
+    <string name="filter_all">Tudo</string>
+    <string name="library_check_all">Verificar tudo</string>
+    <string name="library_checked_of">%1$d de %2$d verificadas</string>
 </resources>

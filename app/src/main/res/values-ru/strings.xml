@@ -370,33 +370,15 @@
     <string name="language_system">Как в системе</string>
 
     <!-- Library filter -->
-    <string name="filter_open">Фильтр по результату</string>
-    <string name="filter_title">Фильтр по результату</string>
-    <string name="filter_subtitle">Выберите один или несколько. Трек показывается, если подходит под любой из них.</string>
     <string name="filter_unchecked">Не проверено</string>
-    <string name="filter_unchecked_hint">Ещё не анализировалось</string>
     <string name="filter_lossless">Lossless</string>
-    <string name="filter_lossless_hint">Настоящее аудио без потерь</string>
-    <string name="filter_hires_hint">Без потерь выше 48 кГц</string>
     <string name="filter_needs_look">Нужно проверить</string>
-    <string name="filter_needs_look_hint">Вероятно, получено из lossy-источника или апсемплинг</string>
     <string name="filter_lossy_format">Формат с потерями</string>
-    <string name="filter_lossy_format_hint">MP3, AAC и другие кодеки с потерями</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">Объектный звук, не оценивается на lossy-происхождение</string>
     <string name="filter_unclear">Неясно</string>
-    <string name="filter_unclear_hint">Спад, резкий срез или мало данных</string>
-    <string name="filter_reset">Сбросить</string>
     <string name="filter_clear">Очистить фильтры</string>
-    <string name="filter_remove">Убрать фильтр %1$s</string>
     <string name="filter_empty_title">Нет подходящих треков</string>
     <string name="filter_empty_message">В вашей медиатеке пока нет таких результатов. Очистите фильтр, чтобы увидеть всё.</string>
-    <plurals name="filter_show">
-        <item quantity="one">Показать %1$d трек</item>
-        <item quantity="few">Показать %1$d трека</item>
-        <item quantity="many">Показать %1$d треков</item>
-        <item quantity="other">Показать %1$d трека</item>
-    </plurals>
     <string name="sort_album">Альбом</string>
     <string name="sort_modified">Изменён</string>
     <string name="sort_result">Результат</string>
@@ -567,4 +549,7 @@
     <string name="stereo_width_wide">Очень широко</string>
     <string name="stereo_width_normal">Обычная ширина</string>
     <string name="stereo_width_mono">Почти моно</string>
+    <string name="filter_all">Все</string>
+    <string name="library_check_all">Проверить все</string>
+    <string name="library_checked_of">Проверено: %1$d из %2$d</string>
 </resources>

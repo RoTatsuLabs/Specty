@@ -352,30 +352,15 @@
     <string name="language_system">跟隨系統</string>
 
     <!-- Library filter -->
-    <string name="filter_open">依結果篩選</string>
-    <string name="filter_title">依結果篩選</string>
-    <string name="filter_subtitle">可選擇一項或多項，曲目符合任一項就會顯示。</string>
     <string name="filter_unchecked">未檢查</string>
-    <string name="filter_unchecked_hint">尚未分析</string>
     <string name="filter_lossless">無損</string>
-    <string name="filter_lossless_hint">真正的無損音訊</string>
-    <string name="filter_hires_hint">取樣率高於 48 kHz 的無損</string>
     <string name="filter_needs_look">需要留意</string>
-    <string name="filter_needs_look_hint">很可能來自有損來源或經過升頻取樣</string>
     <string name="filter_lossy_format">有損格式</string>
-    <string name="filter_lossy_format_hint">MP3、AAC 等有損編碼</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">物件式音訊，不判斷是否來自有損來源</string>
     <string name="filter_unclear">無法定論</string>
-    <string name="filter_unclear_hint">衰減、陡峭截止或證據不足</string>
-    <string name="filter_reset">重設</string>
     <string name="filter_clear">清除篩選</string>
-    <string name="filter_remove">移除篩選 %1$s</string>
     <string name="filter_empty_title">沒有符合的曲目</string>
     <string name="filter_empty_message">音樂庫中目前沒有符合這些結果的曲目。清除篩選即可查看全部。</string>
-    <plurals name="filter_show">
-        <item quantity="other">顯示 %1$d 首曲目</item>
-    </plurals>
     <string name="sort_album">專輯</string>
     <string name="sort_modified">修改時間</string>
     <string name="sort_result">結果</string>
@@ -540,4 +525,7 @@
     <string name="stereo_width_wide">非常寬</string>
     <string name="stereo_width_normal">寬度正常</string>
     <string name="stereo_width_mono">接近單聲道</string>
+    <string name="filter_all">全部</string>
+    <string name="library_check_all">全部檢查</string>
+    <string name="library_checked_of">已檢查 %1$d/%2$d</string>
 </resources>

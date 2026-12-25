@@ -209,7 +209,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _navLabels = MutableStateFlow(
         com.rotatsulabs.specty.ui.design.components.NavLabels.entries.firstOrNull { it.name == prefs.getString(KEY_NAV_LABELS, null) }
-            ?: com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly,
+            ?: com.rotatsulabs.specty.ui.design.components.NavLabels.Always,
     )
     /** When the bottom bar's destinations show their names. */
     val navLabels: StateFlow<com.rotatsulabs.specty.ui.design.components.NavLabels> = _navLabels.asStateFlow()

@@ -4,14 +4,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.layout.boundsInRoot
@@ -113,12 +109,12 @@ private fun LibraryCollection<Track>.subtitle(): String {
 
 @Composable
 private fun CollectionCover(
-    c: LibraryCollection<Track>, size: Modifier, sizePx: Int, tile: Boolean = false,
+    c: LibraryCollection<Track>, size: Modifier, sizePx: Int,
     flight: CoverFlight? = null, onBounds: (androidx.compose.ui.geometry.Rect) -> Unit = {},
 ) {
     val style = com.rotatsulabs.specty.ui.LocalRowStyle.current
     // The same shape as a track's cover, chosen once in Settings, so a track, an album and an artist always match.
-    val shape = if (tile && style.coverShape == com.rotatsulabs.specty.ui.CoverShape.Rounded) SpectyShapes.Tile.toShape() else style.coverShape.toShape()
+    val shape = style.coverShape.toShape()
     val uri = c.items.first().uri
     CoverImage(
         uri = uri, shape = shape,
@@ -133,56 +129,85 @@ private fun CollectionCover(
     }
 }
 
-/** The outline a tile's cover has: the list shape, with the rounded one a little larger at tile size. */
-private fun tileSpec(style: com.rotatsulabs.specty.ui.RowStyle): com.rotatsulabs.specty.ui.design.CoverSpec =
-    if (style.coverShape == com.rotatsulabs.specty.ui.CoverShape.Rounded) com.rotatsulabs.specty.ui.design.CoverSpec.rounded(20f) else com.rotatsulabs.specty.ui.rowCoverSpec(style)
-
 /** Reports where the element sits in the window, which is what a page grows out of. */
 private fun Modifier.reportBounds(onBounds: (androidx.compose.ui.geometry.Rect) -> Unit): Modifier =
     this.then(Modifier.onGloballyPositioned { onBounds(it.boundsInRoot()) })
 
+/** An album or an artist in the library's grid: the cover, the name and how many of its tracks have a result. */
 @Composable
-internal fun CollectionRow(c: LibraryCollection<Track>, onClick: (androidx.compose.ui.geometry.Rect?, CoverSource?) -> Unit, modifier: Modifier = Modifier, flight: CoverFlight? = null) {
+internal fun CollectionCard(
+    c: LibraryCollection<Track>,
+    checked: Int,
+    onClick: (androidx.compose.ui.geometry.Rect?, CoverSource?) -> Unit,
+    modifier: Modifier = Modifier,
+    flight: CoverFlight? = null,
+) {
     val style = com.rotatsulabs.specty.ui.LocalRowStyle.current
-    var coverBounds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    var bounds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val artist = c.kind == BrowseKind.Artists
+    // Artists stand apart from albums as cookies, unless circles were chosen for every cover.
+    val coverShape = when {
+        style.coverShape == com.rotatsulabs.specty.ui.CoverShape.Circle -> com.rotatsulabs.specty.ui.CoverShape.Circle
+        artist -> com.rotatsulabs.specty.ui.CoverShape.Cookie
+        else -> style.coverShape
+    }
+    val rounded = coverShape == com.rotatsulabs.specty.ui.CoverShape.Rounded
+    val shape = if (rounded) RoundedCornerShape(20.dp) else coverShape.toShape()
+    val spec = if (rounded) {
+        com.rotatsulabs.specty.ui.design.CoverSpec.rounded(20f)
+    } else {
+        com.rotatsulabs.specty.ui.rowCoverSpec(style.copy(coverShape = coverShape))
+    }
+    var coverBounds by remember { mutableStateOf<Rect?>(null) }
+    var bounds by remember { mutableStateOf<Rect?>(null) }
+    val scheme = MaterialTheme.colorScheme
+    val align = if (artist) Alignment.CenterHorizontally else Alignment.Start
     MorphSurface(
-        modifier.fillMaxWidth().reportBounds { bounds = it }, corners = SpectyShapes.Row,
-        color = androidx.compose.ui.graphics.Color.Transparent,
-        onClick = { onClick(bounds, CoverSource(coverBounds, com.rotatsulabs.specty.ui.rowCoverSpec(style), 180)) },
+        modifier.reportBounds { bounds = it }, corners = Corners(28.dp), color = scheme.surfaceContainerLow,
+        onClick = { onClick(bounds, CoverSource(coverBounds, spec, 360)) },
     ) {
-        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            CollectionCover(c, Modifier.size(if (style.compact) 52.dp else 60.dp), 180, flight = flight, onBounds = { coverBounds = it })
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(c.title(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.fillMaxWidth().padding(10.dp), horizontalAlignment = align) {
+            val uri = c.items.first().uri
+            CoverImage(
+                uri = uri, shape = shape,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f).reportBounds { coverBounds = it }
+                    .graphicsLayer { alpha = if (flight?.hides(uri) == true) 0f else 1f },
+                sizePx = 360,
+            ) {
+                Surface(Modifier.fillMaxSize(), color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(if (artist) Icons.Rounded.Person else Icons.Rounded.Album, contentDescription = null, modifier = Modifier.size(48.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                c.title(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                minLines = if (artist) 1 else 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                c.subtitle(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = scheme.onSurfaceVariant,
+            )
+            if (!artist) {
+                Spacer(Modifier.height(8.dp))
+                CheckedBar(checked, c.items.size)
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    c.subtitle(), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    stringResource(R.string.library_checked_of, checked, c.items.size),
+                    style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant,
                 )
             }
         }
     }
 }
 
+/** How far through checking a set of tracks is. */
 @Composable
-internal fun CollectionTile(c: LibraryCollection<Track>, onClick: (androidx.compose.ui.geometry.Rect?, CoverSource?) -> Unit, modifier: Modifier = Modifier, flight: CoverFlight? = null) {
-    val style = com.rotatsulabs.specty.ui.LocalRowStyle.current
-    var coverBounds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    var bounds by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
-    MorphSurface(
-        modifier.reportBounds { bounds = it }, corners = SpectyShapes.Row,
-        color = androidx.compose.ui.graphics.Color.Transparent,
-        onClick = { onClick(bounds, CoverSource(coverBounds, tileSpec(style), 360)) },
-    ) {
-        Column(Modifier.padding(6.dp)) {
-            CollectionCover(c, Modifier.fillMaxWidth().aspectRatio(1f), 360, tile = true, flight = flight, onBounds = { coverBounds = it })
-            Spacer(Modifier.height(8.dp))
-            Text(c.title(), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                c.subtitle(), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+internal fun CheckedBar(checked: Int, total: Int) {
+    val scheme = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(scheme.surfaceContainerHighest)) {
+        if (checked > 0 && total > 0) {
+            Box(Modifier.fillMaxWidth(checked / total.toFloat()).fillMaxHeight().clip(CircleShape).background(scheme.primary))
         }
     }
 }

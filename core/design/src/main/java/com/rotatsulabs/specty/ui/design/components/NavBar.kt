@@ -12,6 +12,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -102,6 +104,7 @@ private const val DragFollowRate = 16f
 private const val WallFollowRate = 14f
 private val MaxWallPull = 85.dp
 private val PillHeight = 64.dp
+private val StackedSlot = 84.dp
 
 private fun smoothstep(x: Float): Float {
     val t = x.coerceIn(0f, 1f)
@@ -133,6 +136,8 @@ fun SpectyNavigationBar(
     labels: NavLabels = NavLabels.ActiveOnly,
     /** True when the bar sits inside another screen, where it takes no room for the keyboard or the system bars. */
     embedded: Boolean = false,
+    /** While pages are moving, where they are between destinations, so the highlight travels with them; else null. */
+    follow: () -> Float? = { null },
 ) {
     val split = items.size - separated
     val reduced = com.rotatsulabs.specty.ui.theme.LocalReducedMotion.current
@@ -175,6 +180,12 @@ fun SpectyNavigationBar(
     // 0 while the bar shows destinations, 1 once search has filled the row.
     val open by animateFloatAsState(if (searching) 1f else 0f, spring(dampingRatio = 0.82f, stiffness = 380f), label = "navSearch")
 
+    val following by rememberUpdatedState(follow)
+    LaunchedEffect(Unit) {
+        androidx.compose.runtime.snapshotFlow { following() }.collect { at ->
+            if (at != null && !dragging && settleTo == null) slot.snapTo(at)
+        }
+    }
     LaunchedEffect(selected) {
         if (!dragging && settleTo == null && slot.targetValue != selected.toFloat()) {
             slot.animateTo(selected.toFloat(), tween(400, easing = LiquidEasing))
@@ -398,9 +409,10 @@ fun SpectyNavigationBar(
                                 showLabel = when (labels) { NavLabels.Always -> true; NavLabels.Never -> false; NavLabels.ActiveOnly -> i == labelOwner },
                                 coverage = { smoothstep(1f - (abs(slot.value - i) / 0.65f).coerceIn(0f, 1f)) },
                                 magnify = { magnify.value },
-                                modifier = (if (labels == NavLabels.Always) Modifier.weight(1f) else Modifier)
+                                // With every name showing, the slots are equal and nothing moves but the highlight.
+                                modifier = (if (labels == NavLabels.Always) Modifier.weight(1f, fill = false).width(StackedSlot) else Modifier)
                                     .onGloballyPositioned { if (abs(wall.value) < 0.002f) rects[i] = it.boundsInRoot() },
-                                compact = labels == NavLabels.Always,
+                                stacked = labels == NavLabels.Always,
                             )
                         }
                     }
@@ -505,14 +517,17 @@ private fun NavDestination(
     coverage: () -> Float,
     magnify: () -> Float,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
+    stacked: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val label by animateFloatAsState(if (showLabel) 1f else 0f, tween(330, easing = LabelEasing), label = "navLabel")
     // The icon takes the highlight's colour as the highlight passes under it, and swells with it while it is held.
     val content = androidx.compose.ui.graphics.lerp(scheme.onSurfaceVariant, scheme.onSecondaryContainer, coverage())
-    val gap = with(LocalDensity.current) { (if (compact) 4.dp else 8.dp).roundToPx() }
-    Row(
+    val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
+    val icon = @Composable {
+        Icon(if (active) item.selectedIcon else item.icon, contentDescription = null, tint = content, modifier = Modifier.requiredSize(24.dp))
+    }
+    Box(
         modifier
             .height(Spacing.MinTarget + Spacing.Sm)
             .clip(CircleShape)
@@ -523,26 +538,34 @@ private fun NavDestination(
                 scaleX = s
                 scaleY = s
             }
-            .padding(horizontal = if (compact) 8.dp else 14.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = if (stacked) 4.dp else 14.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(if (active) item.selectedIcon else item.icon, contentDescription = null, tint = content, modifier = Modifier.requiredSize(24.dp))
-        Text(
-            item.label,
-            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-            color = content,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier
-                .alpha(label)
-                .clipToBounds()
-                .layout { measurable, _ ->
-                    val p = measurable.measure(Constraints())
-                    val w = ((p.width + gap) * label).roundToInt()
-                    layout(w, p.height) { p.place((gap * label).roundToInt(), 0) }
-                },
-        )
+        if (stacked) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                icon()
+                Text(item.label, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            icon()
+            Text(
+                item.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = content,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier
+                    .alpha(label)
+                    .clipToBounds()
+                    .layout { measurable, _ ->
+                        val p = measurable.measure(Constraints())
+                        val w = ((p.width + gap) * label).roundToInt()
+                        layout(w, p.height) { p.place((gap * label).roundToInt(), 0) }
+                    },
+            )
+            }
+        }
     }
 }

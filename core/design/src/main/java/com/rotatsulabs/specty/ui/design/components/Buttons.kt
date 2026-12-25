@@ -21,7 +21,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.remember
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import com.rotatsulabs.specty.ui.components.pressScale
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,8 +30,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
-import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -163,22 +160,5 @@ fun ExpressiveMenuItem(
         leadingIcon = leadingIcon,
         trailingIcon = trailing,
         enabled = enabled,
-    )
-}
-
-/** Removable input chip with a close icon. */
-@Composable
-fun ExpressiveChip(
-    text: String,
-    closeDescription: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    InputChip(
-        selected = false,
-        onClick = onClick,
-        label = { Text(text, maxLines = 1) },
-        modifier = modifier,
-        trailingIcon = { Icon(Icons.Rounded.Close, closeDescription, Modifier.size(InputChipDefaults.IconSize)) },
     )
 }
