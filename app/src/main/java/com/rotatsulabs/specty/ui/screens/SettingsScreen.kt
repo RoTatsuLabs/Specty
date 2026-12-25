@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import com.rotatsulabs.specty.BuildConfig
 import com.rotatsulabs.specty.ui.design.TermIcons
+import com.rotatsulabs.specty.ui.KitFromMaterial
 import androidx.compose.foundation.layout.Box
 import com.rotatsulabs.specty.ui.design.underlay
 import com.rotatsulabs.specty.ui.design.OverlayScreen
@@ -474,11 +475,7 @@ fun SettingsScreen(
                             Triple(R.string.term_rolloff, R.string.term_rolloff_body, TermIcons.BandLimited),
                         )
                         Reveal(0) {
-                            SettingGroup(null) {
-                                terms.forEachIndexed { i, (name, body, icon) ->
-                                    ListRow(stringResource(name), supporting = stringResource(body), icon = icon, corners = groupCorners(i, terms.size))
-                                }
-                            }
+                            KitFromMaterial { GlossaryList(terms) }
                         }
                     }
                     Section.Developer -> {

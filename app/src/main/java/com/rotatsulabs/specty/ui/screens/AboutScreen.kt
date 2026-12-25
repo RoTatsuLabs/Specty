@@ -3,7 +3,6 @@ package com.rotatsulabs.specty.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import com.rotatsulabs.specty.ui.design.components.IconBadge
 import com.rotatsulabs.specty.ui.design.components.rememberCookieShape
@@ -12,15 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -34,14 +29,12 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,10 +44,8 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.rotatsulabs.specty.BuildConfig
 import com.rotatsulabs.specty.R
 import android.os.SystemClock
@@ -73,11 +64,8 @@ import com.rotatsulabs.specty.ui.design.components.ListRow
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
 import com.rotatsulabs.specty.ui.design.components.Pill
 import com.rotatsulabs.specty.ui.design.components.SettingGroup
-import com.rotatsulabs.specty.ui.design.components.ShapeLoader
 import com.rotatsulabs.specty.ui.design.components.groupCorners
 import com.rotatsulabs.specty.ui.theme.Motion
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** Full-screen about page, opened from the overflow menu: the app, where its source lives, and everything it is built from. */
 @Composable
@@ -247,48 +235,4 @@ private fun LibraryRow(
             }
         }
     }
-}
-
-/** The full licence text, read from the app's assets so it is available offline. */
-@Composable
-private fun LicenseDialog(kind: LicenseKind, onDismiss: () -> Unit, onOpenOnline: () -> Unit) {
-    val context = LocalContext.current
-    val paragraphs by produceState<List<String>?>(null, kind) {
-        value = withContext(Dispatchers.IO) {
-            runCatching { context.assets.open(kind.asset).bufferedReader().use { it.readText() } }
-                .getOrNull()
-                ?.trim()
-                ?.split(Regex("\n\\s*\n"))
-                ?: emptyList()
-        }
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
-        title = { Text(kind.title) },
-        text = {
-            Box(Modifier.fillMaxWidth().heightIn(max = 420.dp), contentAlignment = Alignment.Center) {
-                val shown = paragraphs
-                when {
-                    shown == null -> ShapeLoader(size = 40.dp)
-                    shown.isEmpty() -> Text(
-                        stringResource(R.string.about_licence_missing),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(shown) { paragraph ->
-                            Text(
-                                paragraph.trim('\n'),
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp,
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { ExpressiveButton(stringResource(R.string.action_close), onDismiss, kind = ButtonKind.Text) },
-        dismissButton = { ExpressiveButton(stringResource(R.string.about_read_online), onOpenOnline, kind = ButtonKind.Text) },
-    )
 }
