@@ -63,9 +63,10 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 
 /**
- * A menu that unfolds from the corner of the control that opens it, covering the control. The width opens first, the
- * height keeps easing down after it and the items fade in once there is room; closing is a quick fade. These are timed
- * curves, not springs, so the edge never passes its final size. Put it in the same box as the control.
+ * A menu that the control which opens it turns into: it starts in the control's own footprint and grows from that corner,
+ * the width first and the height easing after, and folds back into the control when dismissed. These are timed curves,
+ * not springs, so the edge never passes its final size. Put it in the same box as the control, and hide the control while
+ * [onCover] says so, so only one of the two is ever seen.
  */
 @Composable
 fun Menu(
@@ -73,20 +74,24 @@ fun Menu(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     width: Dp = Dp.Unspecified,
+    onCover: (Boolean) -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val reveal = remember { Animatable(0f) }
-    val fade = remember { Animatable(1f) }
     var showing by remember { mutableStateOf(false) }
+    var closing by remember { mutableStateOf(false) }
     LaunchedEffect(expanded) {
         if (expanded) {
-            fade.snapTo(1f)
             if (!showing) reveal.snapTo(0f)
+            closing = false
             showing = true
+            onCover(true)
             reveal.animateTo(1f, tween(OpenMillis, easing = LinearEasing))
         } else if (showing) {
-            fade.animateTo(0f, tween(CloseMillis, easing = CloseEasing))
+            closing = true
+            reveal.animateTo(0f, tween(CloseMillis, easing = CloseEasing))
             showing = false
+            onCover(false)
         }
     }
     if (!showing) return
@@ -101,20 +106,23 @@ fun Menu(
                     val t = reveal.value
                     shape = RevealShape(
                         radius = MenuRadius.toPx(),
-                        width = WidthEasing.transform((t / WidthShare).coerceAtMost(1f)),
-                        height = HeightEasing.transform(t),
+                        start = position.anchor,
+                        width = if (closing) t else WidthEasing.transform((t / WidthShare).coerceAtMost(1f)),
+                        height = if (closing) t else HeightEasing.transform(t),
                         fromRight = position.fromRight,
                         fromBottom = position.fromBottom,
                     )
                     clip = true
-                    shadowElevation = 8.dp.toPx()
-                    alpha = fade.value
+                    shadowElevation = 8.dp.toPx() * t
                 }
                 .background(Kit.colors.surfaceContainerHigh),
         ) {
             Column(
                 modifier
-                    .graphicsLayer { alpha = ((reveal.value - FadeStart) / FadeShare).coerceIn(0f, 1f) }
+                    .graphicsLayer {
+                        val t = reveal.value
+                        alpha = (if (closing) (t - 0.5f) * 2f else (t - FadeStart) / FadeShare).coerceIn(0f, 1f)
+                    }
                     .then(sizing)
                     .verticalScroll(rememberScrollState())
                     .padding(6.dp)
@@ -125,21 +133,25 @@ fun Menu(
     }
 }
 
-/** A round rect that starts as a dot in one corner of the menu and opens to its full size. */
+/** A round rect that starts as the control's footprint in one corner of the menu and opens to its full size. */
 private class RevealShape(
     private val radius: Float,
+    private val start: IntSize,
     private val width: Float,
     private val height: Float,
     private val fromRight: Boolean,
     private val fromBottom: Boolean,
 ) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val dot = minOf(radius * 2f, size.width, size.height)
-        val w = dot + (size.width - dot) * width
-        val h = dot + (size.height - dot) * height
+        val startWidth = minOf(start.width.toFloat(), size.width)
+        val startHeight = minOf(start.height.toFloat(), size.height)
+        val w = startWidth + (size.width - startWidth) * width
+        val h = startHeight + (size.height - startHeight) * height
+        // The control is fully round; the corner settles to the menu's own as it grows.
+        val round = minOf(startWidth, startHeight) / 2f
         val left = if (fromRight) size.width - w else 0f
         val top = if (fromBottom) size.height - h else 0f
-        return Outline.Rounded(RoundRect(left, top, left + w, top + h, CornerRadius(dot / 2f)))
+        return Outline.Rounded(RoundRect(left, top, left + w, top + h, CornerRadius(round + (radius - round) * height)))
     }
 }
 
@@ -148,20 +160,22 @@ private val MenuMargin = 8.dp
 private val MenuRadius = 24.dp
 
 private const val OpenMillis = 380
-private const val CloseMillis = 105
+private const val CloseMillis = 220
 private const val WidthShare = 0.55f
 private const val FadeStart = 0.12f
 private const val FadeShare = 0.35f
 private val WidthEasing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
 private val HeightEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
-private val CloseEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+private val CloseEasing = CubicBezierEasing(0.3f, 0f, 0.2f, 1f)
 
 /** Lays the menu over its anchor, growing towards the middle of the window. */
 private class OverAnchor(private val margin: Int) : PopupPositionProvider {
     var fromRight by mutableStateOf(false)
     var fromBottom by mutableStateOf(false)
+    var anchor by mutableStateOf(IntSize.Zero)
 
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+        anchor = anchorBounds.size
         fromRight = anchorBounds.left + anchorBounds.right > windowSize.width
         fromBottom = anchorBounds.top - margin + popupContentSize.height > windowSize.height
         val x = if (fromRight) anchorBounds.right + margin - popupContentSize.width else anchorBounds.left - margin

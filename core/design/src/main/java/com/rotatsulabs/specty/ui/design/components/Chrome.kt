@@ -18,7 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import com.rotatsulabs.specty.ui.design.Corners
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBar
 import com.rotatsulabs.specty.ui.design.Spacing
@@ -27,6 +32,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
+
+/** The corners of button [index] in a row of [count] joined header buttons: round outside, nearly square where they meet. */
+fun barCorners(index: Int, count: Int): Corners {
+    val start = if (index == 0) 24.dp else 8.dp
+    val end = if (index == count - 1) 24.dp else 8.dp
+    return Corners(start, end, end, start)
+}
+
+/** A button in a screen header, the same on every screen. Join several with [barCorners]. */
+@Composable
+fun HeaderAction(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    corners: Corners = barCorners(0, 1),
+    iconModifier: Modifier = Modifier,
+) {
+    MorphSurface(
+        modifier.size(48.dp), corners = corners,
+        color = MaterialTheme.colorScheme.surfaceContainer, onClick = onClick, role = Role.Button,
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = description, modifier = iconModifier) }
+    }
+}
 
 /** Screen header: round back button, a heavy title with optional subtitle, and an actions slot. */
 @Composable
@@ -55,12 +85,15 @@ fun ExpressiveTopBar(
         modifier = modifier,
         navigationIcon = {
             if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back))
-                }
+                HeaderAction(
+                    Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back), onBack,
+                    Modifier.padding(start = 8.dp, end = 8.dp),
+                )
             }
         },
-        actions = actions,
+        actions = {
+            Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), content = actions)
+        },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
     )
 }

@@ -452,6 +452,7 @@ private fun ResultChip(kind: ResultFilter, count: Int) {
 @Composable
 private fun TracksBar(sort: SortField, ascending: Boolean, onSort: (SortField) -> Unit, onToggleOrder: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
+    var covered by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(if (ascending) 0f else 180f, Motion.spatial(), label = "pageSortArrow")
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -459,13 +460,13 @@ private fun TracksBar(sort: SortField, ascending: Boolean, onSort: (SortField) -
             modifier = Modifier.weight(1f),
         )
         Box {
-            MorphSurface(Modifier.heightIn(min = 36.dp), corners = SpectyShapes.Pill, color = MaterialTheme.colorScheme.secondaryContainer, onClick = { menu = true }) {
+            MorphSurface(Modifier.heightIn(min = 36.dp).graphicsLayer { alpha = if (covered) 0f else 1f }, corners = SpectyShapes.Pill, color = MaterialTheme.colorScheme.secondaryContainer, onClick = { menu = true }) {
                 Box(Modifier.heightIn(min = 36.dp).padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(sort.labelRes()), style = MaterialTheme.typography.labelLarge)
                 }
             }
             KitFromMaterial {
-                Menu(expanded = menu, onDismiss = { menu = false }) {
+                Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }) {
                     PAGE_SORTS.forEach { key ->
                         MenuItem(stringResource(key.labelRes()), key == sort, { menu = false; onSort(key) })
                     }

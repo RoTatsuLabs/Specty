@@ -1,5 +1,7 @@
 package com.rotatsulabs.specty.ui.screens
 
+import com.rotatsulabs.specty.ui.design.components.barCorners
+import com.rotatsulabs.specty.ui.design.components.HeaderAction
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import com.rotatsulabs.specty.ui.KitFromMaterial
 import com.rotatsulabs.specty.kit.MenuLabel
@@ -79,7 +81,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewAgenda
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -123,8 +124,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import com.rotatsulabs.specty.ui.design.Corners
 import com.rotatsulabs.specty.ui.design.components.verdictStyle
 
@@ -423,6 +422,7 @@ private fun Header(
     sortButton: @Composable (Corners) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var covered by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -436,9 +436,12 @@ private fun Header(
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             sortButton(Corners(24.dp, 8.dp, 8.dp, 24.dp))
             Box {
-                HeaderButton(Icons.Rounded.MoreVert, stringResource(R.string.library_more), Corners(8.dp, 24.dp, 24.dp, 8.dp)) { menu = true }
+                HeaderAction(
+                    Icons.Rounded.MoreVert, stringResource(R.string.library_more), { menu = true },
+                    Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, barCorners(1, 2),
+                )
                 KitFromMaterial {
-                    Menu(expanded = menu, onDismiss = { menu = false }) {
+                    Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }) {
                         MenuItem(stringResource(R.string.library_analyse), null, { menu = false; onPickFile() }, icon = Icons.Rounded.FolderOpen)
                         if (canRescan) {
                             MenuItem(stringResource(R.string.library_menu_rescan), null, { menu = false; onRescan() }, icon = Icons.Rounded.Refresh)
@@ -448,16 +451,6 @@ private fun Header(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun HeaderButton(icon: ImageVector, description: String, corners: Corners, onClick: () -> Unit) {
-    MorphSurface(
-        Modifier.size(48.dp), corners = corners,
-        color = MaterialTheme.colorScheme.surfaceContainer, onClick = onClick, role = Role.Button,
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(icon, contentDescription = description) }
     }
 }
 
@@ -587,10 +580,14 @@ private fun LayoutMenu(
     onToggleGrid: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var covered by remember { mutableStateOf(false) }
     Box {
-        HeaderButton(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_by), shape) { menu = true }
+        HeaderAction(
+            Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_by), { menu = true },
+            Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, shape,
+        )
         KitFromMaterial {
-            Menu(expanded = menu, onDismiss = { menu = false }) {
+            Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }) {
                 if (browse == BrowseKind.Tracks) {
                     MenuLabel(stringResource(R.string.library_sort_by))
                     SortField.entries.forEach { key ->

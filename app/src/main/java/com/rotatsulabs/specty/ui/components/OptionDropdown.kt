@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -49,11 +50,12 @@ fun <T> OptionDropdown(
 ) {
     var open by remember { mutableStateOf(false) }
     var width by remember { mutableStateOf(0) }
+    var covered by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val turn by animateFloatAsState(if (open) 180f else 0f, Motion.spatial(), label = "dropdownChevron")
     Box(modifier.fillMaxWidth()) {
         MorphSurface(
-            modifier = Modifier.fillMaxWidth().onSizeChanged { width = it.width },
+            modifier = Modifier.fillMaxWidth().onSizeChanged { width = it.width }.graphicsLayer { alpha = if (covered) 0f else 1f },
             corners = Corners(28.dp),
             color = if (open) scheme.secondaryContainer else scheme.surfaceContainerHighest,
             animateColor = true,
@@ -82,7 +84,7 @@ fun <T> OptionDropdown(
             }
         }
         KitFromMaterial {
-            Menu(expanded = open, onDismiss = { open = false }, width = with(LocalDensity.current) { width.toDp() }) {
+            Menu(expanded = open, onDismiss = { open = false }, width = with(LocalDensity.current) { width.toDp() }, onCover = { covered = it }) {
                 options.forEach { option ->
                     val current = option == selected
                     MenuItem(label(option), current, { open = false; if (!current) onSelect(option) })

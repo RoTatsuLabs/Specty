@@ -1,11 +1,12 @@
 package com.rotatsulabs.specty.ui.screens
 
+import com.rotatsulabs.specty.ui.design.components.barCorners
+import com.rotatsulabs.specty.ui.design.components.HeaderAction
 import com.rotatsulabs.specty.ui.components.isExplicit
 import com.rotatsulabs.specty.ui.components.withoutExplicitMark
 import com.rotatsulabs.specty.ui.design.SpectyShapes
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
-import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
 import com.rotatsulabs.specty.ui.spectrogram.rememberPlayback
 import com.rotatsulabs.specty.ui.design.components.ShapeLoader
@@ -98,12 +99,12 @@ fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, onReanalyse: () -> 
                 modifier = Modifier,
                 actions = {
                     if (state is AnalysisState.Done) {
-                        ExpressiveIconButton(Icons.Rounded.IosShare, stringResource(R.string.analysis_export), onExport, tonal = false)
+                        HeaderAction(Icons.Rounded.IosShare, stringResource(R.string.analysis_export), onExport, corners = barCorners(0, 2))
                         var spins by remember { mutableStateOf(0) }
                         val spin by animateFloatAsState(spins * 360f, spring(dampingRatio = 0.6f, stiffness = 120f), label = "spin")
-                        ExpressiveIconButton(
+                        HeaderAction(
                             Icons.Rounded.Refresh, stringResource(R.string.analysis_again), { spins++; onReanalyse() },
-                            tonal = false, iconModifier = Modifier.graphicsLayer { rotationZ = spin },
+                            corners = barCorners(1, 2), iconModifier = Modifier.graphicsLayer { rotationZ = spin },
                         )
                     }
                 },

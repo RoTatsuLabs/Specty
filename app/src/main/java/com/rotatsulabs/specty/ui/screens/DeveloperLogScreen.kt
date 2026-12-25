@@ -52,7 +52,12 @@ import com.rotatsulabs.specty.kit.SegmentedTabs
 import com.rotatsulabs.specty.kit.Surface
 import com.rotatsulabs.specty.kit.Text
 import com.rotatsulabs.specty.ui.KitFromMaterial
-import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
+import com.rotatsulabs.specty.ui.design.components.HeaderAction
+import com.rotatsulabs.specty.ui.design.components.barCorners
+import com.rotatsulabs.specty.kit.Menu
+import com.rotatsulabs.specty.kit.MenuItem
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.ui.graphics.graphicsLayer
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
 import com.rotatsulabs.specty.ui.design.components.SearchField
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +78,8 @@ fun DeveloperLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var reload by remember { mutableIntStateOf(0) }
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
+    var menu by remember { mutableStateOf(false) }
+    var covered by remember { mutableStateOf(false) }
 
     LaunchedEffect(reload) {
         withContext(Dispatchers.IO) {
@@ -122,15 +129,24 @@ fun DeveloperLogScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         ExpressiveTopBar(
             "Developer log", onBack = onBack,
             actions = {
-                ExpressiveIconButton(Icons.Rounded.ContentCopy, "Copy report", { copy(report(100_000)) }, tonal = false)
-                ExpressiveIconButton(Icons.Rounded.IosShare, "Share report", {
-                    val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, report(100_000)) }
-                    context.startActivity(Intent.createChooser(send, "Share report"))
-                }, tonal = false)
-                ExpressiveIconButton(Icons.Rounded.SaveAlt, "Save full report", { save.launch("specty-log.txt") }, tonal = false)
-                ExpressiveIconButton(Icons.Rounded.DeleteSweep, "Clear log", {
-                    AppLog.clear(); AppLog.clearCrash(); reload++
-                }, tonal = false)
+                HeaderAction(Icons.Rounded.ContentCopy, "Copy report", { copy(report(100_000)) }, corners = barCorners(0, 2))
+                Box {
+                    HeaderAction(
+                        Icons.Rounded.MoreVert, "More", { menu = true },
+                        Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, barCorners(1, 2),
+                    )
+                    KitFromMaterial {
+                        Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }) {
+                            MenuItem("Share report", null, {
+                                menu = false
+                                val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, report(100_000)) }
+                                context.startActivity(Intent.createChooser(send, "Share report"))
+                            }, icon = Icons.Rounded.IosShare)
+                            MenuItem("Save full report", null, { menu = false; save.launch("specty-log.txt") }, icon = Icons.Rounded.SaveAlt)
+                            MenuItem("Clear log", null, { menu = false; AppLog.clear(); AppLog.clearCrash(); reload++ }, icon = Icons.Rounded.DeleteSweep)
+                        }
+                    }
+                }
             },
         )
         SearchField(query, { query = it }, Modifier.padding(horizontal = 16.dp), placeholder = "Search the log")
