@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.ui
 
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import com.rotatsulabs.specty.dev.AppLog
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -116,6 +117,15 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                 listTab = page
                 if (tab == Tabs.SEARCH) lastTab = page else tab = page
             }
+        }
+    }
+    // The bar's highlight rides the pager only while a finger moved it. A tap or a slide on the bar has its own
+    // animation, which the pages scrolling to catch up must not pull back.
+    val pagerDragged by pager.interactionSource.collectIsDraggedAsState()
+    var swiping by remember { mutableStateOf(false) }
+    LaunchedEffect(pager) {
+        androidx.compose.runtime.snapshotFlow { pagerDragged to pager.isScrollInProgress }.collect { (dragged, scrolling) ->
+            if (dragged) swiping = true else if (!scrolling) swiping = false
         }
     }
     var barHeightPx by remember { mutableIntStateOf(0) }
@@ -263,7 +273,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                 }
                 val navItems = com.rotatsulabs.specty.ui.spectyNavItems()
                 SpectyNavigationBar(
-                    navItems, tab, { tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
+                    navItems, tab, { swiping = false; tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
                     separated = 1,
                     searching = tab == Tabs.SEARCH,
                     query = query,
@@ -272,7 +282,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                     focusRequester = searchFocus,
                     backTo = lastTab,
                     labels = navLabels,
-                    follow = { if (pager.isScrollInProgress && tab != Tabs.SEARCH) pager.currentPage + pager.currentPageOffsetFraction else null },
+                    follow = { if (swiping && tab != Tabs.SEARCH) pager.currentPage + pager.currentPageOffsetFraction else null },
                 )
             }
         }

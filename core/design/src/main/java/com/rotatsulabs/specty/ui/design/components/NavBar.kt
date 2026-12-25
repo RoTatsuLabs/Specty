@@ -182,8 +182,17 @@ fun SpectyNavigationBar(
 
     val following by rememberUpdatedState(follow)
     LaunchedEffect(Unit) {
+        var followed = false
         androidx.compose.runtime.snapshotFlow { following() }.collect { at ->
-            if (at != null && !dragging && settleTo == null) slot.snapTo(at)
+            if (dragging || settleTo != null) return@collect
+            if (at != null) {
+                slot.snapTo(at)
+                followed = true
+            } else if (followed) {
+                // The pages stopped, perhaps back where they began: finish the last bit of the way.
+                followed = false
+                launch { slot.animateTo(currentSelected.toFloat(), tween(200, easing = SettleEasing)) }
+            }
         }
     }
     LaunchedEffect(selected) {
