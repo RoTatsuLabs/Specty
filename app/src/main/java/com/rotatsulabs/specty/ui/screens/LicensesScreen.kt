@@ -11,19 +11,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material3.Icon
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.font.FontWeight
-import com.rotatsulabs.specty.ui.design.components.IconBadge
 import com.rotatsulabs.specty.ui.design.components.ListRow
-import com.rotatsulabs.specty.ui.design.components.SpectyCard
 import com.rotatsulabs.specty.ui.design.components.groupCorners
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -94,31 +84,14 @@ fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(loaded, query) { loaded?.let { filterLicenses(it, query) } }
     Column(modifier.fillMaxSize()) {
-        ExpressiveTopBar(title = "", onBack = onBack)
+        ExpressiveTopBar(
+            title = stringResource(R.string.licences_title),
+            subtitle = loaded?.let { pluralStringResource(R.plurals.licences_count, it.size, it.size) },
+            onBack = onBack,
+        )
         when {
             shown == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShapeLoader(size = 48.dp) }
             else -> LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                item(key = "title") {
-                    Text(
-                        stringResource(R.string.licences_title), style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-                    )
-                }
-                item(key = "hero") {
-                    SpectyCard(Modifier.fillMaxWidth().padding(vertical = 8.dp), corners = SpectyShapes.Hero) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconBadge(Icons.Rounded.Description)
-                            Spacer(Modifier.width(14.dp))
-                            Column {
-                                Text(stringResource(R.string.licences_title), style = MaterialTheme.typography.titleLarge)
-                                Text(
-                                    pluralStringResource(R.plurals.licences_count, loaded?.size ?: 0, loaded?.size ?: 0),
-                                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
                 item(key = "search") {
                     SearchField(query, { query = it }, Modifier.padding(vertical = 8.dp), placeholder = stringResource(R.string.licences_search))
                 }
@@ -134,15 +107,9 @@ fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     ListRow(
                         e.name,
                         supporting = (e.authors.take(1) + listOfNotNull(e.version)).joinToString("  ·  ").ifEmpty { null },
-                        icon = Icons.Rounded.Code,
                         corners = groupCorners(i, shown.size),
                         onClick = { e.url?.let { runCatching { uriHandler.openUri(it) } } },
-                        trailing = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                e.licenses.firstOrNull()?.let { Chip(it) }
-                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        },
+                        trailing = e.licenses.firstOrNull()?.let { licence -> { Chip(licence) } },
                     )
                 }
                 item(key = "bottom") { Spacer(Modifier.navigationBarsPadding().height(24.dp)) }
