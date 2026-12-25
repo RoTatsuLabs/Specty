@@ -17,6 +17,9 @@ import com.rotatsulabs.specty.ui.design.OverlayScreen
 import com.rotatsulabs.specty.ui.design.OverlayDepth
 import com.rotatsulabs.specty.ui.design.BackGesture
 import kotlin.math.roundToInt
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.StrokeCap
+import com.rotatsulabs.specty.ui.spectrogram.PaletteTiles
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Slider
@@ -343,10 +346,10 @@ fun SettingsScreen(
                         SettingGroup(stringResource(R.string.settings_navigation)) {
                             NavPreview(navLabels, groupCorners(0, 2))
                             SettingBlock(stringResource(R.string.settings_tab_titles), icon = Icons.Rounded.Label, corners = groupCorners(1, 2)) {
-                                OptionDropdown(
+                                ChoiceTiles(
                                     com.rotatsulabs.specty.ui.design.components.NavLabels.entries, navLabels, onNavLabels,
                                     { stringResource(when (it) { com.rotatsulabs.specty.ui.design.components.NavLabels.Always -> R.string.tab_titles_always; com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly -> R.string.tab_titles_active; com.rotatsulabs.specty.ui.design.components.NavLabels.Never -> R.string.tab_titles_never }) },
-                                )
+                                ) { labels, tint -> NavLabelsPicture(labels, tint) }
                             }
                         }
                     }
@@ -452,14 +455,12 @@ fun SettingsScreen(
                                     icon = Icons.Rounded.ColorLens,
                                     corners = groupCorners(4, 5),
                                 ) {
-                                    OptionDropdown(
-                                        SpectrogramPalette.entries.toList(), palette,
-                                        {
+                                    KitFromMaterial {
+                                        PaletteTiles(palette) {
                                             paletteIndex = it.ordinal
                                             context.getSharedPreferences("specty", android.content.Context.MODE_PRIVATE).edit().putInt("spectrogram_palette", it.ordinal).apply()
-                                        },
-                                        { it.label },
-                                    )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -547,6 +548,27 @@ private fun SkipShortSlider(seconds: Int, onChange: (Int) -> Unit) {
             textAlign = TextAlign.End,
             modifier = Modifier.widthIn(min = 48.dp),
         )
+    }
+}
+
+/** A miniature navigation bar: a line under an item stands for its title. */
+@Composable
+private fun NavLabelsPicture(labels: com.rotatsulabs.specty.ui.design.components.NavLabels, tint: androidx.compose.ui.graphics.Color) {
+    Canvas(Modifier.size(40.dp, 24.dp)) {
+        val slot = size.width / 3
+        repeat(3) { index ->
+            val titled = when (labels) {
+                com.rotatsulabs.specty.ui.design.components.NavLabels.Always -> true
+                com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly -> index == 0
+                com.rotatsulabs.specty.ui.design.components.NavLabels.Never -> false
+            }
+            val x = slot * index + slot / 2
+            val y = if (titled) size.height * 0.35f else size.height / 2
+            drawCircle(tint, radius = 4.dp.toPx(), center = Offset(x, y))
+            if (titled) {
+                drawLine(tint, Offset(x - 4.dp.toPx(), size.height * 0.8f), Offset(x + 4.dp.toPx(), size.height * 0.8f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+            }
+        }
     }
 }
 

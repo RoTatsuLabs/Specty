@@ -447,7 +447,7 @@ private fun OptionLabel(text: String) {
 /** Each palette as its own colour ramp, quiet on the left and loud on the right. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PaletteTiles(selected: SpectrogramPalette, onSelect: (SpectrogramPalette) -> Unit) {
+internal fun PaletteTiles(selected: SpectrogramPalette, onSelect: (SpectrogramPalette) -> Unit) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         maxItemsInEachRow = 3,
