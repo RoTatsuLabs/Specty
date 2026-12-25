@@ -1,11 +1,16 @@
 package com.rotatsulabs.specty.ui.screens
 
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import com.rotatsulabs.specty.ui.KitFromMaterial
+import com.rotatsulabs.specty.kit.MenuLabel
+import com.rotatsulabs.specty.kit.MenuItem
+import com.rotatsulabs.specty.kit.MenuDivider
+import com.rotatsulabs.specty.kit.Menu
 import com.rotatsulabs.specty.ui.components.withoutExplicitMark
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.rotatsulabs.specty.ui.design.SpectyShapes
-import com.rotatsulabs.specty.ui.design.components.ExpressiveMenuItem
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.EmptyState
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
@@ -22,7 +27,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.draw.clip
 import android.content.pm.PackageManager
 import android.os.Build
@@ -32,7 +36,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -76,7 +79,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -91,7 +93,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -435,24 +436,14 @@ private fun Header(
             sortButton(Corners(24.dp, 8.dp, 8.dp, 24.dp))
             Box {
                 HeaderButton(Icons.Rounded.MoreVert, stringResource(R.string.library_more), Corners(8.dp, 24.dp, 24.dp, 8.dp)) { menu = true }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(20.dp)) {
-                    ExpressiveMenuItem(
-                        text = { Text(stringResource(R.string.library_analyse)) },
-                        leadingIcon = { Icon(Icons.Rounded.FolderOpen, contentDescription = null) },
-                        onClick = { menu = false; onPickFile() },
-                    )
-                    if (canRescan) {
-                        ExpressiveMenuItem(
-                            text = { Text(stringResource(R.string.library_menu_rescan)) },
-                            leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
-                            onClick = { menu = false; onRescan() },
-                        )
+                KitFromMaterial {
+                    Menu(expanded = menu, onDismiss = { menu = false }) {
+                        MenuItem(stringResource(R.string.library_analyse), null, { menu = false; onPickFile() }, icon = Icons.Rounded.FolderOpen)
+                        if (canRescan) {
+                            MenuItem(stringResource(R.string.library_menu_rescan), null, { menu = false; onRescan() }, icon = Icons.Rounded.Refresh)
+                        }
+                        MenuItem(stringResource(R.string.settings_title), null, { menu = false; onSettings() }, icon = Icons.Rounded.Settings)
                     }
-                    ExpressiveMenuItem(
-                        text = { Text(stringResource(R.string.settings_title)) },
-                        leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                        onClick = { menu = false; onSettings() },
-                    )
                 }
             }
         }
@@ -595,32 +586,27 @@ private fun LayoutMenu(
     onToggleGrid: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val rotation by animateFloatAsState(if (ascending) 0f else 180f, Motion.spatial(), label = "sortArrow")
     Box {
         HeaderButton(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_by), shape) { menu = true }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(20.dp)) {
-            if (browse == BrowseKind.Tracks) {
-                MenuLabel(stringResource(R.string.library_sort_by))
-                SortField.entries.forEach { key ->
-                    ExpressiveMenuItem(
-                        text = { Text(stringResource(key.labelRes()), fontWeight = if (key == sort) FontWeight.Bold else FontWeight.Normal) },
-                        checked = key == sort,
-                        onClick = { menu = false; onSort(key) },
+        KitFromMaterial {
+            Menu(expanded = menu, onDismiss = { menu = false }) {
+                if (browse == BrowseKind.Tracks) {
+                    MenuLabel(stringResource(R.string.library_sort_by))
+                    SortField.entries.forEach { key ->
+                        MenuItem(stringResource(key.labelRes()), key == sort, { menu = false; onSort(key) })
+                    }
+                    MenuDivider()
+                }
+                MenuItem(
+                    stringResource(if (ascending) R.string.library_ascending else R.string.library_descending), null, onToggleOrder,
+                    icon = if (ascending) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                )
+                if (browse == BrowseKind.Tracks) {
+                    MenuItem(
+                        stringResource(if (grid) R.string.library_show_list else R.string.library_show_grid), null, { menu = false; onToggleGrid() },
+                        icon = if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
                     )
                 }
-                HorizontalDivider(Modifier.padding(vertical = 4.dp))
-            }
-            ExpressiveMenuItem(
-                text = { Text(stringResource(if (ascending) R.string.library_ascending else R.string.library_descending)) },
-                leadingIcon = { Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = null, modifier = Modifier.rotate(rotation)) },
-                onClick = { onToggleOrder() },
-            )
-            if (browse == BrowseKind.Tracks) {
-                ExpressiveMenuItem(
-                    text = { Text(stringResource(if (grid) R.string.library_show_list else R.string.library_show_grid)) },
-                    leadingIcon = { Icon(if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView, contentDescription = null) },
-                    onClick = { menu = false; onToggleGrid() },
-                )
             }
         }
     }
@@ -795,16 +781,6 @@ private fun TrackTile(
     }
 }
 
-
-@Composable
-private fun MenuLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
-}
 
 /** Tick on the cover of a track picked for comparing. */
 @Composable

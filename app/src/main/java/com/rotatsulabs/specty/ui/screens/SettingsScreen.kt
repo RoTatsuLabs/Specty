@@ -105,7 +105,7 @@ import com.rotatsulabs.specty.ui.design.LocalThemeReveal
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
-import com.rotatsulabs.specty.ui.design.components.OptionDropdown
+import com.rotatsulabs.specty.ui.components.OptionDropdown
 import com.rotatsulabs.specty.ui.design.components.OptionSegmentedControl
 import com.rotatsulabs.specty.ui.design.components.SettingBlock
 import com.rotatsulabs.specty.ui.design.components.SettingGroup

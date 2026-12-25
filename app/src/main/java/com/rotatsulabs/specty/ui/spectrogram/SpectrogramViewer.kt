@@ -38,7 +38,7 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.TransformOrigin
 import com.rotatsulabs.specty.ui.design.Corners
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
-import com.rotatsulabs.specty.ui.design.components.OptionDropdown
+import com.rotatsulabs.specty.ui.components.OptionDropdown
 import com.rotatsulabs.specty.ui.design.components.Segment
 import com.rotatsulabs.specty.ui.design.components.SegmentedControl
 import com.rotatsulabs.specty.ui.theme.Motion

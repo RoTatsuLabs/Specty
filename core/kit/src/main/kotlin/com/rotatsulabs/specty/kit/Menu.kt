@@ -1,5 +1,20 @@
 package com.rotatsulabs.specty.kit
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
@@ -29,12 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -48,52 +61,62 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import com.rotatsulabs.specty.morph.Specs
 
 /**
- * A menu that opens from its anchor: it grows out of a pill into a card on a spatial spring, so it overshoots a little,
- * and it fades away on a quick effects spring. Put it in the same box as the control that opens it.
+ * A menu that unfolds from the corner of the control that opens it, covering the control. The width opens first, the
+ * height keeps easing down after it and the items fade in once there is room; closing is a quick fade. These are timed
+ * curves, not springs, so the edge never passes its final size. Put it in the same box as the control.
  */
 @Composable
 fun Menu(
     expanded: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    width: Dp = Dp.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val progress = remember { Animatable(0f) }
+    val reveal = remember { Animatable(0f) }
+    val fade = remember { Animatable(1f) }
     var showing by remember { mutableStateOf(false) }
     LaunchedEffect(expanded) {
         if (expanded) {
+            fade.snapTo(1f)
+            if (!showing) reveal.snapTo(0f)
             showing = true
-            progress.animateTo(1f, Motion.spatial())
-        } else {
-            progress.animateTo(0f, Motion.effects(Speed.Fast))
+            reveal.animateTo(1f, tween(OpenMillis, easing = LinearEasing))
+        } else if (showing) {
+            fade.animateTo(0f, tween(CloseMillis, easing = CloseEasing))
             showing = false
         }
     }
+    if (!showing) return
     val density = LocalDensity.current
-    val position = remember(density) { BelowAnchor(with(density) { MenuMargin.roundToPx() }) }
-    val cardRadius = with(density) { 24.dp.toPx().toDouble() }
-    val card = remember(cardRadius) { Specs.roundedRect(cardRadius) }
-    if (showing) {
-        val shape = MorphShape(Specs.Pill, card, progress.value)
-        Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    val position = remember(density) { OverAnchor(with(density) { MenuMargin.roundToPx() }) }
+    val sizing = if (width == Dp.Unspecified) Modifier.widthIn(min = 196.dp, max = 280.dp).width(IntrinsicSize.Max) else Modifier.width(width)
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+        Box(
+            Modifier
+                .padding(MenuMargin)
+                .graphicsLayer {
+                    val t = reveal.value
+                    shape = RevealShape(
+                        radius = MenuRadius.toPx(),
+                        width = WidthEasing.transform((t / WidthShare).coerceAtMost(1f)),
+                        height = HeightEasing.transform(t),
+                        fromRight = position.fromRight,
+                        fromBottom = position.fromBottom,
+                    )
+                    clip = true
+                    shadowElevation = 8.dp.toPx()
+                    alpha = fade.value
+                }
+                .background(Kit.colors.surfaceContainerHigh),
+        ) {
             Column(
                 modifier
-                    .padding(MenuMargin)
-                    .graphicsLayer {
-                        transformOrigin = TransformOrigin(0f, 0f)
-                        val scale = 0.55f + 0.45f * progress.value
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = progress.value.coerceIn(0f, 1f)
-                    }
-                    .shadow(8.dp, shape)
-                    .clip(shape)
-                    .background(Kit.colors.surfaceContainerHigh)
-                    .widthIn(min = 212.dp, max = 280.dp)
-                    .width(IntrinsicSize.Max)
+                    .graphicsLayer { alpha = ((reveal.value - FadeStart) / FadeShare).coerceIn(0f, 1f) }
+                    .then(sizing)
+                    .verticalScroll(rememberScrollState())
                     .padding(6.dp)
                     .selectableGroup(),
                 content = content,
@@ -102,48 +125,108 @@ fun Menu(
     }
 }
 
-/** Room left around the card for its shadow. The popup is shifted by as much, so the card itself lines up with the anchor. */
-private val MenuMargin = 8.dp
-
-private class BelowAnchor(private val margin: Int) : PopupPositionProvider {
-    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-        val x = (anchorBounds.left - margin).coerceIn(0, maxOf(0, windowSize.width - popupContentSize.width))
-        val below = anchorBounds.bottom - margin
-        val above = anchorBounds.top + margin - popupContentSize.height
-        val y = if (below + popupContentSize.height <= windowSize.height) below else maxOf(0, above)
-        return IntOffset(x, y)
+/** A round rect that starts as a dot in one corner of the menu and opens to its full size. */
+private class RevealShape(
+    private val radius: Float,
+    private val width: Float,
+    private val height: Float,
+    private val fromRight: Boolean,
+    private val fromBottom: Boolean,
+) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val dot = minOf(radius * 2f, size.width, size.height)
+        val w = dot + (size.width - dot) * width
+        val h = dot + (size.height - dot) * height
+        val left = if (fromRight) size.width - w else 0f
+        val top = if (fromBottom) size.height - h else 0f
+        return Outline.Rounded(RoundRect(left, top, left + w, top + h, CornerRadius(dot / 2f)))
     }
 }
 
-/** One choice in a [Menu]. The chosen one is tinted and checked, and every item gives a little under a finger. */
+/** Room left around the card for its shadow. The popup is shifted by as much, so the card itself lines up with the anchor. */
+private val MenuMargin = 8.dp
+private val MenuRadius = 24.dp
+
+private const val OpenMillis = 380
+private const val CloseMillis = 105
+private const val WidthShare = 0.55f
+private const val FadeStart = 0.12f
+private const val FadeShare = 0.35f
+private val WidthEasing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
+private val HeightEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val CloseEasing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+
+/** Lays the menu over its anchor, growing towards the middle of the window. */
+private class OverAnchor(private val margin: Int) : PopupPositionProvider {
+    var fromRight by mutableStateOf(false)
+    var fromBottom by mutableStateOf(false)
+
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+        fromRight = anchorBounds.left + anchorBounds.right > windowSize.width
+        fromBottom = anchorBounds.top - margin + popupContentSize.height > windowSize.height
+        val x = if (fromRight) anchorBounds.right + margin - popupContentSize.width else anchorBounds.left - margin
+        val y = if (fromBottom) anchorBounds.bottom + margin - popupContentSize.height else anchorBounds.top - margin
+        return IntOffset(
+            x.coerceIn(0, maxOf(0, windowSize.width - popupContentSize.width)),
+            y.coerceIn(0, maxOf(0, windowSize.height - popupContentSize.height)),
+        )
+    }
+}
+
+/**
+ * One row in a [Menu]. With [selected] it is a choice: the chosen one is tinted and checked. With null it is an action,
+ * shown with its [icon]. Every item gives a little under a finger.
+ */
 @Composable
 fun MenuItem(
     text: String,
-    selected: Boolean,
+    selected: Boolean?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailing: String? = null,
+    icon: ImageVector? = null,
 ) {
     val colors = Kit.colors
     val source = remember { MutableInteractionSource() }
-    val container by animateColorAsState(if (selected) colors.secondaryContainer else Color.Transparent, Motion.effects(), label = "menuItem")
-    val content = if (selected) colors.onSecondaryContainer else colors.onSurface
+    val container by animateColorAsState(if (selected == true) colors.secondaryContainer else Color.Transparent, Motion.effects(), label = "menuItem")
+    val content = if (selected == true) colors.onSecondaryContainer else colors.onSurface
+    val press = if (selected == null) {
+        Modifier.clickable(interactionSource = source, indication = null, role = Role.Button, onClick = onClick)
+    } else {
+        Modifier.selectable(selected = selected, interactionSource = source, indication = null, role = Role.RadioButton, onClick = onClick)
+    }
     Row(
         modifier
             .fillMaxWidth()
             .pressBounce(source)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(container)
-            .selectable(selected = selected, interactionSource = source, indication = null, role = Role.RadioButton, onClick = onClick)
+            .then(press)
             .heightIn(min = 44.dp)
             .padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(18.dp)) { if (selected) CheckMark(content) }
+        if (icon != null) {
+            Icon(icon, null, tint = colors.onSurfaceVariant, size = 22.dp)
+        } else if (selected != null) {
+            Box(Modifier.size(18.dp)) { if (selected) CheckMark(content) }
+        }
         Text(text, Modifier.weight(1f), color = content, style = Kit.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (trailing != null) Text(trailing, color = colors.onSurfaceVariant, style = Kit.typography.labelMedium, maxLines = 1)
     }
+}
+
+/** A heading over a set of choices in a [Menu]. */
+@Composable
+fun MenuLabel(text: String) {
+    Text(text, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), color = Kit.colors.primary, style = Kit.typography.labelMedium)
+}
+
+/** A thin line between two sets of items in a [Menu]. */
+@Composable
+fun MenuDivider() {
+    Box(Modifier.padding(horizontal = 14.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(Kit.colors.outlineVariant))
 }
 
 @Composable

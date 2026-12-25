@@ -1,5 +1,8 @@
 package com.rotatsulabs.specty.ui.screens
 
+import com.rotatsulabs.specty.ui.KitFromMaterial
+import com.rotatsulabs.specty.kit.MenuItem
+import com.rotatsulabs.specty.kit.Menu
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,7 +41,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -72,7 +74,6 @@ import com.rotatsulabs.specty.ui.design.Corners
 import com.rotatsulabs.specty.ui.design.coverTarget
 import com.rotatsulabs.specty.ui.design.SpectyShapes
 import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
-import com.rotatsulabs.specty.ui.design.components.ExpressiveMenuItem
 import com.rotatsulabs.specty.ui.theme.Motion
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
@@ -495,13 +496,11 @@ private fun TracksBar(sort: SortField, ascending: Boolean, onSort: (SortField) -
                     Text(stringResource(sort.labelRes()), style = MaterialTheme.typography.labelLarge)
                 }
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(20.dp)) {
-                PAGE_SORTS.forEach { key ->
-                    ExpressiveMenuItem(
-                        text = { Text(stringResource(key.labelRes()), fontWeight = if (key == sort) FontWeight.Bold else FontWeight.Normal) },
-                        checked = key == sort,
-                        onClick = { menu = false; onSort(key) },
-                    )
+            KitFromMaterial {
+                Menu(expanded = menu, onDismiss = { menu = false }) {
+                    PAGE_SORTS.forEach { key ->
+                        MenuItem(stringResource(key.labelRes()), key == sort, { menu = false; onSort(key) })
+                    }
                 }
             }
         }
