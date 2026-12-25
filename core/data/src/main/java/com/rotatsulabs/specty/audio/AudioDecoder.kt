@@ -2,6 +2,7 @@ package com.rotatsulabs.specty.audio
 
 import android.content.Context
 import android.net.Uri
+import com.rotatsulabs.specty.data.Trace
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.ReturnCode
@@ -37,6 +38,7 @@ object AudioDecoder {
             add(output.absolutePath)
         }.toTypedArray()
 
+        Trace.d("FFmpeg") { "Args: ${args.joinToString(" ")}" }
         var running: com.arthenica.ffmpegkit.Session? = null
         try {
             return decodeSession(args, durationSec, onProgress) { running = it }
@@ -74,6 +76,10 @@ object AudioDecoder {
                     if (ReturnCode.isSuccess(finished.getReturnCode())) {
                         continuation.resume(DecodedFormat.parse(finished.getOutput()))
                     } else {
+                        Trace.w("FFmpeg") {
+                            "Failed: returnCode=${finished.getReturnCode()} state=${finished.getState()} " +
+                                "failTrace=${finished.getFailStackTrace()}\nOutput:\n${finished.getOutput()?.takeLast(6000)}"
+                        }
                         val detail = finished.getFailStackTrace() ?: finished.getOutput().takeLast(300)
                         continuation.resumeWithException(AnalysisFailure(Failure(FailKey.DECODE_FAILED, detail)))
                     }

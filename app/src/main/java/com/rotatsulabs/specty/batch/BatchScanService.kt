@@ -97,6 +97,8 @@ class BatchScanService : Service() {
         val queue = BatchScanner.queue
         var cancelled = false
         var note = ScanNote.None
+        var itemBegan = 0L
+        AppLog.i("Scan") { "Service running: ${queue.size} queued, FFT $fft, window $window" }
         try {
             val engine = BatchEngine<Track>(
                 isSaved = { it.sizeBytes > 0 && cache.contains(cache.keyOf(it.uri, it.sizeBytes, it.modifiedSec, fft, window)) },
@@ -115,6 +117,8 @@ class BatchScanService : Service() {
             )
             val stop = engine.run(queue, object : BatchListener<Track> {
                 override fun onStart(index: Int, item: Track) {
+                    itemBegan = System.currentTimeMillis()
+                    AppLog.d("Scan") { "Item ${index + 1}/${queue.size} \"${item.title}\" ${item.fileName}, ${item.sizeBytes} bytes, ${item.durationMs} ms, ${item.uri}" }
                     BatchScanner.update { it.copy(current = item.title) }
                     notify(item.title, index, queue.size, force = true)
                 }
@@ -122,11 +126,16 @@ class BatchScanService : Service() {
                 override fun onProgress(index: Int, fraction: Float) = notify(queue[index].title, index, queue.size, within = fraction)
 
                 override fun onOutcome(index: Int, item: Track, outcome: BatchOutcome) {
+                    if (outcome is BatchOutcome.Failed) {
+                        AppLog.w("Scan", outcome.cause) { "Failed \"${item.title}\": ${outcome.reason}, ${item.uri}" }
+                    } else {
+                        AppLog.d("Scan") { "Item ${index + 1} $outcome in ${System.currentTimeMillis() - itemBegan} ms" }
+                    }
                     BatchScanner.update {
                         when (outcome) {
                             BatchOutcome.Skipped -> it.copy(skipped = it.skipped + 1)
                             is BatchOutcome.Done -> it.copy(done = it.done + 1, flagged = it.flagged + if (outcome.flagged) 1 else 0)
-                            is BatchOutcome.Failed -> { AppLog.w("Scan") { "Failed: ${item.title}" }; it.copy(failed = it.failed + 1) }
+                            is BatchOutcome.Failed -> it.copy(failed = it.failed + 1)
                         }
                     }
                 }
@@ -156,12 +165,15 @@ class BatchScanService : Service() {
             if (!paused) {
                 paused = true
                 BatchScanner.update { it.copy(note = ScanNote.Cooling) }
-                AppLog.w("Scan") { "Paused: thermal or battery" }
+                AppLog.w("Scan") { "Paused: thermal ${thermalStatus(power)}, battery low ${batteryLow()}" }
                 notify(getString(R.string.scan_notif_paused), BatchScanner.state.value.processed, total, force = true)
             }
             delay(PAUSE_POLL_MS)
         }
-        if (paused) BatchScanner.update { it.copy(note = ScanNote.None) }
+        if (paused) {
+            AppLog.i("Scan") { "Resumed" }
+            BatchScanner.update { it.copy(note = ScanNote.None) }
+        }
     }
 
     /** Thermal status exists from Android 10; older versions only wait on the battery. */

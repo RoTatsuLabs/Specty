@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.batch
 
+import com.rotatsulabs.specty.dev.AppLog
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
@@ -52,6 +53,7 @@ object BatchScanner {
         try {
             ContextCompat.startForegroundService(context, Intent(context, BatchScanService::class.java))
         } catch (e: Exception) {
+            AppLog.e("Scan", e) { "The scan service could not start" }
             // The system can refuse a foreground service (restricted background, missing permission).
             queue = emptyList()
             _state.value = State(finished = true, note = ScanNote.StartFailed, noteDetail = e.message ?: e.javaClass.simpleName)

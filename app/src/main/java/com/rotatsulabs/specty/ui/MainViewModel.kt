@@ -92,6 +92,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _logging.value = enabled
         AppLog.enabled = enabled
         prefs.edit().putBoolean(AppLog.KEY_LOGGING, enabled).apply()
+        if (enabled) AppLog.session()
     }
 
     private val _analysis = MutableStateFlow<AnalysisState>(AnalysisState.Idle)
@@ -258,7 +259,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val fft = _fftSize.value
         val key = cache.keyOf(uri, meta.sizeBytes, meta.modified, fft, _windowFn.value)
         if (meta.sizeBytes > 0) {
-            withContext(Dispatchers.IO) { cache.load(key, uri) }?.let { return it }
+            withContext(Dispatchers.IO) { cache.load(key, uri) }?.let {
+                AppLog.d("Compare") { "Cache hit for $uri" }
+                return it
+            }
         }
         val title = titleOf(uri, meta.displayName)
         val result = analyzer.analyze(uri, fft, _windowFn.value) { stage, progress -> onStage(title, stage, progress) }
@@ -270,11 +274,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         compareJob?.cancel()
         compareJob = viewModelScope.launch {
             try {
+                AppLog.i("Compare") { "Start" }
                 val (a, b) = load()
+                AppLog.i("Compare") { "Ready: \"${a.info.title}\" ${a.authenticity.verdict} vs \"${b.info.title}\" ${b.authenticity.verdict}" }
                 _compare.value = CompareState.Ready(a, b)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                AppLog.e("Compare", e) { "Failed: ${(e as? AnalysisFailure)?.failure}" }
                 _compare.value = CompareState.Failed((e as? AnalysisFailure)?.failure, e.message)
             }
         }
@@ -309,10 +316,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val window = _windowFn.value
         val shortest = _minSeconds.value * 1000L
         val todo = _library.value.tracks.filter { it.durationMs >= shortest }.filter { !(it.sizeBytes > 0 && cache.contains(cache.keyOf(it.uri, it.sizeBytes, it.modifiedSec, fft, window))) }
+        AppLog.i("Scan") { "Queued ${todo.size} of ${_library.value.tracks.size} tracks, FFT $fft, window $window, shortest $shortest ms" }
         BatchScanner.start(getApplication(), todo, fft, window)
     }
 
-    fun cancelScan() = BatchScanner.cancel(getApplication())
+    fun cancelScan() {
+        AppLog.i("Scan") { "Cancel asked" }
+        BatchScanner.cancel(getApplication())
+    }
 
     fun dismissScanSummary() = BatchScanner.dismissSummary()
 
@@ -327,9 +338,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun cacheKey(uri: Uri, sizeBytes: Long, modified: Long, fftSize: Int, window: WindowFn): String =
         cache.keyOf(uri, sizeBytes, modified, fftSize, window)
 
-    fun clearCache() = cache.clear()
+    fun clearCache() {
+        AppLog.i("Cache") { "Cleared by the user" }
+        cache.clear()
+    }
 
     fun reanalyze() {
+        AppLog.i("Analyze") { "Again: $lastUri" }
         lastUri?.let { analyze(it, force = true) }
     }
 
@@ -344,6 +359,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 if (uri != lastUri && uri !in waiting) {
                     waiting.addLast(uri)
                     _queued.value = waiting.size
+                    AppLog.d("Analyze") { "Queued $uri, ${waiting.size} waiting" }
                 }
                 return
             }
@@ -374,6 +390,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (cacheable && !force) {
                 val hit = withContext(Dispatchers.IO) { cache.load(key, uri) }
                 if (hit != null) {
+                    AppLog.i("Analyze") { "Cache hit \"$title\": ${hit.authenticity.verdict}, $uri" }
                     _analysis.value = AnalysisState.Done(hit, cached = true)
                     // A saved result opens at once, unless more tracks wait: then it only counts as done.
                     if (waiting.isEmpty()) _viewing.value = true
@@ -384,7 +401,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
             _analysis.value = AnalysisState.Running(title, AnalysisStage.READING, 0f)
             val began = System.currentTimeMillis()
-            AppLog.i("Analyze") { "Start \"$title\" (${meta.sizeBytes / 1024} KB, FFT $fft)" }
+            AppLog.i("Analyze") { "Start \"$title\" (${meta.sizeBytes} bytes, FFT $fft, window ${_windowFn.value}, forced $force) $uri" }
             try {
                 val result = analyzer.analyze(uri, fft, _windowFn.value) { stage, progress ->
                     _analysis.value = AnalysisState.Running(title, stage, progress)
@@ -393,12 +410,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 AppLog.i("Analyze") { "Done \"$title\" in ${System.currentTimeMillis() - began} ms: ${result.authenticity.verdict}" }
                 if (cacheable) withContext(Dispatchers.IO) { cache.save(key, result) }
             } catch (e: CancellationException) {
+                AppLog.d("Analyze") { "Cancelled \"$title\" after ${System.currentTimeMillis() - began} ms" }
                 throw e
             } catch (e: LimitedAnalysisException) {
-                AppLog.w("Analyze") { "Limited \"$title\": ${e.report.verdict}" }
+                AppLog.w("Analyze", e) { "Limited \"$title\": ${e.report.verdict}, ${e.info.codec} ${e.info.container}" }
                 _analysis.value = AnalysisState.Limited(title, e.info, e.report)
             } catch (e: Throwable) {
-                AppLog.e("Analyze", e) { "Failed \"$title\" after ${System.currentTimeMillis() - began} ms" }
+                AppLog.e("Analyze", e) { "Failed \"$title\" after ${System.currentTimeMillis() - began} ms, reason ${(e as? AnalysisFailure)?.failure}, $uri" }
                 _analysis.value = AnalysisState.Failed(title, (e as? AnalysisFailure)?.failure, e.message)
             }
             advance()
@@ -406,6 +424,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun closeAnalysis() {
+        AppLog.d("Analyze") { "Closed, dropping ${waiting.size} waiting" }
         waiting.clear()
         _queued.value = 0
         analysisJob?.cancel()
@@ -418,7 +437,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching {
             getApplication<Application>().contentResolver
                 .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        }.onFailure { AppLog.w("Folders", it) { "takePersistableUriPermission failed for $uri" } }
+        AppLog.i("Folders") { "Add $uri" }
         folderStore.add(uri)
         _library.value = _library.value.copy(folders = folderStore.list())
         loadLibrary(force = true)
@@ -428,7 +448,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching {
             getApplication<Application>().contentResolver
                 .releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        }.onFailure { AppLog.w("Folders", it) { "releasePersistableUriPermission failed for $uri" } }
+        AppLog.i("Folders") { "Remove $uri" }
         folderStore.remove(uri)
         _library.value = _library.value.copy(folders = folderStore.list())
         loadLibrary(force = true)
@@ -436,11 +457,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Leaves a folder (and everything below it) out of the library. */
     fun excludeFolder(uri: Uri) {
+        AppLog.i("Folders") { "excludeFolder $uri" }
         folderStore.exclude(uri)
         loadLibrary(force = true)
     }
 
     fun includeFolder(uri: Uri) {
+        AppLog.i("Folders") { "includeFolder $uri" }
         folderStore.include(uri)
         loadLibrary(force = true)
     }

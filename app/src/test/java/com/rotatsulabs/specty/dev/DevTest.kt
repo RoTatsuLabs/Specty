@@ -74,4 +74,20 @@ class DevTest {
         assertTrue(err.contains("IllegalStateException: boom"))
         assertFalse(plain.contains("\n"))
     }
+
+    @Test
+    fun entriesKeepTheirStackTraceAndThread() {
+        val text = listOf(
+            "cut off line",
+            LogStore.format(0, 'I', "Scan", "started", thread = "main"),
+            LogStore.format(0, 'E', "Scan", "failed", IllegalStateException("boom")),
+        ).joinToString("\n")
+        val entries = LogEntry.parse(text)
+        assertEquals(2, entries.size)
+        assertEquals("main", entries[0].thread)
+        assertEquals("started", entries[0].message)
+        assertEquals('E', entries[1].level)
+        assertEquals("", entries[1].thread)
+        assertTrue(entries[1].message.contains("IllegalStateException: boom"))
+    }
 }

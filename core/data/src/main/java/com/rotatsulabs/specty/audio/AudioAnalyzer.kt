@@ -2,6 +2,7 @@ package com.rotatsulabs.specty.audio
 
 import android.content.Context
 import android.net.Uri
+import com.rotatsulabs.specty.data.Trace
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -29,8 +30,16 @@ class AudioAnalyzer(
             onStage(stage, progress.coerceIn(0f, 1f))
         }
 
+        val began = System.currentTimeMillis()
+        fun ms() = System.currentTimeMillis() - began
+        Trace.d("Analyzer") { "Begin uri=$uri fft=$fftSize window=$windowFn peakThreads=$peakThreads" }
         report(AnalysisStage.READING, 0f)
         val info = MediaProbe.probe(context, uri)
+        Trace.d("Analyzer") {
+            "Probed at ${ms()} ms: name=\"${info.displayName}\" codec=${info.codec} profile=${info.profile} container=${info.container} " +
+                "rate=${info.sampleRate} channels=${info.channels} bitDepth=${info.bitDepth} sampleFormat=${info.sampleFormat} " +
+                "bitrate=${info.bitrateBps} duration=${info.durationSec}s size=${info.sizeBytes} tagKeys=${info.tags.map { it.first }}"
+        }
 
         // Decoded PCM is far bigger than the file. The limit keeps a long file, or one whose header lies about its
         // length, from filling the storage; it also applies when the header gives no length at all.
@@ -38,15 +47,19 @@ class AudioAnalyzer(
         val usable = context.cacheDir.usableSpace
         val limit = StorageGuard.decodeLimit(estimatedBytes, usable)
             ?: throw AnalysisFailure(StorageGuard.failure(estimatedBytes, usable))
+        Trace.d("Analyzer") { "Storage: estimatedPcm=$estimatedBytes usable=$usable limit=$limit" }
         val temp = File.createTempFile("pcm_", ".f32", context.cacheDir)
         try {
             report(AnalysisStage.DECODING, 0.05f)
-            val reported = if (Codecs.needsPlatformDecoder(info.codec)) {
+            val platform = Codecs.needsPlatformDecoder(info.codec)
+            Trace.d("Analyzer") { "Decoding with ${if (platform) "MediaCodec" else "FFmpeg"} into ${temp.name}" }
+            val reported = if (platform) {
                 try {
                     PlatformDecoder.decode(context, uri, info.durationSec, temp, limit, { ensureActive() }) { p ->
                         report(AnalysisStage.DECODING, 0.05f + 0.5f * p)
                     }
                 } catch (e: PlatformDecoder.Unavailable) {
+                    Trace.w("Analyzer", e) { "MediaCodec unavailable, reporting the container only" }
                     throw LimitedAnalysisException(info, AuthenticityAnalyzer.unmeasured(info))
                 }
             } else {
@@ -58,6 +71,10 @@ class AudioAnalyzer(
             // so the PCM is read as the decoder wrote it.
             val decoded = reported ?: DecodedFormat(info.sampleRate, info.channels)
             PcmFile(temp, decoded.channels, decoded.sampleRate).use { pcm ->
+                Trace.d("Analyzer") {
+                    "Decoded at ${ms()} ms: pcmBytes=${temp.length()} frames=${pcm.frames} rate=${decoded.sampleRate} " +
+                        "channels=${decoded.channels} reportedByDecoder=${reported != null}"
+                }
                 if (pcm.frames <= 0) throw AnalysisFailure(Failure(FailKey.NO_AUDIO))
 
                 // Level measurement (multi-threaded inside) and the spectrogram read the same file independently,
@@ -79,6 +96,11 @@ class AudioAnalyzer(
                     }
                     val out = spectrum.await()
                     report(stage, 1f)
+                    Trace.d("Analyzer") {
+                        "Measured at ${ms()} ms: peak=${levels.peakDb} rms=${levels.rmsDb} lufs=${levels.lufs} truePeak=${levels.truePeakDbtp} " +
+                            "clipped=${levels.clippedSamples} effectiveBits=${levels.effectiveBitDepth} basis=${levels.bitDepthBasis} " +
+                            "dr=${levels.drTt} dc=${levels.dcOffsets} correlation=${levels.correlation} balance=${levels.balanceDb}"
+                    }
                     val upsample = if (info.isLossy || info.isDolbyAtmos) null else UpsampleEvidence.scan(pcm) { ensureActive() }
                     val checksum = FlacIntegrity.check(context, uri, info, pcm)
                     val authenticity = AuthenticityAnalyzer.withChecksum(
@@ -88,6 +110,13 @@ class AudioAnalyzer(
                         ),
                         checksum,
                     )
+                    Trace.d("Analyzer") {
+                        "Judged at ${ms()} ms: verdict=${authenticity.verdict} confidence=${authenticity.confidence} cutoff=${authenticity.cutoffHz} " +
+                            "cliffDrop=${authenticity.cliffDropDb} emptyAbove=${authenticity.emptyAboveHz} shape=${authenticity.shape} " +
+                            "sections=${authenticity.sectionsAgreeing}/${authenticity.sectionsJudged} " +
+                            "segmentCutoffs=${authenticity.segmentCutoffs.contentToString()} hiRes=${authenticity.hiRes} " +
+                            "encoder=${authenticity.encoderGuess} upsample=$upsample checksum=$checksum notes=${authenticity.notes}"
+                    }
                     AnalysisResult(uri, info, levels, authenticity, out.spectrogram, decoded)
                 }
             }

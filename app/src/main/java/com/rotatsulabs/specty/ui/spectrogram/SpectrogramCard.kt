@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.ui.spectrogram
 
+import com.rotatsulabs.specty.dev.AppLog
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -126,7 +127,8 @@ fun SpectrogramCard(
                 ).show()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                AppLog.e("Export", e) { "Cannot save the spectrogram image" }
                 Toast.makeText(context, R.string.toast_save_failed, Toast.LENGTH_SHORT).show()
             } finally {
                 saving = false

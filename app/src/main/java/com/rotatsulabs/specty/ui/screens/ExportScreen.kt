@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.ui.screens
 
+import com.rotatsulabs.specty.dev.AppLog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -131,7 +132,7 @@ fun ExportScreen(result: AnalysisResult, appearance: Appearance, onBack: () -> U
 
     val input by produceState<ReportInput?>(null, result) {
         value = withContext(Dispatchers.Default) {
-            try { ReportExporter.prepare(context, result) } catch (_: OutOfMemoryError) { null }
+            try { ReportExporter.prepare(context, result) } catch (e: OutOfMemoryError) { AppLog.e("Export", e) { "Out of memory building the report image" }; null }
         }
     }
 
@@ -140,7 +141,7 @@ fun ExportScreen(result: AnalysisResult, appearance: Appearance, onBack: () -> U
         val ready = input ?: return@LaunchedEffect
         delay(120)
         val bitmap = withContext(Dispatchers.Default) {
-            try { ReportExporter.render(ready, result, theme, options, caption) } catch (_: OutOfMemoryError) { null }
+            try { ReportExporter.render(ready, result, theme, options, caption) } catch (e: OutOfMemoryError) { AppLog.e("Export", e) { "Out of memory building the report image" }; null }
         }
         if (bitmap != null) preview = bitmap
     }
@@ -154,7 +155,7 @@ fun ExportScreen(result: AnalysisResult, appearance: Appearance, onBack: () -> U
         val note = caption
         scope.launch {
             val uri = withContext(Dispatchers.Default) {
-                val bitmap = try { ReportExporter.render(ready, result, theme, chosen, note) } catch (_: OutOfMemoryError) { null }
+                val bitmap = try { ReportExporter.render(ready, result, theme, chosen, note) } catch (e: OutOfMemoryError) { AppLog.e("Export", e) { "Out of memory building the report image" }; null }
                 try {
                     bitmap?.let {
                         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())

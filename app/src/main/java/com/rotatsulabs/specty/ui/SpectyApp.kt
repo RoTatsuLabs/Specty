@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.ui
 
+import com.rotatsulabs.specty.dev.AppLog
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -139,6 +140,11 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     val analysisOpen by viewModel.viewing.collectAsStateWithLifecycle()
     val queued by viewModel.queued.collectAsStateWithLifecycle()
     val dockVisible = !analysisOpen && analysis !is AnalysisState.Idle
+    // One line per change of screen, so a log shows the way to whatever went wrong.
+    val where = "tab=$tab analysis=$analysisOpen(${analysis.javaClass.simpleName}) compare=${compare.javaClass.simpleName} " +
+        "settings=$showSettings section=$settingsSection about=$showAbout folders=$showFolders log=$showLog " +
+        "licences=$showLicences export=$showExport viewer=$viewerView pages=${pagesRaw.replace('\n', '>')}"
+    LaunchedEffect(where) { AppLog.d("Nav") { where } }
 
     // Keep the last non-idle state around so the screen can animate out with its content intact.
     val held = remember { object { var state: AnalysisState = AnalysisState.Idle } }

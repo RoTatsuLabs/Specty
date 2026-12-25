@@ -10,7 +10,7 @@ import kotlinx.coroutines.yield
 sealed interface BatchOutcome {
     data object Skipped : BatchOutcome
     data class Done(val flagged: Boolean) : BatchOutcome
-    data class Failed(val reason: String) : BatchOutcome
+    data class Failed(val reason: String, val cause: Throwable? = null) : BatchOutcome
 }
 
 /** Why a batch ended without being cancelled. */
@@ -65,10 +65,10 @@ class BatchEngine<T>(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: OutOfMemoryError) {
-                listener.onOutcome(index, item, BatchOutcome.Failed("Out of memory"))
+                listener.onOutcome(index, item, BatchOutcome.Failed("Out of memory", e))
                 return BatchStop.LowMemory
             } catch (e: Throwable) {
-                listener.onOutcome(index, item, BatchOutcome.Failed(e.message ?: e.javaClass.simpleName))
+                listener.onOutcome(index, item, BatchOutcome.Failed(e.message ?: e.javaClass.simpleName, e))
                 if (++failuresInARow >= maxConsecutiveFailures) return BatchStop.TooManyFailures
             }
             val rest = cooldownMs()
