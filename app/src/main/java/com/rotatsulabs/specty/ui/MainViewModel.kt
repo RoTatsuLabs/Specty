@@ -77,13 +77,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _developer = MutableStateFlow(prefs.getBoolean(AppLog.KEY_DEVELOPER, false))
     val developer: StateFlow<Boolean> = _developer.asStateFlow()
-    private val _logging = MutableStateFlow(prefs.getBoolean(AppLog.KEY_DEVELOPER, false) && prefs.getBoolean(AppLog.KEY_LOGGING, false))
+    private val _logging = MutableStateFlow(prefs.getBoolean(AppLog.KEY_DEVELOPER, false) && prefs.getBoolean(AppLog.KEY_LOGGING, true))
     val logging: StateFlow<Boolean> = _logging.asStateFlow()
 
     fun setDeveloper(enabled: Boolean) {
         _developer.value = enabled
         prefs.edit().putBoolean(AppLog.KEY_DEVELOPER, enabled).apply()
-        if (!enabled) setLogging(false)
+        // Developer mode is opened to look for trouble, so it starts recording at once.
+        setLogging(enabled)
     }
 
     fun setLogging(enabled: Boolean) {

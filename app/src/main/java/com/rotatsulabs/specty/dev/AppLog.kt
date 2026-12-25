@@ -58,7 +58,7 @@ object AppLog {
         store = LogStore(File(app.filesDir, "logs"))
         crashFile = File(app.filesDir, "logs/last_crash.txt")
         val prefs = app.getSharedPreferences("specty", Context.MODE_PRIVATE)
-        enabled = prefs.getBoolean(KEY_DEVELOPER, false) && prefs.getBoolean(KEY_LOGGING, false)
+        enabled = prefs.getBoolean(KEY_DEVELOPER, false) && prefs.getBoolean(KEY_LOGGING, true)
         prefs.registerOnSharedPreferenceChangeListener(settingsListener)
         watchLifecycle(app)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
