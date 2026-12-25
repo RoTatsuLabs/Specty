@@ -66,6 +66,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -830,7 +831,7 @@ private fun FolderPrompt(onPick: () -> Unit) {
         title = stringResource(R.string.library_prompt_title),
         message = stringResource(R.string.library_prompt_message),
         modifier = Modifier.fillMaxSize(),
-        action = { ExpressiveButton(stringResource(R.string.library_choose_folder), onPick) },
+        action = { ExpressiveButton(stringResource(R.string.library_choose_folder), onPick, icon = Icons.Rounded.CreateNewFolder) },
     )
 }
 

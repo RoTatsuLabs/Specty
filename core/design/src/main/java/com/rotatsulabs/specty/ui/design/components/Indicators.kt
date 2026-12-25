@@ -100,11 +100,14 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        Box(
-            Modifier.size(96.dp).clip(LobedShape(10, 0.08f)).background(MaterialTheme.colorScheme.tertiaryContainer),
-            contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer) }
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Box(Modifier.size(144.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(144.dp).clip(LobedShape(10, 0.08f)).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(
+                Modifier.size(96.dp).clip(LobedShape(10, 0.08f)).background(MaterialTheme.colorScheme.tertiaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer) }
+        }
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (action != null) action()
     }
