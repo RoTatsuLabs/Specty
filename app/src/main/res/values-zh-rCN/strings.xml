@@ -145,6 +145,7 @@
     <!-- Analysis -->
     <string name="analysis_again">重新分析</string>
     <string name="analysis_export">导出为图片</string>
+    <string name="analysis_export_short">导出</string>
     <string name="analysis_share_title">分享分析结果</string>
     <string name="analysis_failed_title">无法分析此文件</string>
     <string name="verdict_head_genuine">无损，没有来自有损音源的迹象</string>

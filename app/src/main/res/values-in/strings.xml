@@ -145,6 +145,7 @@
     <!-- Analysis -->
     <string name="analysis_again">Analisis ulang</string>
     <string name="analysis_export">Ekspor sebagai gambar</string>
+    <string name="analysis_export_short">Ekspor</string>
     <string name="analysis_share_title">Bagikan analisis</string>
     <string name="analysis_failed_title">File ini tidak dapat dianalisis</string>
     <string name="verdict_head_genuine">Lossless, tanpa tanda berasal dari sumber lossy</string>

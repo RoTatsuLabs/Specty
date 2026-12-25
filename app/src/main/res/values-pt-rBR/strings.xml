@@ -155,6 +155,7 @@
     <!-- Analysis -->
     <string name="analysis_again">Analisar de novo</string>
     <string name="analysis_export">Exportar como imagem</string>
+    <string name="analysis_export_short">Exportar</string>
     <string name="analysis_share_title">Compartilhar análise</string>
     <string name="analysis_failed_title">Não foi possível analisar este arquivo</string>
     <string name="verdict_head_genuine">Lossless, sem sinal de origem lossy</string>
