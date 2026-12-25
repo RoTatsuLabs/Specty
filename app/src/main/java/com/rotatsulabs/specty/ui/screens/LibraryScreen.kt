@@ -72,6 +72,7 @@ import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.MoreVert
 import com.rotatsulabs.specty.batch.BatchScanner
 import com.rotatsulabs.specty.batch.ScanNote
@@ -257,6 +258,7 @@ fun LibraryScreen(
                     else -> pluralStringResource(R.plurals.library_tracks, state.tracks.size, state.tracks.size)
                 },
                 canRescan = hasFolders,
+                onCheckAll = startScan.takeIf { hasTracks && unscanned > 0 && !batch.running },
                 onRescan = { onLoad(true) },
                 onPickFile = onPickFile,
                 onSettings = onOpenSettings,
@@ -297,7 +299,7 @@ fun LibraryScreen(
                                 BatchCard(batch, onCancel = onCancelScan, onDismiss = onDismissScan)
                             }
                         } else if (hasTracks && kind == BrowseKind.Tracks && unscanned > 0 && filters.isEmpty() && query.isBlank()) {
-                            item(key = "unchecked") { CheckCard(state.tracks.size - unscanned, state.tracks.size, startScan) }
+                            item(key = "unchecked") { CheckCard(state.tracks.size - unscanned, state.tracks.size) }
                         }
                         when {
                             !hasFolders -> item(key = "folders") {
@@ -416,6 +418,7 @@ private fun segmentCorners(index: Int, count: Int): Corners {
 private fun Header(
     subtitle: String?,
     canRescan: Boolean,
+    onCheckAll: (() -> Unit)?,
     onRescan: () -> Unit,
     onPickFile: () -> Unit,
     onSettings: () -> Unit,
@@ -443,6 +446,9 @@ private fun Header(
                 KitFromMaterial {
                     Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }) {
                         MenuItem(stringResource(R.string.library_analyse), null, { menu = false; onPickFile() }, icon = Icons.Rounded.FolderOpen)
+                        if (onCheckAll != null) {
+                            MenuItem(stringResource(R.string.library_check_all), null, { menu = false; onCheckAll() }, icon = Icons.Rounded.DoneAll)
+                        }
                         if (canRescan) {
                             MenuItem(stringResource(R.string.library_menu_rescan), null, { menu = false; onRescan() }, icon = Icons.Rounded.Refresh)
                         }
@@ -454,25 +460,18 @@ private fun Header(
     }
 }
 
-/** How much of the library has a result, with the way to get the rest. */
+/** How much of the library has a result. */
 @Composable
-private fun CheckCard(checked: Int, total: Int, onCheck: () -> Unit) {
+private fun CheckCard(checked: Int, total: Int) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
         shape = RoundedCornerShape(24.dp),
         color = scheme.surfaceContainerHigh,
     ) {
-        Row(
-            Modifier.padding(start = 18.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.library_checked_of, checked, total), style = MaterialTheme.typography.titleMedium)
-                CheckedBar(checked, total)
-            }
-            ExpressiveButton(stringResource(R.string.library_check_all), onCheck)
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.library_checked_of, checked, total), style = MaterialTheme.typography.titleMedium)
+            CheckedBar(checked, total)
         }
     }
 }
