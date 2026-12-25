@@ -397,13 +397,15 @@ fun SettingsScreen(
                 }
 
                 Reveal(1) {
-                    SettingGroup(stringResource(R.string.settings_saved)) {
+                    SettingGroup(stringResource(R.string.settings_storage)) {
                         SettingBlock(
-                            stringResource(R.string.settings_cache),
+                            stringResource(R.string.settings_saved_results),
                             supporting = if (savedCount == 0) stringResource(R.string.settings_cache_empty) else pluralStringResource(R.plurals.settings_cache_count, savedCount, savedCount),
                             icon = Icons.Rounded.DeleteSweep,
                             corners = groupCorners(0, 1),
                         ) {
+                            StorageUsage(savedCount)
+                            Spacer(Modifier.height(12.dp))
                             ExpressiveButton(stringResource(R.string.settings_clear_saved), onClearCache, kind = ButtonKind.Tonal, enabled = savedCount > 0)
                         }
                     }
@@ -669,7 +671,7 @@ private val SETTING_HITS = listOf(
     SettingHit(R.string.settings_scan_start, R.string.settings_scan_start_desc, Section.Library, Icons.Rounded.Radar),
     SettingHit(R.string.settings_keep_awake, R.string.settings_keep_awake_desc, Section.Library, Icons.Rounded.ScreenLockPortrait),
     SettingHit(R.string.settings_skip_short, R.string.settings_skip_short_desc, Section.Library, Icons.Rounded.Timer),
-    SettingHit(R.string.settings_cache, null, Section.Library, Icons.Rounded.DeleteSweep),
+    SettingHit(R.string.settings_storage, null, Section.Library, Icons.Rounded.DeleteSweep),
     SettingHit(R.string.settings_logging, R.string.settings_logging_desc, Section.Developer, Icons.Rounded.Terminal),
     SettingHit(R.string.glossary_title, R.string.glossary_desc, Section.Glossary, Icons.AutoMirrored.Rounded.MenuBook),
     SettingHit(R.string.about_title, R.string.about_tagline, Section.About, Icons.Rounded.Info),

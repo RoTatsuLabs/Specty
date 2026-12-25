@@ -21,7 +21,10 @@
     <string name="window_hamming_note">メインローブが狭く、遠い周波数への漏れがやや大きくなります。</string>
     <string name="window_blackman_harris_note">強いトーンの近くでの漏れが最も小さく、その隣にある小さな成分が見やすくなります。周波数の細かさは少し落ちます。</string>
     <string name="settings_window_apply">次に解析するファイルから適用されます。別のサイズや窓でチェック済みのファイルは、もう一度解析されます。</string>
-    <string name="settings_saved">保存した結果</string>
+    <string name="settings_storage">ストレージ</string>
+    <string name="settings_saved_results">保存した結果</string>
+    <string name="settings_storage_other">その他のアプリデータ</string>
+    <string name="settings_storage_free">端末の空き容量 %1$s</string>
     <string name="settings_cache">キャッシュ</string>
     <string name="settings_cache_empty">保存した結果はまだありません。</string>
     <plurals name="settings_cache_count">

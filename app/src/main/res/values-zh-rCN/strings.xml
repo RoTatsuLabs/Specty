@@ -21,7 +21,10 @@
     <string name="window_hamming_note">主瓣更窄，远端泄漏略高。</string>
     <string name="window_blackman_harris_note">强音附近的泄漏最低，因此其旁边的微弱内容更突出。频率细节略显柔和。</string>
     <string name="settings_window_apply">将应用于你分析的下一个文件。已用其他大小或窗口检查过的文件会重新分析。</string>
-    <string name="settings_saved">已保存的结果</string>
+    <string name="settings_storage">存储空间</string>
+    <string name="settings_saved_results">已保存的结果</string>
+    <string name="settings_storage_other">其他应用数据</string>
+    <string name="settings_storage_free">设备剩余 %1$s</string>
     <string name="settings_cache">缓存</string>
     <string name="settings_cache_empty">还没有已保存的结果。</string>
     <plurals name="settings_cache_count">

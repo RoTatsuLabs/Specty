@@ -21,7 +21,10 @@
     <string name="window_hamming_note">Lóbulo principal más estrecho y algo más de fuga lejana.</string>
     <string name="window_blackman_harris_note">La menor fuga cerca de tonos fuertes, así que el contenido tenue a su lado destaca. El detalle de frecuencia es algo más suave.</string>
     <string name="settings_window_apply">Se aplica al próximo archivo que se analice. Los archivos ya revisados con otro tamaño o ventana se analizan de nuevo.</string>
-    <string name="settings_saved">Resultados guardados</string>
+    <string name="settings_storage">Almacenamiento</string>
+    <string name="settings_saved_results">Resultados guardados</string>
+    <string name="settings_storage_other">Otros datos de la app</string>
+    <string name="settings_storage_free">%1$s libres en este dispositivo</string>
     <string name="settings_cache">Caché</string>
     <string name="settings_cache_empty">Aún no hay resultados guardados.</string>
     <plurals name="settings_cache_count">

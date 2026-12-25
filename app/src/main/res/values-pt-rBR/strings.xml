@@ -21,7 +21,10 @@
     <string name="window_hamming_note">Lóbulo principal mais estreito, vazamento distante um pouco maior.</string>
     <string name="window_blackman_harris_note">Menor vazamento perto de tons fortes, então o conteúdo fraco ao lado deles aparece melhor. O detalhe de frequência fica um pouco mais suave.</string>
     <string name="settings_window_apply">Vale para o próximo arquivo que você analisar. Arquivos já verificados com outro tamanho ou janela são analisados de novo.</string>
-    <string name="settings_saved">Resultados salvos</string>
+    <string name="settings_storage">Armazenamento</string>
+    <string name="settings_saved_results">Resultados salvos</string>
+    <string name="settings_storage_other">Outros dados do app</string>
+    <string name="settings_storage_free">%1$s livres neste dispositivo</string>
     <string name="settings_cache">Cache</string>
     <string name="settings_cache_empty">Nenhum resultado salvo ainda.</string>
     <plurals name="settings_cache_count">

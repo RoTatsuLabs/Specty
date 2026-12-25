@@ -23,7 +23,10 @@
     <string name="window_hamming_note">Narrower main lobe, slightly higher distant leakage.</string>
     <string name="window_blackman_harris_note">Lowest leakage close to strong tones, so faint content beside them stands out. Frequency detail is a little softer.</string>
     <string name="settings_window_apply">Applies to the next file you analyse. Files already checked with another size or window are analysed again.</string>
-    <string name="settings_saved">Saved results</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_saved_results">Saved results</string>
+    <string name="settings_storage_other">Other app data</string>
+    <string name="settings_storage_free">%1$s free on this device</string>
     <string name="settings_cache">Cache</string>
     <string name="settings_cache_empty">No saved results yet.</string>
     <plurals name="settings_cache_count">

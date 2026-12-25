@@ -21,7 +21,10 @@
     <string name="window_hamming_note">主瓣較窄，遠端洩漏略高。</string>
     <string name="window_blackman_harris_note">強音附近的洩漏最低，因此旁邊的微弱內容更明顯。頻率細節會略顯柔和。</string>
     <string name="settings_window_apply">會套用到你接下來分析的檔案。已用其他大小或視窗檢查過的檔案會重新分析。</string>
-    <string name="settings_saved">已儲存的結果</string>
+    <string name="settings_storage">儲存空間</string>
+    <string name="settings_saved_results">已儲存的結果</string>
+    <string name="settings_storage_other">其他應用程式資料</string>
+    <string name="settings_storage_free">裝置剩餘 %1$s</string>
     <string name="settings_cache">快取</string>
     <string name="settings_cache_empty">還沒有已儲存的結果。</string>
     <plurals name="settings_cache_count">

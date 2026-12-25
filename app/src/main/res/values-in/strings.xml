@@ -21,7 +21,10 @@
     <string name="window_hamming_note">Lobus utama lebih sempit, kebocoran jauh sedikit lebih tinggi.</string>
     <string name="window_blackman_harris_note">Kebocoran terendah di dekat nada kuat, sehingga konten samar di sampingnya lebih menonjol. Detail frekuensi sedikit lebih lembut.</string>
     <string name="settings_window_apply">Berlaku untuk file berikutnya yang Anda analisis. File yang sudah diperiksa dengan ukuran atau jendela lain akan dianalisis ulang.</string>
-    <string name="settings_saved">Hasil tersimpan</string>
+    <string name="settings_storage">Penyimpanan</string>
+    <string name="settings_saved_results">Hasil tersimpan</string>
+    <string name="settings_storage_other">Data aplikasi lain</string>
+    <string name="settings_storage_free">Sisa %1$s di perangkat ini</string>
     <string name="settings_cache">Cache</string>
     <string name="settings_cache_empty">Belum ada hasil tersimpan.</string>
     <plurals name="settings_cache_count">

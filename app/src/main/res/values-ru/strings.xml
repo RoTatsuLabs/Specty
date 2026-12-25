@@ -21,7 +21,10 @@
     <string name="window_hamming_note">Более узкий главный лепесток и чуть больше утечки вдали от пика.</string>
     <string name="window_blackman_harris_note">Наименьшая утечка рядом с сильными тонами, поэтому слабый сигнал рядом с ними лучше виден. Детали по частоте немного мягче.</string>
     <string name="settings_window_apply">Применяется к следующему анализируемому файлу. Файлы, уже проверенные с другим размером или окном, будут проанализированы заново.</string>
-    <string name="settings_saved">Сохранённые результаты</string>
+    <string name="settings_storage">Хранилище</string>
+    <string name="settings_saved_results">Сохранённые результаты</string>
+    <string name="settings_storage_other">Прочие данные приложения</string>
+    <string name="settings_storage_free">Свободно на устройстве: %1$s</string>
     <string name="settings_cache">Кэш</string>
     <string name="settings_cache_empty">Сохранённых результатов пока нет.</string>
     <plurals name="settings_cache_count">
