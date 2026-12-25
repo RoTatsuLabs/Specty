@@ -53,7 +53,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rotatsulabs.specty.BuildConfig
@@ -115,7 +114,7 @@ fun AboutScreen(
                 ExpressiveButton(stringResource(R.string.about_report), { open(OpenSource.SOURCE_URL + "/issues") }, kind = ButtonKind.Tonal, icon = Icons.Rounded.BugReport)
             }
 
-            SettingGroup(stringResource(R.string.about_privacy)) {
+            SettingGroup(null) {
                 ListRow(
                     stringResource(R.string.about_privacy_title),
                     supporting = stringResource(R.string.about_privacy_desc),
@@ -183,14 +182,6 @@ private fun Hero(developer: Boolean, onUnlockDeveloper: () -> Unit) {
                 }
             },
             container = scheme.primaryContainer, content = scheme.onPrimaryContainer,
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            stringResource(R.string.about_hero),
-            style = MaterialTheme.typography.bodyLarge,
-            color = scheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp),
         )
     }
 }
