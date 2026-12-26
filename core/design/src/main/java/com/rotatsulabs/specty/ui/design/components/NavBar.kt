@@ -165,7 +165,8 @@ fun SpectyNavigationBar(
     // The name stays on the destination the highlight left until the highlight has arrived at the new one.
     var labelOwner by remember { mutableIntStateOf(selected) }
     LaunchedEffect(selected) {
-        if (!dragging && labelOwner != selected) {
+        // Search keeps the name where it was, so the bar unfolds with it already in place.
+        if (selected < split && !dragging && labelOwner != selected) {
             androidx.compose.runtime.snapshotFlow { abs(slot.value - selected) <= 0.1f && abs(wall.value) < 0.002f }.first { it }
             labelOwner = selected
         }
@@ -201,7 +202,9 @@ fun SpectyNavigationBar(
     // Also runs once a slide has settled: the selection may have changed back while the highlight was still moving.
     LaunchedEffect(selected, dragging, settleTo) {
         if (!dragging && settleTo == null && slot.targetValue != selected.toFloat()) {
-            slot.animateTo(selected.toFloat(), tween(400, easing = LiquidEasing))
+            // Back from search the highlight is simply there; travelling in from the search button only delays it.
+            if (slot.targetValue >= split && selected < split) slot.snapTo(selected.toFloat())
+            else slot.animateTo(selected.toFloat(), tween(400, easing = LiquidEasing))
         }
     }
     LaunchedEffect(dragging) {
