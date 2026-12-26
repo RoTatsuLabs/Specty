@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -53,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -104,6 +106,7 @@ private const val DragFollowRate = 16f
 private const val WallFollowRate = 14f
 private val MaxWallPull = 85.dp
 private val PillHeight = 64.dp
+private val SearchCorner = 22.dp
 private val StackedSlot = 84.dp
 
 private fun smoothstep(x: Float): Float {
@@ -220,8 +223,8 @@ fun SpectyNavigationBar(
         }
     }
 
-    val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
-    val onIndicator = MaterialTheme.colorScheme.onSecondaryContainer
+    val indicatorColor = MaterialTheme.colorScheme.primary
+    val onIndicator = MaterialTheme.colorScheme.onPrimary
     val geo = remember { FloatArray(4) }
     // Draws the highlight in a pill's own coordinates. Every pill draws it and clips to itself, so it slips from one to the next.
     val drawIndicator: DrawScope.(Offset) -> Unit = { pillRoot ->
@@ -394,7 +397,7 @@ fun SpectyNavigationBar(
         // while the main pill shrinks into a single button. Nothing is swapped; the same two pills move.
         MorphRow(open, Modifier.fillMaxWidth()) {
             NavPill(
-                Modifier.graphicsLayer {
+                modifier = Modifier.graphicsLayer {
                     // Pulled past an end, the whole bar, icons and all, stretches that way from the opposite edge.
                     val pull = wall.value
                     if (size.width > 0f && pull != 0f && open < 0.01f) {
@@ -405,6 +408,7 @@ fun SpectyNavigationBar(
                         translationX = pull * 6.dp.toPx()
                     }
                 },
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 indicator = drawIndicator, stretch = { wall.value },
             ) {
                 Box(Modifier.fillMaxHeight().clip(CircleShape), contentAlignment = Alignment.Center) {
@@ -434,11 +438,14 @@ fun SpectyNavigationBar(
                 }
             }
             NavPill(
-                Modifier.graphicsLayer {
+                modifier = Modifier.graphicsLayer {
                     // The search button is carried along as the bar stretches toward it.
                     val pull = wall.value
                     translationX = if (open > 0.01f) 0f else if (pull > 0f) pull * (22.dp.toPx() + 6.dp.toPx()) else pull * 6.dp.toPx() * 0.35f
                 },
+                // At rest search is a squircle button in the accent; opening, it relaxes into the pill the field lives in.
+                color = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh, open.coerceIn(0f, 1f)),
+                shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(SearchCorner, PillHeight / 2, open.coerceIn(0f, 1f))),
                 indicator = drawIndicator, stretch = { wall.value },
             ) {
                 Box(Modifier.fillMaxSize().clip(CircleShape), contentAlignment = Alignment.CenterStart) {
@@ -448,6 +455,7 @@ fun SpectyNavigationBar(
                                 items[i], i == selected, i == shown, { current(i) }, showLabel = false,
                                 coverage = { smoothstep(1f - (abs(slot.value - i) / 0.65f).coerceIn(0f, 1f)) }, magnify = { magnify.value },
                                 modifier = Modifier.onGloballyPositioned { if (abs(wall.value) < 0.002f) rects[i] = it.boundsInRoot() },
+                                restColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                     }
@@ -497,7 +505,9 @@ private fun MorphRow(progress: Float, modifier: Modifier = Modifier, content: @C
 /** A floating pill with its own shadow, and the selection highlight drawn inside it. */
 @Composable
 private fun NavPill(
+    color: Color,
     modifier: Modifier = Modifier,
+    shape: Shape = CircleShape,
     indicator: (DrawScope.(Offset) -> Unit)? = null,
     /** How far the pill is stretched, so its resting position is kept while it is. */
     stretch: () -> Float = { 0f },
@@ -506,8 +516,8 @@ private fun NavPill(
     var root by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier
-            .shadow(3.dp, CircleShape, clip = false)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+            .shadow(6.dp, shape, clip = false)
+            .background(color, shape)
             .onGloballyPositioned { if (abs(stretch()) < 0.002f) root = it.positionInRoot() }
             .drawBehind { if (indicator != null) indicator(root) }
             .padding(Spacing.Xs),
@@ -528,11 +538,13 @@ private fun NavDestination(
     magnify: () -> Float,
     modifier: Modifier = Modifier,
     stacked: Boolean = false,
+    /** The icon's colour while the highlight is elsewhere. */
+    restColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val scheme = MaterialTheme.colorScheme
     val label by animateFloatAsState(if (showLabel) 1f else 0f, tween(330, easing = LabelEasing), label = "navLabel")
     // The icon takes the highlight's colour as the highlight passes under it, and swells with it while it is held.
-    val content = androidx.compose.ui.graphics.lerp(scheme.onSurfaceVariant, scheme.onSecondaryContainer, coverage())
+    val content = androidx.compose.ui.graphics.lerp(restColor, scheme.onPrimary, coverage())
     val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
     val icon = @Composable {
         Icon(if (active) item.selectedIcon else item.icon, contentDescription = null, tint = content, modifier = Modifier.requiredSize(24.dp))
