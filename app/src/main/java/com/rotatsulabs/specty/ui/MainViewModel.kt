@@ -247,7 +247,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun advance() {
         val next = waiting.removeFirstOrNull() ?: return
         _queued.value = waiting.size
-        start(next, force = false)
+        start(next)
     }
 
     private val _compare = MutableStateFlow<CompareState>(CompareState.Idle)
@@ -344,40 +344,33 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         cache.clear()
     }
 
-    fun reanalyze() {
-        AppLog.i("Analyze") { "Again: $lastUri" }
-        lastUri?.let { analyze(it, force = true) }
-    }
-
     /**
      * Analyses [uri], or opens the result it already has. While another track is being analysed the new one joins the
      * queue instead of replacing it, and a track that is running, queued or just finished is never started again.
      */
-    fun analyze(uri: Uri, force: Boolean = false) {
-        if (!force) {
-            val state = _analysis.value
-            if (state is AnalysisState.Running) {
-                if (uri != lastUri && uri !in waiting) {
-                    waiting.addLast(uri)
-                    _queued.value = waiting.size
-                    AppLog.d("Analyze") { "Queued $uri, ${waiting.size} waiting" }
-                }
-                return
+    fun analyze(uri: Uri) {
+        val state = _analysis.value
+        if (state is AnalysisState.Running) {
+            if (uri != lastUri && uri !in waiting) {
+                waiting.addLast(uri)
+                _queued.value = waiting.size
+                AppLog.d("Analyze") { "Queued $uri, ${waiting.size} waiting" }
             }
-            // The result is already on screen's dock: show it rather than reading the file again.
-            if (uri == lastUri && (state is AnalysisState.Done || state is AnalysisState.Limited)) {
-                _viewing.value = true
-                return
-            }
+            return
         }
-        start(uri, force)
+        // The result is already on screen's dock: show it rather than reading the file again.
+        if (uri == lastUri && (state is AnalysisState.Done || state is AnalysisState.Limited)) {
+            _viewing.value = true
+            return
+        }
+        start(uri)
     }
 
     /** The song title the library already shows, so a running analysis is not named after its file. */
     private fun titleOf(uri: Uri, fileName: String): String =
         _library.value.tracks.firstOrNull { it.uri == uri }?.title?.takeIf { it.isNotBlank() } ?: fileName.substringBeforeLast('.', fileName)
 
-    private fun start(uri: Uri, force: Boolean) {
+    private fun start(uri: Uri) {
         analysisJob?.cancel()
         lastUri = uri
         _viewing.value = false
@@ -388,7 +381,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val cacheable = meta.sizeBytes > 0
             val key = cache.keyOf(uri, meta.sizeBytes, meta.modified, fft, _windowFn.value)
 
-            if (cacheable && !force) {
+            if (cacheable) {
                 val hit = withContext(Dispatchers.IO) { cache.load(key, uri) }
                 if (hit != null) {
                     AppLog.i("Analyze") { "Cache hit \"$title\": ${hit.authenticity.verdict}, $uri" }
@@ -402,7 +395,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
             _analysis.value = AnalysisState.Running(title, AnalysisStage.READING, 0f)
             val began = System.currentTimeMillis()
-            AppLog.i("Analyze") { "Start \"$title\" (${meta.sizeBytes} bytes, FFT $fft, window ${_windowFn.value}, forced $force) $uri" }
+            AppLog.i("Analyze") { "Start \"$title\" (${meta.sizeBytes} bytes, FFT $fft, window ${_windowFn.value}) $uri" }
             try {
                 val result = analyzer.analyze(uri, fft, _windowFn.value) { stage, progress ->
                     _analysis.value = AnalysisState.Running(title, stage, progress)

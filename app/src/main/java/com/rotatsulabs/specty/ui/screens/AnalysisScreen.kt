@@ -34,7 +34,6 @@ import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import com.rotatsulabs.specty.kit.Button as KitButton
 import com.rotatsulabs.specty.kit.ButtonSize
 import com.rotatsulabs.specty.kit.ButtonStyle
-import com.rotatsulabs.specty.kit.IconButton as KitIconButton
 import com.rotatsulabs.specty.kit.Text as KitText
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Dashboard
@@ -42,7 +41,6 @@ import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Explicit
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -83,7 +81,7 @@ import com.rotatsulabs.specty.ui.spectrogram.SpectrogramCard
 import com.rotatsulabs.specty.ui.design.Spacing
 
 @Composable
-fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, onReanalyse: () -> Unit, modifier: Modifier = Modifier, onFullscreen: (Int) -> Unit = {}, onExport: () -> Unit = {}, onCompare: () -> Unit = {}, flight: CoverFlight? = null, links: TagLinks = TagLinks.None) {
+fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, modifier: Modifier = Modifier, onFullscreen: (Int) -> Unit = {}, onExport: () -> Unit = {}, onCompare: () -> Unit = {}, flight: CoverFlight? = null, links: TagLinks = TagLinks.None) {
     val title = when (state) {
         is AnalysisState.Running -> state.title
         is AnalysisState.Failed -> state.title
@@ -110,7 +108,7 @@ fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, onReanalyse: () -> 
                     AnalysisState.Idle -> Unit
                 }
                 if (state is AnalysisState.Done) {
-                    ResultActions(onCompare, onExport, onReanalyse, Modifier.align(Alignment.BottomCenter).padding(Spacing.Gutter))
+                    ResultActions(onCompare, onExport, Modifier.align(Alignment.BottomCenter).padding(Spacing.Gutter))
                 }
             }
         }
@@ -278,7 +276,7 @@ private val ActionsClearance = 96.dp
 
 /** What can be done with a result, floating where a thumb reaches. */
 @Composable
-private fun ResultActions(onCompare: () -> Unit, onExport: () -> Unit, onReanalyse: () -> Unit, modifier: Modifier = Modifier) {
+private fun ResultActions(onCompare: () -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
         shape = CircleShape,
@@ -296,7 +294,6 @@ private fun ResultActions(onCompare: () -> Unit, onExport: () -> Unit, onReanaly
             KitButton(onExport, size = ButtonSize.Compact, icon = Icons.Rounded.IosShare) {
                 KitText(stringResource(R.string.analysis_export_short), maxLines = 1)
             }
-            KitIconButton(onReanalyse, Icons.Rounded.Refresh, stringResource(R.string.analysis_again), size = ButtonSize.Compact)
         }
     }
 }

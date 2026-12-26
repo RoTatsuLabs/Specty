@@ -143,7 +143,6 @@
     <string name="sentence_sep">""</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">もう一度解析</string>
     <string name="analysis_export">画像として書き出す</string>
     <string name="analysis_export_short">書き出し</string>
     <string name="analysis_share_title">解析結果を共有</string>

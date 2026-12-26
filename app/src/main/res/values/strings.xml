@@ -150,7 +150,6 @@
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">Analyse again</string>
     <string name="analysis_export">Export as image</string>
     <string name="analysis_export_short">Export</string>
     <string name="analysis_share_title">Share analysis</string>

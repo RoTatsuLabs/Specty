@@ -143,7 +143,6 @@
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">Analisis ulang</string>
     <string name="analysis_export">Ekspor sebagai gambar</string>
     <string name="analysis_export_short">Ekspor</string>
     <string name="analysis_share_title">Bagikan analisis</string>
