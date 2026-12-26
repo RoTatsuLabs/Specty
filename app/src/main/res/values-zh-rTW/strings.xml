@@ -125,7 +125,6 @@
     <string name="scan_progress">%1$d / %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">已完成，輕觸查看結果</string>
     <string name="dock_limited">有損格式，無法解碼音訊。輕觸查看詳細資訊</string>
 
     <!-- Verdict pills -->

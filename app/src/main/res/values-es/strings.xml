@@ -135,7 +135,6 @@
     <string name="scan_progress">%1$d de %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Listo, tocar para ver el resultado</string>
     <string name="dock_limited">Formato con pérdida, no se pudo decodificar el audio. Tocar para ver los detalles</string>
 
     <!-- Verdict pills -->

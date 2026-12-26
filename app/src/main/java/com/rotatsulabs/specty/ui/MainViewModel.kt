@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 
 sealed interface AnalysisState {
     data object Idle : AnalysisState
-    data class Running(val title: String, val stage: AnalysisStage, val progress: Float) : AnalysisState
+    data class Running(val uri: Uri, val title: String, val stage: AnalysisStage, val progress: Float) : AnalysisState
     data class Done(val result: AnalysisResult, val cached: Boolean = false) : AnalysisState
     /** [failure] is set for problems the app words itself; otherwise [detail] is the system's own message, if any. */
     data class Failed(val title: String, val failure: Failure?, val detail: String?) : AnalysisState
@@ -412,12 +412,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
 
-            _analysis.value = AnalysisState.Running(title, AnalysisStage.READING, 0f)
+            _analysis.value = AnalysisState.Running(uri, title, AnalysisStage.READING, 0f)
             val began = System.currentTimeMillis()
             AppLog.i("Analyze") { "Start \"$title\" (${meta.sizeBytes} bytes, FFT $fft, window ${_windowFn.value}) $uri" }
             try {
                 val result = analyzer.analyze(uri, fft, _windowFn.value) { stage, progress ->
-                    _analysis.value = AnalysisState.Running(title, stage, progress)
+                    _analysis.value = AnalysisState.Running(uri, title, stage, progress)
                 }
                 _analysis.value = AnalysisState.Done(result)
                 AppLog.i("Analyze") { "Done \"$title\" in ${System.currentTimeMillis() - began} ms: ${result.authenticity.verdict}" }

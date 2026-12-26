@@ -373,7 +373,7 @@ fun LibraryScreen(
                                 }
                             }
                         }
-                        item(key = "bottom") { Spacer(Modifier.height(navBar + (if (dockVisible) 128.dp else 24.dp))) }
+                        item(key = "bottom") { Spacer(Modifier.height(navBar + (if (dockVisible) 148.dp else 24.dp))) }
                     }
                 }
             }
@@ -394,7 +394,7 @@ fun LibraryScreen(
                         pickedRaw = ""
                     }
                 },
-                modifier = Modifier.padding(bottom = com.rotatsulabs.specty.ui.theme.LocalNavBarInset.current + (if (dockVisible) 112.dp else 0.dp)),
+                modifier = Modifier.padding(bottom = com.rotatsulabs.specty.ui.theme.LocalNavBarInset.current + (if (dockVisible) 132.dp else 0.dp)),
             )
         }
     }

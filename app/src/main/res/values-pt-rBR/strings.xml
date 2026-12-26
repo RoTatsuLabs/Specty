@@ -135,7 +135,6 @@
     <string name="scan_progress">%1$d de %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Pronto, toque para ver o resultado</string>
     <string name="dock_limited">Formato lossy, não foi possível decodificar o áudio. Toque para ver os detalhes</string>
 
     <!-- Verdict pills -->

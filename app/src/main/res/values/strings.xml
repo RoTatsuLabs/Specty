@@ -132,7 +132,6 @@
     <string name="scan_progress">%1$d of %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Ready, tap to view the result</string>
     <string name="dock_limited">Lossy format, audio could not be decoded. Tap for details</string>
 
     <!-- Verdict pills -->

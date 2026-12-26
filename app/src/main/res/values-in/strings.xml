@@ -125,7 +125,6 @@
     <string name="scan_progress">%1$d dari %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Siap, ketuk untuk melihat hasil</string>
     <string name="dock_limited">Format lossy, audio tidak dapat didekode. Ketuk untuk detail</string>
 
     <!-- Verdict pills -->

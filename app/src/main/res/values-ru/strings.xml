@@ -140,7 +140,6 @@
     <string name="scan_progress">%1$d из %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Готово, нажмите, чтобы открыть результат</string>
     <string name="dock_limited">Формат с потерями, аудио не удалось декодировать. Нажмите, чтобы узнать подробности</string>
 
     <!-- Verdict pills -->
