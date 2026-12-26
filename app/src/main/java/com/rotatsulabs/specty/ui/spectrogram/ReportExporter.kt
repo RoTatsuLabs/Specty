@@ -18,10 +18,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.rotatsulabs.specty.BuildConfig
 import com.rotatsulabs.specty.audio.AnalysisResult
+import com.rotatsulabs.specty.audio.Verdict
 import com.rotatsulabs.specty.ui.components.Fmt
 import java.text.DateFormat
 import java.util.Date
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.sin
 
 /** The colours of the app's current theme, so the exported image looks like the screen it came from. */
 class ReportTheme(
@@ -51,8 +55,8 @@ class ReportInput internal constructor(
 )
 
 /**
- * Draws the analysis result as one image in the app's own Material 3 Expressive language: tonal containers, the large
- * asymmetric corners, segmented tiles and solid tags. The canvas has a fixed shape ([ReportAspect]); the content is
+ * Draws the analysis result as one image that reads like the result screen: a centred cover and title, the verdict and
+ * its notes as one joined group, tonal stat tiles and measurement rows. The canvas has a fixed shape ([ReportAspect]); the content is
  * scaled until the chosen sections fit it, so nothing is clipped, and each shape has its own arrangement: a single
  * column for 9:16 and 1:1, two columns for 16:9.
  */
@@ -60,14 +64,13 @@ object ReportExporter {
     /** How much of its natural size the spectrogram keeps before the rest of the report shrinks instead. */
     private const val MIN_SPECTROGRAM = 0.7f
 
-    // The app's corner vocabulary (SpectyShapes), clockwise from top-left.
-    private val hero = floatArrayOf(56f, 56f, 56f, 20f)
-    private val card = floatArrayOf(36f, 36f, 36f, 14f)
-    private val cardMirrored = floatArrayOf(14f, 36f, 36f, 36f)
-    private val tileStart = floatArrayOf(32f, 10f, 10f, 32f)
-    private val tileMiddle = floatArrayOf(10f, 10f, 10f, 10f)
-    private val tileEnd = floatArrayOf(10f, 32f, 32f, 10f)
-    private val tileSingle = floatArrayOf(32f, 32f, 32f, 32f)
+    // Corners in dp, clockwise from top-left. Groups are large outside and tight where their parts meet.
+    private val card = floatArrayOf(32f, 32f, 32f, 32f)
+    private val groupTop = floatArrayOf(32f, 32f, 8f, 8f)
+    private val groupMiddle = floatArrayOf(8f, 8f, 8f, 8f)
+    private val groupBottom = floatArrayOf(8f, 8f, 32f, 32f)
+    private val tileStart = floatArrayOf(32f, 8f, 8f, 32f)
+    private val tileEnd = floatArrayOf(8f, 32f, 32f, 8f)
 
     /** The measurable blocks, in reading order. */
     private enum class Slot { Title, Note, Details, Verdict, Metrics, Loudness, Spectrogram }
@@ -179,8 +182,19 @@ object ReportExporter {
             }
         }
         if (footerOn) {
-            val foot = k.text(12f, theme.onMuted, 600, 0.02f).apply { textAlign = Paint.Align.CENTER }
-            c.drawText("Specty ${BuildConfig.VERSION_NAME}  ·  analysed on this device", width / 2f, height - k.dp(20f), foot)
+            val foot = k.text(12f, theme.onMuted, 600, 0.02f)
+            val label = "Specty ${BuildConfig.VERSION_NAME}  ·  analysed on this device"
+            val barW = k.dp(3f)
+            val markW = barW * 5
+            val left = (width - markW - k.dp(8f) - foot.measureText(label)) / 2f
+            val base = height - k.dp(20f)
+            // The app's three sound bars, small, in the theme's accent.
+            val accent = k.fill(theme.primary)
+            listOf(7f, 12f, 9f).forEachIndexed { i, h ->
+                val bx = left + i * barW * 2
+                c.drawRoundRect(RectF(bx, base - k.dp(h), bx + barW, base), barW / 2, barW / 2, accent)
+            }
+            c.drawText(label, left + markW + k.dp(8f), base, foot)
         }
         return out
     }
@@ -196,37 +210,38 @@ object ReportExporter {
     }
 
     private fun title(k: Ink, w: Float, result: AnalysisResult, cover: Bitmap?): Laid {
-        val name = result.info.title
-        val art = if (cover != null) k.dp(76f) else 0f
-        val gap = if (cover != null) k.dp(14f) else 0f
-        val textW = w - art - gap
-        val titlePaint = k.text(30f, k.theme.onSurface, 800, -0.015f)
-        val title = StaticLayout.Builder.obtain(name, 0, name.length, titlePaint, textW.toInt())
-            .setMaxLines(2).setEllipsize(TextUtils.TruncateAt.END).setLineSpacing(0f, 1.05f).build()
-        val datePaint = k.text(14f, k.theme.onMuted, 600, 0.005f)
-        val dateText = "Analysed " + DateFormat.getDateInstance(DateFormat.LONG).format(Date())
-        val textH = title.height + k.dp(4f) + k.dp(19f)
-        return Laid(maxOf(textH, art)) { c, x, y ->
-            val tx = x + art + gap
-            val ty = y + (maxOf(textH, art) - textH) / 2f
+        val info = result.info
+        fun tag(key: String) = info.tags.firstOrNull { it.first.equals(key, ignoreCase = true) }?.second?.trim()?.takeIf { it.isNotEmpty() }
+        fun centred(text: String, paint: TextPaint, lines: Int) = StaticLayout.Builder.obtain(text, 0, text.length, paint, w.toInt())
+            .setMaxLines(lines).setEllipsize(TextUtils.TruncateAt.END).setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.05f).build()
+        val art = if (cover != null) minOf(w * 0.46f, k.dp(176f)) else 0f
+        val artGap = if (cover != null) k.dp(18f) else 0f
+        val title = centred(info.title, k.text(28f, k.theme.onSurface, 800, -0.015f), 2)
+        val by = listOfNotNull(tag("artist"), tag("album")).joinToString("  ·  ")
+        val byline = by.takeIf { it.isNotEmpty() }?.let { centred(it, k.text(15f, k.theme.onMuted, 600), 1) }
+        val bylineH = byline?.let { it.height + k.dp(6f) } ?: 0f
+        return Laid(art + artGap + title.height + bylineH) { c, x, y ->
             if (cover != null) {
-                val r = RectF(x, y, x + art, y + art)
+                val r = RectF(x + (w - art) / 2f, y, x + (w + art) / 2f, y + art)
                 c.save()
-                c.clipPath(Path().apply { addRoundRect(r, k.dp(16f), k.dp(16f), Path.Direction.CW) })
+                c.clipPath(Path().apply { addRoundRect(r, k.dp(32f), k.dp(32f), Path.Direction.CW) })
                 c.drawBitmap(cover, null, r, Paint(Paint.FILTER_BITMAP_FLAG))
                 c.restore()
             }
-            c.save(); c.translate(tx, ty); title.draw(c); c.restore()
-            c.drawText(dateText, tx, ty + title.height + k.dp(4f) + k.dp(15f), datePaint)
+            var ty = y + art + artGap
+            c.save(); c.translate(x, ty); title.draw(c); c.restore()
+            ty += title.height + k.dp(6f)
+            byline?.let { c.save(); c.translate(x, ty); it.draw(c); c.restore() }
         }
     }
 
     /** The caption the person typed, in a quiet card of its own. */
     private fun note(k: Ink, w: Float, text: String): Laid {
         val paint = k.text(16f, k.theme.onSurface, 500)
-        val pad = k.dp(18f)
+        val pad = k.dp(20f)
         val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, (w - 2 * pad).toInt())
-            .setMaxLines(4).setEllipsize(TextUtils.TruncateAt.END).setLineSpacing(0f, 1.25f).build()
+            .setMaxLines(4).setEllipsize(TextUtils.TruncateAt.END).setLineSpacing(0f, 1.25f)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER).build()
         val h = layout.height + 2 * pad
         return Laid(h) { c, x, y ->
             k.shape(c, RectF(x, y, x + w, y + h), card, k.fill(k.theme.card))
@@ -234,94 +249,147 @@ object ReportExporter {
         }
     }
 
-    /** File facts: the quality tag first, in the same solid colours the library uses. */
+    /** File facts as centred pills, ending with the day of the analysis. */
     private fun details(k: Ink, w: Float, result: AnalysisResult): Laid {
-        val chipText = k.text(13f, k.theme.onSurface, 600, 0.004f)
-        val chipH = k.dp(34f)
-        val chipGap = k.dp(8f)
-        class Chip(val label: String, val bg: Int, val paint: TextPaint, val x: Float, val y: Float, val w: Float)
-        val chips = ArrayList<Chip>()
-        var x = 0f
-        var y = 0f
-        fun add(label: String, bg: Int, paint: TextPaint) {
-            val cw = paint.measureText(label) + k.dp(28f)
-            if (x + cw > w && x > 0f) { x = 0f; y += chipH + chipGap }
-            chips += Chip(label, bg, paint, x, y, cw)
-            x += cw + chipGap
+        val paint = k.text(13f, k.theme.onSurface, 600, 0.004f)
+        val chipH = k.dp(32f)
+        val chipGap = k.dp(6f)
+        class Chip(val label: String, val w: Float)
+        val labels = ReportFacts.chips(result.info) + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date())
+        val rows = mutableListOf(mutableListOf<Chip>())
+        var used = 0f
+        for (label in labels) {
+            val cw = paint.measureText(label) + k.dp(26f)
+            if (used + cw > w && rows.last().isNotEmpty()) { rows.add(mutableListOf()); used = 0f }
+            rows.last() += Chip(label, cw)
+            used += cw + chipGap
         }
-        ReportFacts.chips(result.info).forEach { add(it, k.theme.card, chipText) }
-        return Laid(y + chipH) { c, left, top ->
-            for (chip in chips) {
-                val r = RectF(left + chip.x, top + chip.y, left + chip.x + chip.w, top + chip.y + chipH)
-                c.drawRoundRect(r, chipH / 2, chipH / 2, k.fill(chip.bg))
-                c.drawText(chip.label, r.left + k.dp(14f), r.centerY() - (chip.paint.ascent() + chip.paint.descent()) / 2, chip.paint)
+        return Laid(rows.size * (chipH + chipGap) - chipGap) { c, left, top ->
+            rows.forEachIndexed { row, chips ->
+                var x = left + (w - chips.sumOf { it.w.toDouble() }.toFloat() - chipGap * (chips.size - 1)) / 2f
+                val y = top + row * (chipH + chipGap)
+                for (chip in chips) {
+                    val r = RectF(x, y, x + chip.w, y + chipH)
+                    c.drawRoundRect(r, chipH / 2, chipH / 2, k.fill(k.theme.card))
+                    c.drawText(chip.label, r.left + k.dp(13f), r.centerY() - (paint.ascent() + paint.descent()) / 2, paint)
+                    x += chip.w + chipGap
+                }
             }
         }
     }
 
+    /** The verdict with its badge, and the explanation joined under it. */
     private fun verdict(k: Ink, w: Float, result: AnalysisResult): Laid {
         val report = result.authenticity
-        val headPaint = k.text(22f, k.theme.onVerdict, 700)
-        val notePaint = k.text(15f, k.theme.onVerdict, 400).apply { alpha = 215 }
-        val pad = k.dp(24f)
-        val headline = ReportFacts.headline(report.verdict)
-        val note = StaticLayout.Builder.obtain(report.note, 0, report.note.length, notePaint, (w - 2 * pad).toInt())
-            .setLineSpacing(0f, 1.3f).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
+        val pad = k.dp(20f)
+        val badge = k.dp(48f)
+        val headW = w - 2 * pad - badge - k.dp(16f)
+        val head = ReportFacts.headline(report.verdict)
+        val headLayout = StaticLayout.Builder.obtain(head, 0, head.length, k.text(21f, k.theme.onVerdict, 700), headW.toInt())
+            .setMaxLines(3).setEllipsize(TextUtils.TruncateAt.END).build()
         val confidence = report.evidence?.english
-        val confPaint = k.text(13f, k.theme.onVerdict, 600, 0.004f).apply { textAlign = Paint.Align.RIGHT; alpha = 200 }
-        val room = w - 2 * pad - (confidence?.let { confPaint.measureText(it) + k.dp(16f) } ?: 0f)
-        val head = TextUtils.ellipsize(headline, headPaint, room, TextUtils.TruncateAt.END).toString()
-        val h = pad + k.dp(28f) + k.dp(10f) + note.height + pad
-        return Laid(h) { c, x, y ->
-            k.shape(c, RectF(x, y, x + w, y + h), hero, k.fill(k.theme.verdict))
-            c.drawText(head, x + pad, y + pad + k.dp(22f), headPaint)
-            confidence?.let { c.drawText(it, x + w - pad, y + pad + k.dp(21f), confPaint) }
-            c.save(); c.translate(x + pad, y + pad + k.dp(38f)); note.draw(c); c.restore()
+        val confPaint = k.text(13f, k.theme.onVerdict, 600, 0.004f).apply { alpha = 200 }
+        val confH = if (confidence != null) k.dp(22f) else 0f
+        val headH = maxOf(badge, headLayout.height + confH) + 2 * pad
+        val note = StaticLayout.Builder.obtain(report.note, 0, report.note.length, k.text(14f, k.theme.onSurface, 400), (w - 2 * pad).toInt())
+            .setLineSpacing(0f, 1.3f).build()
+        val noteH = note.height + k.dp(32f)
+        val join = k.dp(3f)
+        return Laid(headH + join + noteH) { c, x, y ->
+            k.shape(c, RectF(x, y, x + w, y + headH), groupTop, k.fill(k.theme.verdict))
+            drawBadge(k, c, x + pad + badge / 2f, y + headH / 2f, badge / 2f, report.verdict)
+            val tx = x + pad + badge + k.dp(16f)
+            val ty = y + (headH - headLayout.height - confH) / 2f
+            c.save(); c.translate(tx, ty); headLayout.draw(c); c.restore()
+            confidence?.let { c.drawText(it, tx, ty + headLayout.height + k.dp(18f), confPaint) }
+            val top = y + headH + join
+            k.shape(c, RectF(x, top, x + w, top + noteH), groupBottom, k.fill(k.theme.card))
+            c.save(); c.translate(x + pad, top + k.dp(16f)); note.draw(c); c.restore()
         }
     }
 
-    /** Three tonal headline tiles, then rows of quiet ones, each row a segmented group. */
-    private fun metrics(k: Ink, w: Float, result: AnalysisResult, keyLevels: Boolean, more: Boolean): Laid? {
-        val items = buildList {
-            if (keyLevels) ReportFacts.keyLevels(result.levels).forEach { add(it to true) }
-            if (more) ReportFacts.moreMeasurements(result.levels).forEach { add(it to false) }
+    /** A scalloped badge with a tick for a clean file, an exclamation mark for a problem, an "i" otherwise. */
+    private fun drawBadge(k: Ink, c: Canvas, cx: Float, cy: Float, radius: Float, verdict: Verdict) {
+        val path = Path()
+        val steps = 144
+        for (i in 0..steps) {
+            val a = 2.0 * PI * i / steps
+            val r = radius * (0.93f + 0.07f * cos(12 * a).toFloat())
+            val px = cx + r * cos(a).toFloat()
+            val py = cy + r * sin(a).toFloat()
+            if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
         }
-        if (items.isEmpty()) return null
+        c.drawPath(path, k.fill(k.theme.onVerdict).apply { alpha = 36 })
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = k.theme.onVerdict; style = Paint.Style.STROKE; strokeWidth = k.dp(3.4f)
+            strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
+        }
+        val u = radius / 24f
+        when (verdict) {
+            Verdict.GENUINE, Verdict.HI_RES -> c.drawPath(
+                Path().apply { moveTo(cx - 9 * u, cy + u); lineTo(cx - 2 * u, cy + 8 * u); lineTo(cx + 10 * u, cy - 6 * u) }, stroke,
+            )
+            Verdict.LOSSY_SOURCE, Verdict.POSSIBLE_LOSSY_SOURCE, Verdict.UPSAMPLED, Verdict.DAMAGED -> {
+                c.drawLine(cx, cy - 10 * u, cx, cy + 2 * u, stroke)
+                c.drawPoint(cx, cy + 9 * u, stroke)
+            }
+            else -> {
+                c.drawPoint(cx, cy - 9 * u, stroke)
+                c.drawLine(cx, cy - 2 * u, cx, cy + 10 * u, stroke)
+            }
+        }
+    }
+
+    /** Three tonal tiles for the headline numbers, then the rest as a group of label and value rows, two across. */
+    private fun metrics(k: Ink, w: Float, result: AnalysisResult, keyLevels: Boolean, more: Boolean): Laid? {
+        val tiles = if (keyLevels) ReportFacts.keyLevels(result.levels) else emptyList()
+        val rows = (if (more) ReportFacts.moreMeasurements(result.levels) else emptyList()).chunked(2)
+        if (tiles.isEmpty() && rows.isEmpty()) return null
         val theme = k.theme
         val gap = k.dp(3f)
+        val section = if (tiles.isNotEmpty() && rows.isNotEmpty()) k.dp(12f) else 0f
         val tileW = (w - 2 * gap) / 3f
-        val tileH = k.dp(104f)
+        val tileH = if (tiles.isEmpty()) 0f else k.dp(100f)
+        val rowH = k.dp(62f)
         val tonal = listOf(
             theme.primaryContainer to theme.onPrimaryContainer,
             theme.secondaryContainer to theme.onSecondaryContainer,
             theme.tertiaryContainer to theme.onTertiaryContainer,
         )
-        val label = k.text(12f, 0, 600, 0.04f)
-        val value = k.text(26f, 0, 700)
-        val unit = k.text(12f, 0, 600, 0.04f)
-        val rows = (items.size + 2) / 3
-        return Laid(rows * (tileH + gap) - gap) { c, x, y ->
-            items.forEachIndexed { i, (m, headline) ->
-                val col = i % 3
-                val row = i / 3
-                val inRow = minOf(3, items.size - row * 3)
-                val (bg, fg) = if (headline) tonal[i % 3] else theme.card to theme.onSurface
-                val tx = x + col * (tileW + gap)
-                val ty = y + row * (tileH + gap)
-                val radii = when {
-                    inRow == 1 -> tileSingle
-                    col == 0 -> tileStart
-                    col == inRow - 1 -> tileEnd
-                    else -> tileMiddle
+        val tileLabel = k.text(12f, 0, 600, 0.02f).apply { textAlign = Paint.Align.CENTER }
+        val tileValue = k.text(28f, 0, 800, -0.01f).apply { textAlign = Paint.Align.CENTER }
+        val label = k.text(12f, theme.onMuted, 600, 0.02f)
+        val value = k.text(18f, theme.onSurface, 700)
+        val rowsH = if (rows.isEmpty()) 0f else rows.size * (rowH + gap) - gap
+        return Laid(tileH + section + rowsH) { c, x, y ->
+            tiles.forEachIndexed { i, m ->
+                val (bg, fg) = tonal[i % tonal.size]
+                val tx = x + i * (tileW + gap)
+                val radii = when (i) { 0 -> tileStart; tiles.lastIndex -> tileEnd; else -> groupMiddle }
+                k.shape(c, RectF(tx, y, tx + tileW, y + tileH), radii, k.fill(bg))
+                tileLabel.color = fg; tileLabel.alpha = 190
+                tileValue.color = fg
+                val mid = tx + tileW / 2f
+                c.drawText(TextUtils.ellipsize(m.label, tileLabel, tileW - k.dp(12f), TextUtils.TruncateAt.END).toString(), mid, y + k.dp(28f), tileLabel)
+                c.drawText(m.value, mid, y + k.dp(62f), tileValue)
+                if (m.unit.isNotEmpty()) c.drawText(m.unit, mid, y + k.dp(83f), tileLabel)
+            }
+            rows.forEachIndexed { row, pair ->
+                val ty = y + tileH + section + row * (rowH + gap)
+                val cellW = (w - gap * (pair.size - 1)) / pair.size
+                pair.forEachIndexed { col, m ->
+                    val tx = x + col * (cellW + gap)
+                    val outerTop = if (row == 0) 28f else 8f
+                    val outerBottom = if (row == rows.lastIndex) 28f else 8f
+                    val radii = floatArrayOf(
+                        if (col == 0) outerTop else 8f, if (col == pair.lastIndex) outerTop else 8f,
+                        if (col == pair.lastIndex) outerBottom else 8f, if (col == 0) outerBottom else 8f,
+                    )
+                    k.shape(c, RectF(tx, ty, tx + cellW, ty + rowH), radii, k.fill(theme.card))
+                    val left = tx + k.dp(18f)
+                    c.drawText(TextUtils.ellipsize(m.label, label, cellW - k.dp(30f), TextUtils.TruncateAt.END).toString(), left, ty + k.dp(25f), label)
+                    c.drawText(if (m.unit.isEmpty()) m.value else "${m.value} ${m.unit}", left, ty + k.dp(48f), value)
                 }
-                k.shape(c, RectF(tx, ty, tx + tileW, ty + tileH), radii, k.fill(bg))
-                label.color = fg; label.alpha = 185
-                value.color = fg
-                unit.color = fg; unit.alpha = 185
-                val left = tx + k.dp(16f)
-                c.drawText(TextUtils.ellipsize(m.label, label, tileW - k.dp(32f), TextUtils.TruncateAt.END).toString(), left, ty + k.dp(30f), label)
-                c.drawText(m.value, left, ty + k.dp(64f), value)
-                if (m.unit.isNotEmpty()) c.drawText(m.unit, left, ty + k.dp(88f), unit)
             }
         }
     }
@@ -385,7 +453,7 @@ object ReportExporter {
         val caption = TextUtils.ellipsize(input.caption, captionPaint, panelW - k.dp(8f), TextUtils.TruncateAt.END).toString()
         val h = headH + panelH + pad
         return Laid(h) { c, x, y ->
-            k.shape(c, RectF(x, y, x + w, y + h), cardMirrored, k.fill(theme.card))
+            k.shape(c, RectF(x, y, x + w, y + h), card, k.fill(theme.card))
             c.drawText("Spectrogram", x + pad + k.dp(8f), y + k.dp(38f), heading)
             c.drawText(caption, x + pad + k.dp(8f), y + k.dp(60f), captionPaint)
             val left = x + pad + (panelW - shownW) / 2f
