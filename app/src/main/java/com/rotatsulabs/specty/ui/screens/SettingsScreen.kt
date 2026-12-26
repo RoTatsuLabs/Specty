@@ -164,6 +164,8 @@ fun SettingsScreen(
     onWindowFn: (WindowFn) -> Unit,
     savedCount: Int,
     previewTracks: List<Track>,
+    /** The saved verdict of every library track, null for one not checked yet. */
+    libraryVerdicts: List<com.rotatsulabs.specty.audio.Verdict?>,
     onClearCache: () -> Unit,
     developer: Boolean,
     logging: Boolean,
@@ -208,6 +210,7 @@ fun SettingsScreen(
                         val rows = Section.entries.filter { it != Section.Developer || developer }
                         SettingsSearchField(query, { query = it })
                         val needle = query.trim()
+                        if (needle.isEmpty() && libraryVerdicts.isNotEmpty()) LibrarySummaryCard(libraryVerdicts)
                         if (needle.isNotEmpty()) {
                             val hits = SETTING_HITS.filter { (it.section != Section.Developer || developer) }.map { hit ->
                                 Triple(hit, stringResource(hit.titleRes), hit.descRes?.let { stringResource(it) })
