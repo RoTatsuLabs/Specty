@@ -195,7 +195,8 @@ fun SpectyNavigationBar(
             }
         }
     }
-    LaunchedEffect(selected) {
+    // Also runs once a slide has settled: the selection may have changed back while the highlight was still moving.
+    LaunchedEffect(selected, dragging, settleTo) {
         if (!dragging && settleTo == null && slot.targetValue != selected.toFloat()) {
             slot.animateTo(selected.toFloat(), tween(400, easing = LiquidEasing))
         }

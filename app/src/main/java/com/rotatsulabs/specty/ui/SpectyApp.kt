@@ -102,18 +102,23 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     // Tracks, albums and artists are pages side by side: a tap on the bar scrolls to one, a swipe moves the bar.
     val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = listTab) { Tabs.ARTISTS + 1 }
     val reducedMotion = com.rotatsulabs.specty.ui.theme.LocalReducedMotion.current
+    // While the pages travel to a tab chosen on the bar, the page they happen to be on is not a choice. A scroll cut
+    // short by the next one reports it as settled, which used to undo the new tab.
+    var scrollingForBar by remember { mutableStateOf(false) }
     LaunchedEffect(listTab) {
         if (pager.settledPage == listTab && !pager.isScrollInProgress) return@LaunchedEffect
+        scrollingForBar = true
         if (reducedMotion) {
             pager.scrollToPage(listTab)
         } else {
             // No bounce: the page stops where it is going without passing it.
             pager.animateScrollToPage(listTab, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 380f))
         }
+        scrollingForBar = false
     }
     LaunchedEffect(pager) {
         androidx.compose.runtime.snapshotFlow { pager.settledPage }.collect { page ->
-            if (page != listTab) {
+            if (page != listTab && !scrollingForBar) {
                 listTab = page
                 if (tab == Tabs.SEARCH) lastTab = page else tab = page
             }
@@ -125,7 +130,12 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     var swiping by remember { mutableStateOf(false) }
     LaunchedEffect(pager) {
         androidx.compose.runtime.snapshotFlow { pagerDragged to pager.isScrollInProgress }.collect { (dragged, scrolling) ->
-            if (dragged) swiping = true else if (!scrolling) swiping = false
+            if (dragged) {
+                swiping = true
+                scrollingForBar = false
+            } else if (!scrolling) {
+                swiping = false
+            }
         }
     }
     var barHeightPx by remember { mutableIntStateOf(0) }
@@ -273,7 +283,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                 }
                 val navItems = com.rotatsulabs.specty.ui.spectyNavItems()
                 SpectyNavigationBar(
-                    navItems, tab, { swiping = false; tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
+                    navItems, tab, { swiping = false; if (it <= Tabs.ARTISTS && it != listTab) scrollingForBar = true; tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
                     separated = 1,
                     searching = tab == Tabs.SEARCH,
                     query = query,
