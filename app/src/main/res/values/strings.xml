@@ -553,4 +553,7 @@
     <string name="filter_all">All</string>
     <string name="library_check_all">Check all</string>
     <string name="library_checked_of">%1$d of %2$d checked</string>
+    <string name="library_export_csv">Export as CSV</string>
+    <string name="library_export_done">CSV saved</string>
+    <string name="library_export_failed">Could not save the CSV</string>
 </resources>

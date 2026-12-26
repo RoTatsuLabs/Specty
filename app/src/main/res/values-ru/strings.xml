@@ -557,4 +557,7 @@
     <string name="filter_all">Все</string>
     <string name="library_check_all">Проверить все</string>
     <string name="library_checked_of">Проверено: %1$d из %2$d</string>
+    <string name="library_export_csv">Экспорт в CSV</string>
+    <string name="library_export_done">CSV сохранён</string>
+    <string name="library_export_failed">Не удалось сохранить CSV</string>
 </resources>

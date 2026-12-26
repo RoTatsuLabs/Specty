@@ -392,7 +392,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                     onWindowFn = viewModel::setWindowFn,
                     savedCount = verdicts.size,
                     previewTracks = library.tracks.take(2),
-                    libraryVerdicts = remember(library.tracks, verdicts, keyFor) { library.tracks.map { verdicts[keyFor(it)] } },
+                    libraryResults = remember(library.tracks, verdicts, keyFor) { library.tracks.map { it to verdicts[keyFor(it)] } },
                     onClearCache = viewModel::clearCache,
                     developer = developer,
                     logging = logging,

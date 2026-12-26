@@ -549,4 +549,7 @@
     <string name="filter_all">Todo</string>
     <string name="library_check_all">Revisar todo</string>
     <string name="library_checked_of">%1$d de %2$d revisadas</string>
+    <string name="library_export_csv">Exportar como CSV</string>
+    <string name="library_export_done">CSV guardado</string>
+    <string name="library_export_failed">No se pudo guardar el CSV</string>
 </resources>

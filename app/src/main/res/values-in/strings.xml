@@ -533,4 +533,7 @@
     <string name="filter_all">Semua</string>
     <string name="library_check_all">Cek semua</string>
     <string name="library_checked_of">%1$d dari %2$d dicek</string>
+    <string name="library_export_csv">Ekspor sebagai CSV</string>
+    <string name="library_export_done">CSV tersimpan</string>
+    <string name="library_export_failed">CSV tidak bisa disimpan</string>
 </resources>

@@ -533,4 +533,7 @@
     <string name="filter_all">全部</string>
     <string name="library_check_all">全部检查</string>
     <string name="library_checked_of">已检查 %1$d/%2$d</string>
+    <string name="library_export_csv">导出为 CSV</string>
+    <string name="library_export_done">CSV 已保存</string>
+    <string name="library_export_failed">无法保存 CSV</string>
 </resources>

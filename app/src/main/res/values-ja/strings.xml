@@ -533,4 +533,7 @@
     <string name="filter_all">すべて</string>
     <string name="library_check_all">すべて確認</string>
     <string name="library_checked_of">%2$d曲中%1$d曲を確認済み</string>
+    <string name="library_export_csv">CSV に書き出す</string>
+    <string name="library_export_done">CSV を保存しました</string>
+    <string name="library_export_failed">CSV を保存できませんでした</string>
 </resources>
