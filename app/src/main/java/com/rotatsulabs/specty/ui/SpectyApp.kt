@@ -75,6 +75,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     val autoScan by viewModel.autoScan.collectAsStateWithLifecycle()
     val minSeconds by viewModel.minSeconds.collectAsStateWithLifecycle()
     val rowStyle by viewModel.rowStyle.collectAsStateWithLifecycle()
+    val haptics by viewModel.haptics.collectAsStateWithLifecycle()
     val pagePose = remember { com.rotatsulabs.specty.ui.design.OverlayPose() }
     val analysisPose = remember { com.rotatsulabs.specty.ui.design.OverlayPose() }
     val navLabels by viewModel.navLabels.collectAsStateWithLifecycle()
@@ -373,6 +374,8 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                     onShowResult = viewModel::setShowResult,
                     onShowFormat = viewModel::setShowFormat,
                     onShowFolder = viewModel::setShowFolder,
+                    haptics = haptics,
+                    onHaptics = viewModel::setHaptics,
                     keepAwake = keepAwake,
                     onKeepAwake = viewModel::setKeepAwake,
                     autoScan = autoScan,

@@ -221,6 +221,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString(KEY_NAV_LABELS, labels.name).apply()
     }
 
+    private val _haptics = MutableStateFlow(prefs.getBoolean(KEY_HAPTICS, true))
+    /** Whether taps and slides are felt. */
+    val haptics: StateFlow<Boolean> = _haptics.asStateFlow()
+
+    fun setHaptics(enabled: Boolean) {
+        _haptics.value = enabled
+        prefs.edit().putBoolean(KEY_HAPTICS, enabled).apply()
+    }
+
     private val _keepAwake = MutableStateFlow(prefs.getBoolean(KEY_KEEP_AWAKE, true))
     /** Keep the screen on while an analysis or a library scan runs. */
     val keepAwake: StateFlow<Boolean> = _keepAwake.asStateFlow()
@@ -508,6 +517,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         const val KEY_SHOW_FOLDER = "row_show_folder"
         const val KEY_NAV_LABELS = "nav_labels"
         const val KEY_KEEP_AWAKE = "keep_awake"
+        const val KEY_HAPTICS = "haptics"
         const val KEY_AUTO_SCAN = "auto_scan"
         const val KEY_MIN_SECONDS = "min_scan_seconds"
     }

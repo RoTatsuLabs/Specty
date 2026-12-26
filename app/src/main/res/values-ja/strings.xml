@@ -429,6 +429,8 @@
     <string name="settings_skip_seconds">%1$d 秒</string>
     <string name="settings_reduce_motion">視覚効果を減らす</string>
     <string name="settings_reduce_motion_desc">スライドを減らし、ナビゲーションバーが伸びなくなります。</string>
+    <string name="settings_haptics">バイブレーション</string>
+    <string name="settings_haptics_desc">タブをスライドしたり項目を選んだりするときに軽く振動します。</string>
     <string name="settings_preview_title">サンプル曲</string>
     <string name="settings_preview_sub">アーティスト · アルバム</string>
     <string name="settings_preset">プリセット</string>

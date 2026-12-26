@@ -449,6 +449,8 @@
     <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reduce motion</string>
     <string name="settings_reduce_motion_desc">Fewer slides, and the nav bar no longer stretches.</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="settings_haptics_desc">A light tap when you slide between tabs or pick things.</string>
     <string name="settings_preview_title">Sample track</string>
     <string name="settings_preview_sub">Artist · Album</string>
     <string name="settings_preset">Preset</string>

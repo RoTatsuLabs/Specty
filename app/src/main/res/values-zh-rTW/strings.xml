@@ -429,6 +429,8 @@
     <string name="settings_skip_seconds">%1$d 秒</string>
     <string name="settings_reduce_motion">減少動態效果</string>
     <string name="settings_reduce_motion_desc">減少滑動，導覽列也不再拉伸。</string>
+    <string name="settings_haptics">震動</string>
+    <string name="settings_haptics_desc">在分頁間滑動或選取內容時輕觸回饋。</string>
     <string name="settings_preview_title">範例曲目</string>
     <string name="settings_preview_sub">演出者 · 專輯</string>
     <string name="settings_preset">預設</string>

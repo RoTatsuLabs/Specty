@@ -50,6 +50,7 @@ import com.rotatsulabs.specty.ui.toShape
 import com.rotatsulabs.specty.ui.RowDensity
 import com.rotatsulabs.specty.ui.RowStyle
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.ui.semantics.contentDescription
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramPalette
 import com.rotatsulabs.specty.ui.design.components.verdictStyle
@@ -146,6 +147,8 @@ fun SettingsScreen(
     onShowResult: (Boolean) -> Unit,
     onShowFormat: (Boolean) -> Unit,
     onShowFolder: (Boolean) -> Unit,
+    haptics: Boolean,
+    onHaptics: (Boolean) -> Unit,
     keepAwake: Boolean,
     onKeepAwake: (Boolean) -> Unit,
     autoScan: Boolean,
@@ -253,7 +256,7 @@ fun SettingsScreen(
                             // Dynamic colour needs Android 12, so older versions skip that row and always show the palette.
                             val dynamic = appearance.dynamicColor && DYNAMIC_COLOR_SUPPORTED
                             val paletteAt = if (DYNAMIC_COLOR_SUPPORTED) 3 else 2
-                            val rows = 5 + (if (DYNAMIC_COLOR_SUPPORTED) 1 else 0) + (if (dynamic) 0 else 1)
+                            val rows = 6 + (if (DYNAMIC_COLOR_SUPPORTED) 1 else 0) + (if (dynamic) 0 else 1)
                             SettingGroup(null) {
                                 ThemePreview(groupCorners(0, rows))
                                 SettingBlock(stringResource(R.string.settings_theme), icon = Icons.Rounded.DarkMode, corners = groupCorners(1, rows)) {
@@ -290,7 +293,7 @@ fun SettingsScreen(
                                     enabled = dark,
                                     onChecked = { checked -> themed { onPureBlack(checked) } },
                                     icon = Icons.Rounded.Contrast,
-                                    corners = groupCorners(rows - 3, rows),
+                                    corners = groupCorners(rows - 4, rows),
                                 )
                                 SettingToggleRow(
                                     title = stringResource(R.string.settings_reduce_motion),
@@ -298,6 +301,14 @@ fun SettingsScreen(
                                     checked = appearance.reduceMotion,
                                     onChecked = onReduceMotion,
                                     icon = Icons.Rounded.Animation,
+                                    corners = groupCorners(rows - 3, rows),
+                                )
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_haptics),
+                                    supporting = stringResource(R.string.settings_haptics_desc),
+                                    checked = haptics,
+                                    onChecked = onHaptics,
+                                    icon = Icons.Rounded.Vibration,
                                     corners = groupCorners(rows - 2, rows),
                                 )
                                 SettingBlock(stringResource(R.string.settings_app_language), icon = Icons.Rounded.Language, corners = groupCorners(rows - 1, rows)) {
@@ -657,6 +668,7 @@ private val SETTING_HITS = listOf(
     SettingHit(R.string.settings_palette, R.string.settings_palette_desc, Section.Appearance, Icons.Rounded.ColorLens),
     SettingHit(R.string.settings_pure_black, R.string.settings_pure_black_desc, Section.Appearance, Icons.Rounded.Contrast),
     SettingHit(R.string.settings_reduce_motion, R.string.settings_reduce_motion_desc, Section.Appearance, Icons.Rounded.Animation),
+    SettingHit(R.string.settings_haptics, R.string.settings_haptics_desc, Section.Appearance, Icons.Rounded.Vibration),
     SettingHit(R.string.settings_app_language, R.string.settings_language_desc, Section.Appearance, Icons.Rounded.Language),
     SettingHit(R.string.settings_density, R.string.settings_density_desc, Section.Appearance, Icons.Rounded.ViewAgenda),
     SettingHit(R.string.settings_cover_shape, R.string.settings_cover_shape_desc, Section.Appearance, Icons.Rounded.Image),

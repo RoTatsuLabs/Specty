@@ -453,6 +453,8 @@
     <string name="settings_skip_seconds">%1$d с</string>
     <string name="settings_reduce_motion">Меньше анимации</string>
     <string name="settings_reduce_motion_desc">Меньше сдвигов, нижняя панель больше не растягивается.</string>
+    <string name="settings_haptics">Вибрация</string>
+    <string name="settings_haptics_desc">Лёгкий отклик при перелистывании вкладок и выборе.</string>
     <string name="settings_preview_title">Пример трека</string>
     <string name="settings_preview_sub">Исполнитель · Альбом</string>
     <string name="settings_preset">Набор настроек</string>

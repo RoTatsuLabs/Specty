@@ -445,6 +445,8 @@
     <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reduzir movimento</string>
     <string name="settings_reduce_motion_desc">Menos transições deslizantes, e a barra de navegação não estica mais.</string>
+    <string name="settings_haptics">Vibração</string>
+    <string name="settings_haptics_desc">Um toque leve ao deslizar entre abas ou selecionar algo.</string>
     <string name="settings_preview_title">Faixa de exemplo</string>
     <string name="settings_preview_sub">Artista · Álbum</string>
     <string name="settings_preset">Predefinição</string>

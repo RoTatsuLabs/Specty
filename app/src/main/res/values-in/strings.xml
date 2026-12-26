@@ -429,6 +429,8 @@
     <string name="settings_skip_seconds">%1$d dtk</string>
     <string name="settings_reduce_motion">Kurangi gerakan</string>
     <string name="settings_reduce_motion_desc">Lebih sedikit geseran, dan bilah navigasi tidak lagi melar.</string>
+    <string name="settings_haptics">Getaran</string>
+    <string name="settings_haptics_desc">Ketukan ringan saat menggeser antar tab atau memilih sesuatu.</string>
     <string name="settings_preview_title">Lagu contoh</string>
     <string name="settings_preview_sub">Artis · Album</string>
     <string name="settings_preset">Preset</string>

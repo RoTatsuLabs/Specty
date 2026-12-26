@@ -445,6 +445,8 @@
     <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reducir movimiento</string>
     <string name="settings_reduce_motion_desc">Menos deslizamientos, y la barra de navegación ya no se estira.</string>
+    <string name="settings_haptics">Vibración</string>
+    <string name="settings_haptics_desc">Un toque leve al deslizar entre pestañas o seleccionar algo.</string>
     <string name="settings_preview_title">Pista de ejemplo</string>
     <string name="settings_preview_sub">Artista · Álbum</string>
     <string name="settings_preset">Ajuste predefinido</string>
