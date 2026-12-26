@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -56,23 +55,6 @@ fun WavyProgressBar(
     } else {
         val animated = animateFloatAsState(progress.coerceIn(0f, 1f), Motion.spatial(), label = "progress")
         LinearWavyProgressIndicator(progress = { animated.value }, modifier = modifier.fillMaxWidth(), color = color, trackColor = track)
-    }
-}
-
-/** Circular progress as the Material 3 Expressive wavy ring, with optional centre content. */
-@Composable
-fun RingProgress(
-    progress: Float,
-    modifier: Modifier = Modifier,
-    size: Dp = 56.dp,
-    color: Color = MaterialTheme.colorScheme.primary,
-    track: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    center: (@Composable () -> Unit)? = null,
-) {
-    val p = animateFloatAsState(progress.coerceIn(0f, 1f), Motion.spatial(), label = "ring")
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        CircularWavyProgressIndicator(progress = { p.value }, modifier = Modifier.size(size), color = color, trackColor = track)
-        center?.invoke()
     }
 }
 

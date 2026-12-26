@@ -277,7 +277,7 @@ fun LibraryScreen(
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
                 val kind = browseAt(page)
                 val collections = collectionsOf.getValue(kind)
-                val wide = layout.grid || kind != BrowseKind.Tracks
+                val wide = kind == BrowseKind.Albums || (kind == BrowseKind.Tracks && layout.grid)
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     LazyColumn(
                         Modifier.fillMaxSize().widthIn(max = (if (wide) AdaptiveMath.LIBRARY_MAX else 760).dp),
@@ -322,17 +322,30 @@ fun LibraryScreen(
                             visible.isEmpty() -> item(key = "nomatch") {
                                 Box(Modifier.fillParentMaxHeight(0.4f).fillMaxWidth()) { Message(stringResource(R.string.library_no_match)) }
                             }
-                            kind != BrowseKind.Tracks -> {
+                            kind == BrowseKind.Artists -> {
+                                itemsIndexed(collections, key = { _, c -> "c" + c.id }) { index, c ->
+                                    ArtistRow(
+                                        c,
+                                        verdicts = c.items.map { verdictByTrack[it.uri.toString()] },
+                                        corners = segmentCorners(index, collections.size),
+                                        onClick = { b, cover -> onOpenCollection(c.id, b, cover) },
+                                        modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial())
+                                            .padding(start = 8.dp, end = 8.dp, bottom = 2.dp),
+                                        flight = pageFlight,
+                                    )
+                                }
+                            }
+                            kind == BrowseKind.Albums -> {
                                 itemsIndexed(collections.chunked(columns), key = { _, row -> "c" + row.first().id }) { _, row ->
                                     Row(
-                                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)
+                                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
                                             .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial()),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
                                         row.forEach { c ->
-                                            CollectionCard(
+                                            AlbumCard(
                                                 c,
-                                                checked = c.items.count { verdictByTrack[it.uri.toString()] != null },
+                                                verdicts = c.items.map { verdictByTrack[it.uri.toString()] },
                                                 onClick = { b, cover -> onOpenCollection(c.id, b, cover) },
                                                 modifier = Modifier.weight(1f),
                                                 flight = pageFlight,
