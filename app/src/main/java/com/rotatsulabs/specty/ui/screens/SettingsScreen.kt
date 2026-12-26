@@ -50,6 +50,7 @@ import com.rotatsulabs.specty.ui.toShape
 import com.rotatsulabs.specty.ui.RowDensity
 import com.rotatsulabs.specty.ui.RowStyle
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.ui.semantics.contentDescription
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramPalette
@@ -155,6 +156,8 @@ fun SettingsScreen(
     onAutoScan: (Boolean) -> Unit,
     minSeconds: Int,
     onMinSeconds: (Int) -> Unit,
+    chargingOnly: Boolean,
+    onChargingOnly: (Boolean) -> Unit,
     fftSize: Int,
     onFftSize: (Int) -> Unit,
     windowFn: WindowFn,
@@ -237,6 +240,7 @@ fun SettingsScreen(
                                             " · " + stringResource(language.labelRes)
                                         Section.Spectrogram -> "$fftSize · ${windowFn.label}"
                                         Section.Library -> stringResource(R.string.settings_library_desc)
+                                        Section.Scan -> stringResource(R.string.settings_scanning_desc)
                                         Section.Glossary -> stringResource(R.string.glossary_desc)
                                         Section.Developer -> if (logging) stringResource(R.string.settings_logging) else null
                                         Section.About -> stringResource(R.string.about_tagline)
@@ -379,35 +383,6 @@ fun SettingsScreen(
                 }
 
                 Reveal(1) {
-                    SettingGroup(stringResource(R.string.settings_scanning)) {
-                        SettingToggleRow(
-                            title = stringResource(R.string.settings_scan_start),
-                            supporting = stringResource(R.string.settings_scan_start_desc),
-                            checked = autoScan,
-                            onChecked = onAutoScan,
-                            icon = Icons.Rounded.Radar,
-                            corners = groupCorners(0, 3),
-                        )
-                        SettingToggleRow(
-                            title = stringResource(R.string.settings_keep_awake),
-                            supporting = stringResource(R.string.settings_keep_awake_desc),
-                            checked = keepAwake,
-                            onChecked = onKeepAwake,
-                            icon = Icons.Rounded.ScreenLockPortrait,
-                            corners = groupCorners(1, 3),
-                        )
-                        SettingBlock(
-                            stringResource(R.string.settings_skip_short),
-                            supporting = stringResource(R.string.settings_skip_short_desc),
-                            icon = Icons.Rounded.Timer,
-                            corners = groupCorners(2, 3),
-                        ) {
-                            SkipShortSlider(minSeconds, onMinSeconds)
-                        }
-                    }
-                }
-
-                Reveal(1) {
                     SettingGroup(stringResource(R.string.settings_storage)) {
                         SettingBlock(
                             stringResource(R.string.settings_saved_results),
@@ -422,6 +397,44 @@ fun SettingsScreen(
                     }
                 }
 
+                    }
+                    Section.Scan -> {
+                        Reveal(0) {
+                            SettingGroup(null) {
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_scan_start),
+                                    supporting = stringResource(R.string.settings_scan_start_desc),
+                                    checked = autoScan,
+                                    onChecked = onAutoScan,
+                                    icon = Icons.Rounded.Radar,
+                                    corners = groupCorners(0, 4),
+                                )
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_scan_charging),
+                                    supporting = stringResource(R.string.settings_scan_charging_desc),
+                                    checked = chargingOnly,
+                                    onChecked = onChargingOnly,
+                                    icon = Icons.Rounded.BatteryChargingFull,
+                                    corners = groupCorners(1, 4),
+                                )
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_keep_awake),
+                                    supporting = stringResource(R.string.settings_keep_awake_desc),
+                                    checked = keepAwake,
+                                    onChecked = onKeepAwake,
+                                    icon = Icons.Rounded.ScreenLockPortrait,
+                                    corners = groupCorners(2, 4),
+                                )
+                                SettingBlock(
+                                    stringResource(R.string.settings_skip_short),
+                                    supporting = stringResource(R.string.settings_skip_short_desc),
+                                    icon = Icons.Rounded.Timer,
+                                    corners = groupCorners(3, 4),
+                                ) {
+                                    SkipShortSlider(minSeconds, onMinSeconds)
+                                }
+                            }
+                        }
                     }
                     Section.Spectrogram -> {
                         val preset = SpecPreset.of(fftSize, windowFn)
@@ -654,6 +667,7 @@ private enum class Section(val titleRes: Int, val icon: ImageVector) {
     Appearance(R.string.settings_appearance, Icons.Rounded.Palette),
     Spectrogram(R.string.settings_spectrogram, Icons.Rounded.GraphicEq),
     Library(R.string.settings_library, Icons.Rounded.LibraryMusic),
+    Scan(R.string.settings_scanning, Icons.Rounded.Radar),
     Glossary(R.string.glossary_title, Icons.AutoMirrored.Rounded.MenuBook),
     Developer(R.string.settings_developer, Icons.Rounded.Terminal),
     About(R.string.about_title, Icons.Rounded.Info),
@@ -680,9 +694,10 @@ private val SETTING_HITS = listOf(
     SettingHit(R.string.settings_window_size, R.string.settings_window_size_desc, Section.Spectrogram, Icons.Rounded.Straighten),
     SettingHit(R.string.settings_window_fn, null, Section.Spectrogram, Icons.Rounded.Functions),
     SettingHit(R.string.settings_spec_palette, R.string.settings_spec_palette_desc, Section.Spectrogram, Icons.Rounded.Palette),
-    SettingHit(R.string.settings_scan_start, R.string.settings_scan_start_desc, Section.Library, Icons.Rounded.Radar),
-    SettingHit(R.string.settings_keep_awake, R.string.settings_keep_awake_desc, Section.Library, Icons.Rounded.ScreenLockPortrait),
-    SettingHit(R.string.settings_skip_short, R.string.settings_skip_short_desc, Section.Library, Icons.Rounded.Timer),
+    SettingHit(R.string.settings_scan_start, R.string.settings_scan_start_desc, Section.Scan, Icons.Rounded.Radar),
+    SettingHit(R.string.settings_scan_charging, R.string.settings_scan_charging_desc, Section.Scan, Icons.Rounded.BatteryChargingFull),
+    SettingHit(R.string.settings_keep_awake, R.string.settings_keep_awake_desc, Section.Scan, Icons.Rounded.ScreenLockPortrait),
+    SettingHit(R.string.settings_skip_short, R.string.settings_skip_short_desc, Section.Scan, Icons.Rounded.Timer),
     SettingHit(R.string.settings_storage, null, Section.Library, Icons.Rounded.DeleteSweep),
     SettingHit(R.string.settings_logging, R.string.settings_logging_desc, Section.Developer, Icons.Rounded.Terminal),
     SettingHit(R.string.glossary_title, R.string.glossary_desc, Section.Glossary, Icons.AutoMirrored.Rounded.MenuBook),

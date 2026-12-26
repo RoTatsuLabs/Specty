@@ -157,23 +157,37 @@ class BatchScanService : Service() {
         }
     }
 
-    /** Waits out a hot phone or a low battery; the scan carries on by itself once it is fine again. */
+    /**
+     * Waits out a hot phone, a low battery or, when scans are kept for charging, a missing charger. The scan carries on by
+     * itself once that is over.
+     */
     private suspend fun waitUntilSafe(total: Int) {
         val power = getSystemService(PowerManager::class.java)
-        var paused = false
-        while (tooHot(power) || batteryLow()) {
-            if (!paused) {
-                paused = true
-                BatchScanner.update { it.copy(note = ScanNote.Cooling) }
-                AppLog.w("Scan") { "Paused: thermal ${thermalStatus(power)}, battery low ${batteryLow()}" }
-                notify(getString(R.string.scan_notif_paused), BatchScanner.state.value.processed, total, force = true)
+        var waiting = ScanNote.None
+        while (true) {
+            val now = when {
+                BatchScanner.chargingOnly && !pluggedIn() -> ScanNote.Charger
+                tooHot(power) || batteryLow() -> ScanNote.Cooling
+                else -> break
+            }
+            if (now != waiting) {
+                waiting = now
+                BatchScanner.update { it.copy(note = now) }
+                AppLog.w("Scan") { "Paused for $now: thermal ${thermalStatus(power)}, battery low ${batteryLow()}" }
+                val title = if (now == ScanNote.Charger) R.string.scan_note_charger else R.string.scan_notif_paused
+                notify(getString(title), BatchScanner.state.value.processed, total, force = true)
             }
             delay(PAUSE_POLL_MS)
         }
-        if (paused) {
+        if (waiting != ScanNote.None) {
             AppLog.i("Scan") { "Resumed" }
             BatchScanner.update { it.copy(note = ScanNote.None) }
         }
+    }
+
+    private fun pluggedIn(): Boolean {
+        val status = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return true
+        return status.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
     }
 
     /** Thermal status exists from Android 10; older versions only wait on the battery. */

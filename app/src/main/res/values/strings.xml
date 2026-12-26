@@ -341,6 +341,7 @@
     <string name="scan_note_cooling">Paused while the phone cools down or charges</string>
     <string name="scan_note_interrupted">The scan was interrupted. Scan again to continue.</string>
     <string name="scan_note_start_failed">Could not start the scan: %1$s</string>
+    <string name="scan_note_charger">Waiting for the charger</string>
     <string name="stage_reading">Reading file</string>
     <string name="stage_decoding">Decoding</string>
     <string name="stage_analysing">Analysing</string>
@@ -443,6 +444,9 @@
     <string name="settings_scanning">Scanning</string>
     <string name="settings_scan_start">Scan when the app opens</string>
     <string name="settings_scan_start_desc">Check new and changed tracks each time you open Specty.</string>
+    <string name="settings_scanning_desc">When the library is checked, and what is left out.</string>
+    <string name="settings_scan_charging">Scan only while charging</string>
+    <string name="settings_scan_charging_desc">Library scans wait until the phone is plugged in.</string>
     <string name="settings_skip_short">Skip short files</string>
     <string name="settings_skip_short_desc">Library scans leave out files shorter than this.</string>
     <string name="settings_skip_off">Off</string>

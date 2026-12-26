@@ -13,4 +13,5 @@ val ScanNote.res: Int
         ScanNote.Cooling -> R.string.scan_note_cooling
         ScanNote.Interrupted -> R.string.scan_note_interrupted
         ScanNote.StartFailed -> R.string.scan_note_start_failed
+        ScanNote.Charger -> R.string.scan_note_charger
     }

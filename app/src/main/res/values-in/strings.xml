@@ -331,6 +331,7 @@
     <string name="scan_note_cooling">Dijeda sementara ponsel mendingin atau mengisi daya</string>
     <string name="scan_note_interrupted">Pemindaian terputus. Pindai lagi untuk melanjutkan.</string>
     <string name="scan_note_start_failed">Tidak dapat memulai pemindaian: %1$s</string>
+    <string name="scan_note_charger">Menunggu pengisi daya</string>
     <string name="stage_reading">Membaca file</string>
     <string name="stage_decoding">Mendekode</string>
     <string name="stage_analysing">Menganalisis</string>
@@ -423,6 +424,9 @@
     <string name="settings_scanning">Pemindaian</string>
     <string name="settings_scan_start">Pindai saat aplikasi dibuka</string>
     <string name="settings_scan_start_desc">Periksa lagu baru dan berubah setiap kali Specty dibuka.</string>
+    <string name="settings_scanning_desc">Kapan pustaka diperiksa dan apa yang dilewati.</string>
+    <string name="settings_scan_charging">Pindai hanya saat mengisi daya</string>
+    <string name="settings_scan_charging_desc">Pemindaian pustaka menunggu sampai ponsel dicolokkan.</string>
     <string name="settings_skip_short">Lewati berkas pendek</string>
     <string name="settings_skip_short_desc">Pemindaian pustaka melewati berkas yang lebih pendek dari ini.</string>
     <string name="settings_skip_off">Mati</string>

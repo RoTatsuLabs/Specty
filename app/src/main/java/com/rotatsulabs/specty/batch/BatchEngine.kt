@@ -21,7 +21,7 @@ enum class BatchStop(val note: ScanNote) {
 }
 
 /** Why a scan paused or ended early. The UI and the notification word each one in the app language. */
-enum class ScanNote { None, TooManyFailures, LowMemory, TimeLimit, Cooling, Interrupted, StartFailed }
+enum class ScanNote { None, TooManyFailures, LowMemory, TimeLimit, Cooling, Interrupted, StartFailed, Charger }
 
 interface BatchListener<T> {
     fun onStart(index: Int, item: T) {}

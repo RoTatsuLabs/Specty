@@ -76,6 +76,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     val minSeconds by viewModel.minSeconds.collectAsStateWithLifecycle()
     val rowStyle by viewModel.rowStyle.collectAsStateWithLifecycle()
     val haptics by viewModel.haptics.collectAsStateWithLifecycle()
+    val chargingOnly by viewModel.chargingOnly.collectAsStateWithLifecycle()
     val pagePose = remember { com.rotatsulabs.specty.ui.design.OverlayPose() }
     val analysisPose = remember { com.rotatsulabs.specty.ui.design.OverlayPose() }
     val navLabels by viewModel.navLabels.collectAsStateWithLifecycle()
@@ -182,7 +183,8 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     val analysisBack = remember { BackGesture() }
     // The screen stays on while a file or the library is being analysed, if that is allowed.
     val screen = androidx.compose.ui.platform.LocalView.current
-    val busy = batch.running || analysis is AnalysisState.Running
+    // A scan waiting for the charger does no work, so it must not hold the screen on.
+    val busy = batch.running && batch.note != com.rotatsulabs.specty.batch.ScanNote.Charger || analysis is AnalysisState.Running
     androidx.compose.runtime.SideEffect { screen.keepScreenOn = keepAwake && busy }
     androidx.compose.runtime.DisposableEffect(screen) { onDispose { screen.keepScreenOn = false } }
     val aboutBack = remember { BackGesture() }
@@ -382,6 +384,8 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                     onAutoScan = viewModel::setAutoScan,
                     minSeconds = minSeconds,
                     onMinSeconds = viewModel::setMinSeconds,
+                    chargingOnly = chargingOnly,
+                    onChargingOnly = viewModel::setChargingOnly,
                     fftSize = fftSize,
                     onFftSize = viewModel::setFftSize,
                     windowFn = windowFn,

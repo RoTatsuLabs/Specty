@@ -349,6 +349,7 @@
     <string name="scan_note_cooling">Пауза: телефон остывает или заряжается</string>
     <string name="scan_note_interrupted">Сканирование прервано. Запустите его снова, чтобы продолжить.</string>
     <string name="scan_note_start_failed">Не удалось запустить сканирование: %1$s</string>
+    <string name="scan_note_charger">Ожидание зарядки</string>
     <string name="stage_reading">Чтение файла</string>
     <string name="stage_decoding">Декодирование</string>
     <string name="stage_analysing">Анализ</string>
@@ -447,6 +448,9 @@
     <string name="settings_scanning">Сканирование</string>
     <string name="settings_scan_start">Сканировать при запуске</string>
     <string name="settings_scan_start_desc">Проверять новые и изменённые треки при каждом открытии Specty.</string>
+    <string name="settings_scanning_desc">Когда проверять медиатеку и что пропускать.</string>
+    <string name="settings_scan_charging">Сканировать только при зарядке</string>
+    <string name="settings_scan_charging_desc">Сканирование медиатеки ждёт подключения к зарядке.</string>
     <string name="settings_skip_short">Пропускать короткие файлы</string>
     <string name="settings_skip_short_desc">Сканирование медиатеки пропускает файлы короче этого значения.</string>
     <string name="settings_skip_off">Выкл.</string>

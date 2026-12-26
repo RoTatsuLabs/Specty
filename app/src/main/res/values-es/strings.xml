@@ -343,6 +343,7 @@
     <string name="scan_note_cooling">En pausa mientras el teléfono se enfría o se carga</string>
     <string name="scan_note_interrupted">El escaneo se interrumpió. Escanear de nuevo para continuar.</string>
     <string name="scan_note_start_failed">No se pudo iniciar el escaneo: %1$s</string>
+    <string name="scan_note_charger">Esperando el cargador</string>
     <string name="stage_reading">Leyendo archivo</string>
     <string name="stage_decoding">Decodificando</string>
     <string name="stage_analysing">Analizando</string>
@@ -439,6 +440,9 @@
     <string name="settings_scanning">Escaneo</string>
     <string name="settings_scan_start">Escanear al abrir la app</string>
     <string name="settings_scan_start_desc">Revisa las pistas nuevas y modificadas cada vez que se abre Specty.</string>
+    <string name="settings_scanning_desc">Cuándo se revisa la biblioteca y qué se omite.</string>
+    <string name="settings_scan_charging">Escanear solo mientras se carga</string>
+    <string name="settings_scan_charging_desc">El escaneo de la biblioteca espera a que se conecte el teléfono.</string>
     <string name="settings_skip_short">Omitir archivos cortos</string>
     <string name="settings_skip_short_desc">Los escaneos de la biblioteca dejan fuera los archivos más cortos que esto.</string>
     <string name="settings_skip_off">Desactivado</string>

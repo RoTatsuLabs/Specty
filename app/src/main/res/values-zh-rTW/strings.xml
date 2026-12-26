@@ -331,6 +331,7 @@
     <string name="scan_note_cooling">已暫停，等待手機降溫或充電</string>
     <string name="scan_note_interrupted">掃描被中斷。請再掃描一次以繼續。</string>
     <string name="scan_note_start_failed">無法開始掃描：%1$s</string>
+    <string name="scan_note_charger">正在等待充電器</string>
     <string name="stage_reading">正在讀取檔案</string>
     <string name="stage_decoding">正在解碼</string>
     <string name="stage_analysing">正在分析</string>
@@ -423,6 +424,9 @@
     <string name="settings_scanning">掃描</string>
     <string name="settings_scan_start">開啟應用程式時掃描</string>
     <string name="settings_scan_start_desc">每次開啟 Specty 時檢查新增和已變更的曲目。</string>
+    <string name="settings_scanning_desc">何時檢查音樂庫，以及略過哪些檔案。</string>
+    <string name="settings_scan_charging">僅在充電時掃描</string>
+    <string name="settings_scan_charging_desc">音樂庫掃描會等到手機接上電源。</string>
     <string name="settings_skip_short">略過較短的檔案</string>
     <string name="settings_skip_short_desc">音樂庫掃描會忽略短於這個長度的檔案。</string>
     <string name="settings_skip_off">關閉</string>

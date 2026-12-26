@@ -18,6 +18,7 @@ class FailuresTest {
         ScanNote.TooManyFailures to ("scan_note_failures" to 0), ScanNote.LowMemory to ("scan_note_memory" to 0),
         ScanNote.TimeLimit to ("scan_note_time_limit" to 0), ScanNote.Cooling to ("scan_note_cooling" to 0),
         ScanNote.Interrupted to ("scan_note_interrupted" to 0), ScanNote.StartFailed to ("scan_note_start_failed" to 1),
+        ScanNote.Charger to ("scan_note_charger" to 0),
     )
     private val stageRes = mapOf(
         AnalysisStage.READING to "stage_reading", AnalysisStage.DECODING to "stage_decoding", AnalysisStage.ANALYSING to "stage_analysing",

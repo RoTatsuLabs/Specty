@@ -331,6 +331,7 @@
     <string name="scan_note_cooling">端末の温度が下がるか、充電されるまで一時停止中です</string>
     <string name="scan_note_interrupted">スキャンが中断されました。続けるには、もう一度スキャンしてください。</string>
     <string name="scan_note_start_failed">スキャンを開始できませんでした: %1$s</string>
+    <string name="scan_note_charger">充電器の接続待ちです</string>
     <string name="stage_reading">ファイルを読み込み中</string>
     <string name="stage_decoding">デコード中</string>
     <string name="stage_analysing">解析中</string>
@@ -423,6 +424,9 @@
     <string name="settings_scanning">スキャン</string>
     <string name="settings_scan_start">アプリを開いたときにスキャン</string>
     <string name="settings_scan_start_desc">Specty を開くたびに、新規と変更された曲をチェックします。</string>
+    <string name="settings_scanning_desc">ライブラリを確認するタイミングと、対象外にするもの。</string>
+    <string name="settings_scan_charging">充電中のみスキャン</string>
+    <string name="settings_scan_charging_desc">ライブラリのスキャンは、充電器につなぐまで待ちます。</string>
     <string name="settings_skip_short">短いファイルをスキップ</string>
     <string name="settings_skip_short_desc">ライブラリのスキャンで、これより短いファイルを除外します。</string>
     <string name="settings_skip_off">オフ</string>

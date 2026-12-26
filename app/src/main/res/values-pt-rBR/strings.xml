@@ -343,6 +343,7 @@
     <string name="scan_note_cooling">Em pausa enquanto o celular esfria ou carrega</string>
     <string name="scan_note_interrupted">A varredura foi interrompida. Analise de novo para continuar.</string>
     <string name="scan_note_start_failed">Não foi possível iniciar a varredura: %1$s</string>
+    <string name="scan_note_charger">Aguardando o carregador</string>
     <string name="stage_reading">Lendo o arquivo</string>
     <string name="stage_decoding">Decodificando</string>
     <string name="stage_analysing">Analisando</string>
@@ -439,6 +440,9 @@
     <string name="settings_scanning">Varredura</string>
     <string name="settings_scan_start">Analisar ao abrir o app</string>
     <string name="settings_scan_start_desc">Verifica faixas novas e alteradas sempre que você abre o Specty.</string>
+    <string name="settings_scanning_desc">Quando a biblioteca é verificada e o que fica de fora.</string>
+    <string name="settings_scan_charging">Analisar só durante o carregamento</string>
+    <string name="settings_scan_charging_desc">A varredura da biblioteca espera o celular ser conectado à tomada.</string>
     <string name="settings_skip_short">Ignorar arquivos curtos</string>
     <string name="settings_skip_short_desc">As varreduras da biblioteca deixam de fora arquivos menores que isto.</string>
     <string name="settings_skip_off">Desativado</string>

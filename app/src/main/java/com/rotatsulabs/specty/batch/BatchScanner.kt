@@ -42,13 +42,15 @@ object BatchScanner {
     @Volatile internal var serviceAlive = false
     @Volatile internal var fftSize: Int = 2048
     @Volatile internal var window: WindowFn = WindowFn.Hann
+    @Volatile internal var chargingOnly = false
 
     /** Queues [tracks] for background analysis. Files with a saved result are skipped. */
-    fun start(context: Context, tracks: List<Track>, fftSize: Int, window: WindowFn = WindowFn.Hann) {
+    fun start(context: Context, tracks: List<Track>, fftSize: Int, window: WindowFn = WindowFn.Hann, chargingOnly: Boolean = false) {
         if (tracks.isEmpty() || (_state.value.running && serviceAlive)) return
         queue = tracks
         this.fftSize = fftSize
         this.window = window
+        this.chargingOnly = chargingOnly
         _state.value = State(running = true, total = tracks.size)
         try {
             ContextCompat.startForegroundService(context, Intent(context, BatchScanService::class.java))

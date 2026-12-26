@@ -230,6 +230,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putBoolean(KEY_HAPTICS, enabled).apply()
     }
 
+    private val _chargingOnly = MutableStateFlow(prefs.getBoolean(KEY_CHARGING_ONLY, false))
+    /** Library scans wait until the phone is plugged in. A running scan follows a change. */
+    val chargingOnly: StateFlow<Boolean> = _chargingOnly.asStateFlow()
+
+    fun setChargingOnly(enabled: Boolean) {
+        _chargingOnly.value = enabled
+        BatchScanner.chargingOnly = enabled
+        prefs.edit().putBoolean(KEY_CHARGING_ONLY, enabled).apply()
+    }
+
     private val _keepAwake = MutableStateFlow(prefs.getBoolean(KEY_KEEP_AWAKE, true))
     /** Keep the screen on while an analysis or a library scan runs. */
     val keepAwake: StateFlow<Boolean> = _keepAwake.asStateFlow()
@@ -327,7 +337,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val shortest = _minSeconds.value * 1000L
         val todo = _library.value.tracks.filter { it.durationMs >= shortest }.filter { !(it.sizeBytes > 0 && cache.contains(cache.keyOf(it.uri, it.sizeBytes, it.modifiedSec, fft, window))) }
         AppLog.i("Scan") { "Queued ${todo.size} of ${_library.value.tracks.size} tracks, FFT $fft, window $window, shortest $shortest ms" }
-        BatchScanner.start(getApplication(), todo, fft, window)
+        BatchScanner.start(getApplication(), todo, fft, window, _chargingOnly.value)
     }
 
     fun cancelScan() {
@@ -518,6 +528,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         const val KEY_NAV_LABELS = "nav_labels"
         const val KEY_KEEP_AWAKE = "keep_awake"
         const val KEY_HAPTICS = "haptics"
+        const val KEY_CHARGING_ONLY = "scan_charging_only"
         const val KEY_AUTO_SCAN = "auto_scan"
         const val KEY_MIN_SECONDS = "min_scan_seconds"
     }
