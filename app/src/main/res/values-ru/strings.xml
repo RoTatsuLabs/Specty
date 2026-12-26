@@ -158,7 +158,6 @@
 
     <!-- Analysis -->
     <string name="analysis_export">Экспорт в изображение</string>
-    <string name="analysis_export_short">Экспорт</string>
     <string name="analysis_share_title">Поделиться анализом</string>
     <string name="analysis_failed_title">Не удалось проанализировать этот файл</string>
     <string name="verdict_head_genuine">Без потерь, признаков lossy-происхождения нет</string>

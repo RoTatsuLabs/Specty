@@ -153,7 +153,6 @@
 
     <!-- Analysis -->
     <string name="analysis_export">Exportar como imagen</string>
-    <string name="analysis_export_short">Exportar</string>
     <string name="analysis_share_title">Compartir análisis</string>
     <string name="analysis_failed_title">No se pudo analizar este archivo</string>
     <string name="verdict_head_genuine">Sin pérdida, sin señales de origen con pérdida</string>

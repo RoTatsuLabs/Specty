@@ -143,7 +143,6 @@
 
     <!-- Analysis -->
     <string name="analysis_export">匯出為圖片</string>
-    <string name="analysis_export_short">匯出</string>
     <string name="analysis_share_title">分享分析結果</string>
     <string name="analysis_failed_title">無法分析這個檔案</string>
     <string name="verdict_head_genuine">無損，沒有來自有損音源的跡象</string>

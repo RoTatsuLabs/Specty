@@ -1,5 +1,7 @@
 package com.rotatsulabs.specty.ui.screens
 
+import com.rotatsulabs.specty.ui.design.components.barCorners
+import com.rotatsulabs.specty.ui.design.components.HeaderAction
 import com.rotatsulabs.specty.ui.components.isExplicit
 import com.rotatsulabs.specty.ui.components.withoutExplicitMark
 import com.rotatsulabs.specty.ui.design.SpectyShapes
@@ -29,12 +31,7 @@ import com.rotatsulabs.specty.ui.design.rememberIsWide
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.automirrored.rounded.CompareArrows
-import com.rotatsulabs.specty.kit.Button as KitButton
-import com.rotatsulabs.specty.kit.ButtonSize
-import com.rotatsulabs.specty.kit.ButtonStyle
-import com.rotatsulabs.specty.kit.Text as KitText
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Equalizer
@@ -95,6 +92,12 @@ fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, modifier: Modifier 
             ExpressiveTopBar(
                 title = title,
                 onBack = onBack,
+                actions = {
+                    if (state is AnalysisState.Done) {
+                        HeaderAction(Icons.AutoMirrored.Rounded.CompareArrows, stringResource(R.string.compare_title), onCompare, corners = barCorners(0, 2))
+                        HeaderAction(Icons.Rounded.IosShare, stringResource(R.string.analysis_export), onExport, corners = barCorners(1, 2))
+                    }
+                },
             )
         },
     ) { padding ->
@@ -106,9 +109,6 @@ fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, modifier: Modifier 
                     is AnalysisState.Done -> ResultContent(state.result, onFullscreen, flight, links)
                     is AnalysisState.Limited -> LimitedContent(state.info, state.report)
                     AnalysisState.Idle -> Unit
-                }
-                if (state is AnalysisState.Done) {
-                    ResultActions(onCompare, onExport, Modifier.align(Alignment.BottomCenter).padding(Spacing.Gutter))
                 }
             }
         }
@@ -252,11 +252,11 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
                 Column(
                     Modifier.weight(0.8f).fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Lg),
-                ) { summary(); Spacer(Modifier.height(ActionsClearance)) }
+                ) { summary(); Spacer(Modifier.height(Spacing.Lg)) }
                 Column(
                     Modifier.weight(1.2f).fillMaxSize().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Lg),
-                ) { detail(); Spacer(Modifier.height(ActionsClearance)) }
+                ) { detail(); Spacer(Modifier.height(Spacing.Lg)) }
             }
         } else {
             Column(
@@ -265,34 +265,7 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
             ) {
                 summary()
                 detail()
-                Spacer(Modifier.height(ActionsClearance))
-            }
-        }
-    }
-}
-
-/** Room the floating actions take at the end of a result, so the last card can scroll clear of them. */
-private val ActionsClearance = 96.dp
-
-/** What can be done with a result, floating where a thumb reaches. */
-@Composable
-private fun ResultActions(onCompare: () -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shadowElevation = 6.dp,
-    ) {
-        Row(
-            Modifier.padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            KitButton(onCompare, style = ButtonStyle.Tonal, size = ButtonSize.Compact, icon = Icons.AutoMirrored.Rounded.CompareArrows) {
-                KitText(stringResource(R.string.compare_title), maxLines = 1)
-            }
-            KitButton(onExport, size = ButtonSize.Compact, icon = Icons.Rounded.IosShare) {
-                KitText(stringResource(R.string.analysis_export_short), maxLines = 1)
+                Spacer(Modifier.height(Spacing.Lg))
             }
         }
     }
