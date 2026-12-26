@@ -426,6 +426,7 @@ private fun Header(
 ) {
     var menu by remember { mutableStateOf(false) }
     var covered by remember { mutableStateOf(false) }
+    var leaving by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -440,11 +441,11 @@ private fun Header(
             sortButton(Corners(24.dp, 8.dp, 8.dp, 24.dp))
             Box {
                 HeaderAction(
-                    Icons.Rounded.MoreVert, stringResource(R.string.library_more), { menu = true },
+                    Icons.Rounded.MoreVert, stringResource(R.string.library_more), { leaving = false; menu = true },
                     Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, barCorners(1, 2),
                 )
                 KitFromMaterial {
-                    Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }) {
+                    Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }, leaving = leaving) {
                         MenuItem(stringResource(R.string.library_analyse), null, { menu = false; onPickFile() }, icon = Icons.Rounded.FolderOpen)
                         if (onCheckAll != null) {
                             MenuItem(stringResource(R.string.library_check_all), null, { menu = false; onCheckAll() }, icon = Icons.Rounded.DoneAll)
@@ -452,7 +453,7 @@ private fun Header(
                         if (canRescan) {
                             MenuItem(stringResource(R.string.library_menu_rescan), null, { menu = false; onRescan() }, icon = Icons.Rounded.Refresh)
                         }
-                        MenuItem(stringResource(R.string.settings_title), null, { menu = false; onSettings() }, icon = Icons.Rounded.Settings)
+                        MenuItem(stringResource(R.string.settings_title), null, { leaving = true; menu = false; onSettings() }, icon = Icons.Rounded.Settings)
                     }
                 }
             }

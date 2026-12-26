@@ -66,7 +66,8 @@ import androidx.compose.ui.window.PopupProperties
  * A menu that the control which opens it turns into: it starts in the control's own footprint and grows from that corner,
  * the width first and the height easing after, and folds back into the control when dismissed. These are timed curves,
  * not springs, so the edge never passes its final size. Put it in the same box as the control, and hide the control while
- * [onCover] says so, so only one of the two is ever seen.
+ * [onCover] says so, so only one of the two is ever seen. With [leaving], dismissing drops it at once: the menu lives in
+ * its own window and would otherwise fold back on top of the screen being opened.
  */
 @Composable
 fun Menu(
@@ -75,6 +76,7 @@ fun Menu(
     modifier: Modifier = Modifier,
     width: Dp = Dp.Unspecified,
     onCover: (Boolean) -> Unit = {},
+    leaving: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val reveal = remember { Animatable(0f) }
@@ -89,7 +91,7 @@ fun Menu(
             reveal.animateTo(1f, tween(OpenMillis, easing = LinearEasing))
         } else if (showing) {
             closing = true
-            reveal.animateTo(0f, tween(CloseMillis, easing = CloseEasing))
+            if (leaving) reveal.snapTo(0f) else reveal.animateTo(0f, tween(CloseMillis, easing = CloseEasing))
             showing = false
             onCover(false)
         }
