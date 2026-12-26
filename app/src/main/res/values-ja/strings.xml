@@ -127,7 +127,6 @@
     <!-- Analysis dock -->
     <string name="dock_ready">準備完了。タップして結果を表示</string>
     <string name="dock_limited">非可逆形式のため、音声をデコードできませんでした。タップで詳細を表示</string>
-    <string name="dock_progress">"%1$s  ·  %2$d%%"</string>
 
     <!-- Verdict pills -->
 
