@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,8 +98,22 @@ fun PredictiveBack(gesture: BackGesture, enabled: Boolean = true, onBack: () -> 
 class OverlayDepth {
     private val levels = mutableStateMapOf<String, Float>()
 
+    /** The screens from the bottom of the stack to the top, in the order they were composed. */
+    private val order = mutableStateListOf<String>()
+
     /** 0 with nothing open, up to 1 with a screen fully open. */
     val level: Float get() = levels.values.maxOrNull() ?: 0f
+
+    /** Like [level], counting only the screens stacked over [id]. */
+    internal fun above(id: String): Float {
+        var top = 0f
+        for (i in order.indexOf(id) + 1 until order.size) top = maxOf(top, levels[order[i]] ?: 0f)
+        return top
+    }
+
+    internal fun add(id: String) {
+        if (id !in order) order.add(id)
+    }
 
     internal fun report(id: String, shown: Float) {
         levels[id] = shown
@@ -106,6 +121,7 @@ class OverlayDepth {
 
     internal fun clear(id: String) {
         levels.remove(id)
+        order.remove(id)
     }
 }
 
@@ -136,14 +152,6 @@ class OverlayPose {
     }
 }
 
-enum class OverlayStyle {
-    /** Opaque surface of its own ([backdrop]); the screen below shows around it while it is pulled back. */
-    Side,
-
-    /** The content brings its own surface. */
-    Rise,
-}
-
 /**
  * A full screen that opens over the one below it and follows the back swipe. One [Animatable] pose drives
  * everything: opening and closing are springs, and the swipe writes to the same value, so releasing continues from
@@ -156,7 +164,6 @@ fun OverlayScreen(
     depth: OverlayDepth,
     id: String,
     modifier: Modifier = Modifier,
-    style: OverlayStyle = OverlayStyle.Side,
     exit: AnimationSpec<Float> = Motion.spatial(),
     backdrop: Color = Color.Transparent,
     readout: OverlayPose? = null,
@@ -166,8 +173,8 @@ fun OverlayScreen(
     val lift = remember { Animatable(0f) }
     var composed by remember { mutableStateOf(visible) }
     var direction by remember { mutableFloatStateOf(1f) }
-    // A Rise screen only fades in and out until the finger takes hold of it, so whatever is flying into it keeps a
-    // steady target; a swipe then gives it the same shrinking look as every other screen.
+    // Every screen opens and closes the same way, growing into place as it fades, until the finger takes hold of it
+    // and gives it the system's back preview.
     var swiped by remember { mutableStateOf(false) }
     val isVisible by rememberUpdatedState(visible)
 
@@ -220,6 +227,7 @@ fun OverlayScreen(
     }
 
     DisposableEffect(id) {
+        depth.add(id)
         onDispose { depth.clear(id) }
     }
     LaunchedEffect(depth, id) {
@@ -227,19 +235,23 @@ fun OverlayScreen(
     }
 
     if (!composed) return
-    // The whole screen follows the swipe like the system's own back preview: it shrinks, rounds its corners and
-    // slides away from the edge, with the screen below showing around it.
+    // A swiped screen shrinks, rounds its corners and slides away from the edge, with the screen below showing around
+    // it. Any screen with another over it eases back, as the library does.
     Box(
         modifier
             .fillMaxSize()
             .graphicsLayer {
                 val p = pose.value
-                if (style == OverlayStyle.Rise && !swiped) {
+                val back = BackMath.underlayScale(depth.above(id))
+                if (!swiped) {
+                    val s = BackMath.openScale(p) * back
+                    scaleX = s
+                    scaleY = s
                     alpha = (1f - p).coerceIn(0f, 1f)
-                    readout?.let { it.scale = 1f; it.tx = 0f; it.ty = 0f; it.width = size.width; it.height = size.height }
+                    readout?.let { it.scale = s; it.tx = 0f; it.ty = 0f; it.width = size.width; it.height = size.height }
                     return@graphicsLayer
                 }
-                val s = BackMath.scale(p)
+                val s = BackMath.scale(p) * back
                 scaleX = s
                 scaleY = s
                 translationX = direction * size.width * BackMath.shift(p)
@@ -253,6 +265,6 @@ fun OverlayScreen(
                     clip = true
                 }
             }
-            .then(if (style == OverlayStyle.Side && backdrop != Color.Transparent) Modifier.background(backdrop) else Modifier),
+            .then(if (backdrop != Color.Transparent) Modifier.background(backdrop) else Modifier),
     ) { content() }
 }

@@ -39,7 +39,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,7 +54,6 @@ import com.rotatsulabs.specty.ui.design.CoverFlightLayer
 import com.rotatsulabs.specty.ui.design.BackGesture
 import com.rotatsulabs.specty.ui.design.OverlayDepth
 import com.rotatsulabs.specty.ui.design.OverlayScreen
-import com.rotatsulabs.specty.ui.design.OverlayStyle
 import com.rotatsulabs.specty.ui.design.PredictiveBack
 import com.rotatsulabs.specty.ui.design.underlay
 import androidx.compose.ui.geometry.Rect
@@ -298,18 +296,14 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
         }
 
         // An album or artist grows out of the row or tile that was tapped, the way a result does from a track.
-        OverlayScreen(visible = pages.isNotEmpty(), gesture = pageBack, depth = depth, id = "pages", style = OverlayStyle.Rise, readout = pagePose) {
+        OverlayScreen(visible = pages.isNotEmpty(), gesture = pageBack, depth = depth, id = "pages", readout = pagePose) {
             PaneSurface(AdaptiveMath.LIBRARY_MAX.dp) {
                 // Moving between pages (an album to its artist and back) slides the new page in over the old one.
                 androidx.compose.animation.AnimatedContent(
                     targetState = pageHeld.id to pages.size,
                     contentKey = { it.first },
                     transitionSpec = {
-                        val forward = targetState.second >= initialState.second
-                        val spec = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-                        val fade = androidx.compose.animation.core.tween<Float>(220)
-                        (androidx.compose.animation.slideInHorizontally(spec) { if (forward) it / 3 else -it / 5 } + androidx.compose.animation.fadeIn(fade)) togetherWith
-                            (androidx.compose.animation.slideOutHorizontally(spec) { if (forward) -it / 5 else it / 3 } + androidx.compose.animation.fadeOut(fade))
+                        com.rotatsulabs.specty.kit.Fluid.pages(targetState.second >= initialState.second)
                     },
                     label = "pageSwap",
                 ) { (id, _) ->
@@ -350,7 +344,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
             )
         }
 
-        OverlayScreen(visible = analysisOpen, gesture = analysisBack, depth = depth, id = "analysis", style = OverlayStyle.Rise, readout = analysisPose) {
+        OverlayScreen(visible = analysisOpen, gesture = analysisBack, depth = depth, id = "analysis", readout = analysisPose) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
                 Box(Modifier.navigationBarsPadding()) {
                     AnalysisScreen(held.state, onBack = viewModel::closeAnalysis, onFullscreen = { viewerView = it }, onExport = { showExport = true }, onCompare = onPickCompare, flight = flight, links = links)
@@ -457,7 +451,6 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
             gesture = compareBack,
             depth = depth,
             id = "compare",
-            style = OverlayStyle.Rise,
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 Box(Modifier.navigationBarsPadding()) {
@@ -474,7 +467,6 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
             gesture = viewerBack,
             depth = depth,
             id = "viewer",
-            style = OverlayStyle.Rise,
             exit = tween(220, easing = MotionTokens.EmphasizedAccelerate),
         ) {
             if (viewerResult != null) {

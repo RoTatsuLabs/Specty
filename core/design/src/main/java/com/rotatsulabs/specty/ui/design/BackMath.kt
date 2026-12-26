@@ -51,6 +51,11 @@ object BackMath {
         )
     }
 
+    private const val OPEN_SHRINK = 0.06f
+
+    /** Scale of a screen opening or closing without a swipe: it grows the last little way into place. */
+    fun openScale(pose: Float): Float = 1f - OPEN_SHRINK * pose.coerceIn(0f, 1f)
+
     /** Scale of the whole screen: it shrinks as it is pulled back, like the system's back preview. */
     fun scale(pose: Float): Float = 1f - SHRINK * pose
 
