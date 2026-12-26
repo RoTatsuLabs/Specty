@@ -298,8 +298,6 @@ fun LibraryScreen(
                             item(key = "batch") {
                                 BatchCard(batch, onCancel = onCancelScan, onDismiss = onDismissScan)
                             }
-                        } else if (hasTracks && kind == BrowseKind.Tracks && unscanned > 0 && filters.isEmpty() && query.isBlank()) {
-                            item(key = "unchecked") { CheckCard(state.tracks.size - unscanned, state.tracks.size) }
                         }
                         when {
                             !hasFolders -> item(key = "folders") {
@@ -457,22 +455,6 @@ private fun Header(
                     }
                 }
             }
-        }
-    }
-}
-
-/** How much of the library has a result. */
-@Composable
-private fun CheckCard(checked: Int, total: Int) {
-    val scheme = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = scheme.surfaceContainerHigh,
-    ) {
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.library_checked_of, checked, total), style = MaterialTheme.typography.titleMedium)
-            CheckedBar(checked, total)
         }
     }
 }
