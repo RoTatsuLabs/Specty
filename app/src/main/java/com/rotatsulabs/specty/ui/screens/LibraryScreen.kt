@@ -1,72 +1,64 @@
 package com.rotatsulabs.specty.ui.screens
 
+import android.net.Uri
+import com.rotatsulabs.specty.ui.design.components.barCorners
+import com.rotatsulabs.specty.ui.design.components.HeaderAction
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import com.rotatsulabs.specty.ui.KitFromMaterial
+import com.rotatsulabs.specty.kit.MenuLabel
+import com.rotatsulabs.specty.kit.MenuItem
+import com.rotatsulabs.specty.kit.MenuDivider
+import com.rotatsulabs.specty.kit.Menu
 import com.rotatsulabs.specty.ui.components.withoutExplicitMark
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.rotatsulabs.specty.ui.design.SpectyShapes
-import com.rotatsulabs.specty.ui.design.Spacing
-import com.rotatsulabs.specty.ui.design.components.ExpressiveMenuItem
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.EmptyState
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
 import com.rotatsulabs.specty.ui.design.components.Pill
-import com.rotatsulabs.specty.ui.design.components.RingProgress
 import com.rotatsulabs.specty.ui.design.components.ShapeLoader
-import com.rotatsulabs.specty.ui.design.components.OptionSegmentedControl
 import com.rotatsulabs.specty.ui.design.components.SpectyCard
 import com.rotatsulabs.specty.ui.design.components.VerdictLabel
 import com.rotatsulabs.specty.ui.design.components.WavyProgressBar
 import android.Manifest
 import android.content.Context
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.draw.clip
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -74,18 +66,17 @@ import com.rotatsulabs.specty.ui.design.AdaptiveMath
 import com.rotatsulabs.specty.ui.design.rememberWidthDp
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Radar
 import com.rotatsulabs.specty.batch.BatchScanner
 import com.rotatsulabs.specty.batch.ScanNote
 import com.rotatsulabs.specty.batch.res
@@ -94,24 +85,10 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewAgenda
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.AssistChip
-import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import com.rotatsulabs.specty.ui.toShape
 import androidx.compose.runtime.LaunchedEffect
@@ -120,16 +97,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -143,19 +115,21 @@ import androidx.core.content.ContextCompat
 import androidx.annotation.StringRes
 import com.rotatsulabs.specty.R
 import com.rotatsulabs.specty.audio.Verdict
-import com.rotatsulabs.specty.data.LibraryFolder
 import com.rotatsulabs.specty.data.Track
 import com.rotatsulabs.specty.ui.LibraryState
 import com.rotatsulabs.specty.ui.components.CoverImage
 import com.rotatsulabs.specty.ui.components.Fmt
-import com.rotatsulabs.specty.ui.components.pressScale
 import com.rotatsulabs.specty.ui.design.CoverFlight
 import com.rotatsulabs.specty.ui.design.CoverSource
 import com.rotatsulabs.specty.ui.theme.Motion
-import kotlinx.coroutines.delay
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.sin
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import com.rotatsulabs.specty.ui.design.Corners
+import com.rotatsulabs.specty.ui.design.components.verdictStyle
 
 @StringRes
 internal fun SortField.labelRes(): Int = when (this) {
@@ -172,8 +146,8 @@ internal fun SortField.labelRes(): Int = when (this) {
 private val RESULT_ORDER = ResultFilter.ORDER
 
 /**
- * The main screen. A single scrolling page: brand header, a library health ring, search, filters and either a
- * list or a cover grid of tracks. Analysing a file is a floating action rather than a navigation tab.
+ * The main screen: a header that stays put and three pages under it, tracks, albums and artists, that slide past
+ * each other. Search filters whichever is showing.
  */
 @Composable
 fun LibraryScreen(
@@ -186,8 +160,8 @@ fun LibraryScreen(
     onOpenCollection: (String, Rect?, CoverSource?) -> Unit = { _, _, _ -> },
     /** Carries a tapped album or artist cover into its page; the tapped cover hides while it flies. */
     pageFlight: CoverFlight? = null,
-    /** Which list this tab shows: tracks, albums or artists. */
-    browse: BrowseKind = BrowseKind.Tracks,
+    /** The tracks, albums and artists pages, in [BrowseKind] order; swiping moves between them. */
+    pager: PagerState,
     verdicts: Map<String, Verdict>,
     keyFor: (Track) -> String,
     batch: BatchScanner.State = BatchScanner.State(),
@@ -217,10 +191,9 @@ fun LibraryScreen(
     // The layout is remembered between launches; the filter and the picks only for this visit.
     val prefs = remember { context.getSharedPreferences("specty", Context.MODE_PRIVATE) }
     var stored by remember { mutableStateOf(LibraryView.load(prefs)) }
-    val layout = stored.copy(browse = browse)
+    val layout = stored.copy(browse = browseAt(pager.currentPage))
     val setLayout = { next: LibraryView -> stored = next; next.save(prefs) }
     var filterMask by rememberSaveable { mutableStateOf(0) }
-    var showFilter by rememberSaveable { mutableStateOf(false) }
     var pickedRaw by rememberSaveable { mutableStateOf("") }
     val filters = remember(filterMask) { ResultFilter.fromMask(filterMask) }
 
@@ -239,7 +212,7 @@ fun LibraryScreen(
             resultRank = { RESULT_ORDER.indexOf(ResultFilter.of(verdictByTrack[it.uri.toString()])) },
         )
     }
-    val groups = remember(state.tracks, fields, query, layout, filters) {
+    val visible = remember(state.tracks, fields, query, layout.sort, layout.ascending, filters) {
         val searched = if (query.isBlank()) {
             state.tracks
         } else {
@@ -252,14 +225,15 @@ fun LibraryScreen(
         val filtered = searched.filter { filters.accepts(verdictByTrack[it.uri.toString()]) }
         LibraryOrder.sort(filtered, layout.sort, layout.ascending, fields)
     }
-    val visible = groups
-    val collections = remember(visible, layout.browse, layout.ascending, fields) {
-        val list = when (layout.browse) {
-            BrowseKind.Albums -> Browse.albums(visible, fields)
-            BrowseKind.Artists -> Browse.artists(visible, fields)
-            BrowseKind.Tracks -> emptyList()
+    val collectionsOf = remember(visible, layout.ascending, fields) {
+        BrowseKind.entries.associateWith { kind ->
+            val list = when (kind) {
+                BrowseKind.Albums -> Browse.albums(visible, fields)
+                BrowseKind.Artists -> Browse.artists(visible, fields)
+                BrowseKind.Tracks -> emptyList()
+            }
+            if (layout.ascending) list else list.reversed()
         }
-        if (layout.ascending) list else list.reversed()
     }
 
     val picks = remember(pickedRaw, state.tracks) {
@@ -275,145 +249,149 @@ fun LibraryScreen(
     }
     val hasTracks = hasFolders && state.error == null && state.tracks.isNotEmpty()
 
-    val listState = rememberLazyListState()
+    val columns = AdaptiveMath.columns(rememberWidthDp())
+    val navBar = com.rotatsulabs.specty.ui.theme.LocalNavBarInset.current
     Box(modifier.fillMaxSize()) {
-        if (showFilter && hasTracks) {
-            FilterSheet(
-                selected = filters,
-                counts = filterCounts,
-                shown = visible.size,
-                onToggle = { f -> filterMask = ResultFilter.toMask(if (f in filters) filters - f else filters + f) },
-                onClear = { filterMask = 0 },
-                onDismiss = { showFilter = false },
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Header(
+                subtitle = when {
+                    state.tracks.isEmpty() -> null
+                    layout.browse == BrowseKind.Albums -> collectionsOf.getValue(BrowseKind.Albums).size.let { pluralStringResource(R.plurals.library_albums, it, it) }
+                    layout.browse == BrowseKind.Artists -> collectionsOf.getValue(BrowseKind.Artists).size.let { pluralStringResource(R.plurals.library_artists, it, it) }
+                    else -> pluralStringResource(R.plurals.library_tracks, state.tracks.size, state.tracks.size)
+                },
+                canRescan = hasFolders,
+                onCheckAll = startScan.takeIf { hasTracks && unscanned > 0 && !batch.running },
+                onRescan = { onLoad(true) },
+                onPickFile = onPickFile,
+                onSettings = onOpenSettings,
+                sortButton = { shape ->
+                    if (hasTracks) {
+                        LayoutMenu(
+                            shape = shape,
+                            browse = layout.browse, sort = layout.sort, ascending = layout.ascending, grid = layout.grid,
+                            onSort = { setLayout(layout.copy(sort = it)) },
+                            onToggleOrder = { setLayout(layout.copy(ascending = !layout.ascending)) },
+                            onToggleGrid = { setLayout(layout.copy(grid = !layout.grid)) },
+                        )
+                    }
+                },
             )
-        }
-        val widthDp = rememberWidthDp()
-        val columns = AdaptiveMath.columns(widthDp)
-        LazyColumn(
-            Modifier.fillMaxSize().widthIn(max = (if (layout.grid) AdaptiveMath.LIBRARY_MAX else 760).dp).align(Alignment.TopCenter),
-            state = listState,
-            contentPadding = WindowInsets.statusBars.asPaddingValues(),
-        ) {
-            item(key = "header") {
-                val titleFx = Modifier.graphicsLayer {
-                    val offset = if (listState.firstVisibleItemIndex == 0) listState.firstVisibleItemScrollOffset.toFloat() else 1200f
-                    alpha = (1f - offset / 260f).coerceIn(0f, 1f)
-                    translationY = offset * 0.45f
-                    val s = (1f - offset / 1600f).coerceIn(0.8f, 1f)
-                    scaleX = s
-                    scaleY = s
-                    transformOrigin = TransformOrigin(0f, 0.5f)
-                }
-                Header(
-                    trackCount = state.tracks.size,
-                    filterCount = if (hasTracks) filters.size else -1,
-                    onFilter = { showFilter = true },
-                    onRescan = { onLoad(true) },
-                    onPickFile = onPickFile,
-                    layoutMenu = {
-                        if (hasTracks) {
-                            LayoutMenu(
-                                browse = layout.browse, sort = layout.sort, ascending = layout.ascending, grid = layout.grid,
-                                onSort = { setLayout(layout.copy(sort = it)) },
-                                onToggleOrder = { setLayout(layout.copy(ascending = !layout.ascending)) },
-                                onToggleGrid = { setLayout(layout.copy(grid = !layout.grid)) },
-                            )
-                        }
-                    },
-                    onSettings = onOpenSettings,
-                    canRescan = hasFolders,
-                    canScan = state.tracks.isNotEmpty() && !batch.running,
-                    unscanned = unscanned,
-                    onScanAll = startScan,
-                    brandModifier = titleFx,
-                )
-            }
-
-            if (batch.running || batch.finished) {
-                item(key = "batch") {
-                    BatchCard(batch, onCancel = onCancelScan, onDismiss = onDismissScan)
-                }
-            }
-            if (hasTracks) {
-                item(key = "activeFilters") {
-                    ActiveFilters(
-                        selected = filters,
-                        onRemove = { f -> filterMask = ResultFilter.toMask(filters - f) },
-                        onClear = { filterMask = 0 },
-                    )
-                }
-            }
-            when {
-                !hasFolders -> item(key = "folders") {
-                    Box(Modifier.fillParentMaxHeight(0.6f).fillMaxWidth()) { FolderPrompt(onPickFolder) }
-                }
-                state.loading && state.tracks.isEmpty() -> item(key = "loading") {
-                    Box(Modifier.fillParentMaxHeight(0.6f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        ShapeLoader(size = 56.dp)
-                    }
-                }
-                state.error != null -> item(key = "error") {
-                    Box(Modifier.fillParentMaxHeight(0.5f).fillMaxWidth()) { Message(state.error.ifEmpty { stringResource(R.string.library_error) }) }
-                }
-                state.tracks.isEmpty() -> item(key = "empty") {
-                    Box(Modifier.fillParentMaxHeight(0.5f).fillMaxWidth()) {
-                        Message(stringResource(R.string.library_empty_folders))
-                    }
-                }
-                visible.isEmpty() && filters.isNotEmpty() -> item(key = "nofilter") {
-                    Box(Modifier.fillParentMaxHeight(0.5f).fillMaxWidth()) { FilterEmpty(onClear = { filterMask = 0 }) }
-                }
-                visible.isEmpty() -> item(key = "nomatch") {
-                    Box(Modifier.fillParentMaxHeight(0.4f).fillMaxWidth()) { Message(stringResource(R.string.library_no_match)) }
-                }
-                layout.browse != BrowseKind.Tracks -> {
-                    if (layout.grid) {
-                        itemsIndexed(collections.chunked(columns), key = { _, row -> "c" + row.first().id }) { _, row ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial()),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                row.forEach { c -> CollectionTile(c, { b, cover -> onOpenCollection(c.id, b, cover) }, Modifier.weight(1f), flight = pageFlight) }
-                                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
+                val kind = browseAt(page)
+                val collections = collectionsOf.getValue(kind)
+                val wide = kind == BrowseKind.Albums || (kind == BrowseKind.Tracks && layout.grid)
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    LazyColumn(
+                        Modifier.fillMaxSize().widthIn(max = (if (wide) AdaptiveMath.LIBRARY_MAX else 760).dp),
+                        state = rememberLazyListState(),
+                    ) {
+                        // The tracks page always offers the filters; the others only show them while one is on.
+                        if (hasTracks && (kind == BrowseKind.Tracks || filters.isNotEmpty())) {
+                            item(key = "filters") {
+                                FilterChips(
+                                    selected = filters,
+                                    counts = filterCounts,
+                                    onToggle = { f -> filterMask = ResultFilter.toMask(if (f in filters) filters - f else filters + f) },
+                                    onClear = { filterMask = 0 },
+                                )
                             }
                         }
-                    } else {
-                        itemsIndexed(collections, key = { _, c -> "c" + c.id }) { _, c ->
-                            CollectionRow(c, { b, cover -> onOpenCollection(c.id, b, cover) }, Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial()), flight = pageFlight)
+                        if (batch.running || batch.finished) {
+                            item(key = "batch") {
+                                BatchCard(batch, onCancel = onCancelScan, onDismiss = onDismissScan)
+                            }
                         }
-                    }
-                }
-                else -> {
-                    if (layout.grid) {
-                        itemsIndexed(visible.chunked(columns), key = { _, pair -> "g" + pair.first().uri.toString() }) { rowIndex, pair ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial()),
-                                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                pair.forEachIndexed { i, track ->
-                                    TrackTile(
-                                        track, rowIndex * columns + i, verdictByTrack[track.uri.toString()], { b, c -> onOpen(track, b, c) },
-                                        Modifier.weight(1f), flight,
-                                        selected = track.uri.toString() in pickedIds, selecting = selecting, onToggle = { togglePick(track) },
+                        when {
+                            !hasFolders -> item(key = "folders") {
+                                Box(Modifier.fillParentMaxHeight(0.6f).fillMaxWidth()) { FolderPrompt(onPickFolder) }
+                            }
+                            state.loading && state.tracks.isEmpty() -> item(key = "loading") {
+                                Box(Modifier.fillParentMaxHeight(0.6f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                    ShapeLoader(size = 56.dp)
+                                }
+                            }
+                            state.error != null -> item(key = "error") {
+                                Box(Modifier.fillParentMaxHeight(0.5f).fillMaxWidth()) { Message(state.error.ifEmpty { stringResource(R.string.library_error) }) }
+                            }
+                            state.tracks.isEmpty() -> item(key = "empty") {
+                                Box(Modifier.fillParentMaxHeight(0.5f).fillMaxWidth()) {
+                                    Message(stringResource(R.string.library_empty_folders))
+                                }
+                            }
+                            visible.isEmpty() && filters.isNotEmpty() -> item(key = "nofilter") {
+                                Box(Modifier.fillParentMaxHeight(0.5f).fillMaxWidth()) { FilterEmpty(onClear = { filterMask = 0 }) }
+                            }
+                            visible.isEmpty() -> item(key = "nomatch") {
+                                Box(Modifier.fillParentMaxHeight(0.4f).fillMaxWidth()) { Message(stringResource(R.string.library_no_match)) }
+                            }
+                            kind == BrowseKind.Artists -> {
+                                itemsIndexed(collections, key = { _, c -> "c" + c.id }) { index, c ->
+                                    ArtistRow(
+                                        c,
+                                        verdicts = c.items.map { verdictByTrack[it.uri.toString()] },
+                                        corners = segmentCorners(index, collections.size),
+                                        onClick = { b, cover -> onOpenCollection(c.id, b, cover) },
+                                        modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial())
+                                            .padding(start = 8.dp, end = 8.dp, bottom = 2.dp),
+                                        flight = pageFlight,
                                     )
                                 }
-                                repeat(columns - pair.size) { Spacer(Modifier.weight(1f)) }
+                            }
+                            kind == BrowseKind.Albums -> {
+                                itemsIndexed(collections.chunked(columns), key = { _, row -> "c" + row.first().id }) { _, row ->
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+                                            .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial()),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        row.forEach { c ->
+                                            AlbumCard(
+                                                c,
+                                                verdicts = c.items.map { verdictByTrack[it.uri.toString()] },
+                                                onClick = { b, cover -> onOpenCollection(c.id, b, cover) },
+                                                modifier = Modifier.weight(1f),
+                                                flight = pageFlight,
+                                            )
+                                        }
+                                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                                    }
+                                }
+                            }
+                            layout.grid -> {
+                                itemsIndexed(visible.chunked(columns), key = { _, pair -> "g" + pair.first().uri.toString() }) { rowIndex, pair ->
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                                            .animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial()),
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                    ) {
+                                        pair.forEachIndexed { i, track ->
+                                            TrackTile(
+                                                track, rowIndex * columns + i, verdictByTrack[track.uri.toString()], { b, c -> onOpen(track, b, c) },
+                                                Modifier.weight(1f), flight,
+                                                selected = track.uri.toString() in pickedIds, selecting = selecting, onToggle = { togglePick(track) },
+                                            )
+                                        }
+                                        repeat(columns - pair.size) { Spacer(Modifier.weight(1f)) }
+                                    }
+                                }
+                            }
+                            else -> {
+                                itemsIndexed(visible, key = { _, t -> t.uri.toString() }) { index, track ->
+                                    TrackRow(
+                                        track, index, verdictByTrack[track.uri.toString()], { b, c -> onOpen(track, b, c) },
+                                        Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial())
+                                            .padding(start = 8.dp, end = 8.dp, bottom = 2.dp),
+                                        flight,
+                                        selected = track.uri.toString() in pickedIds, selecting = selecting, onToggle = { togglePick(track) },
+                                        corners = segmentCorners(index, visible.size),
+                                    )
+                                }
                             }
                         }
-                    } else {
-                        itemsIndexed(visible, key = { _, t -> t.uri.toString() }) { index, track ->
-                            TrackRow(
-                                track, index, verdictByTrack[track.uri.toString()], { b, c -> onOpen(track, b, c) },
-                                Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = Motion.spatial()),
-                                flight,
-                                selected = track.uri.toString() in pickedIds, selecting = selecting, onToggle = { togglePick(track) },
-                            )
-                        }
+                        item(key = "bottom") { Spacer(Modifier.height(navBar + (if (dockVisible) 148.dp else 24.dp))) }
                     }
                 }
-            }
-            item(key = "bottom") {
-                Spacer(Modifier.height(com.rotatsulabs.specty.ui.theme.LocalNavBarInset.current + (if (dockVisible) 128.dp else 24.dp)))
             }
         }
 
@@ -432,7 +410,7 @@ fun LibraryScreen(
                         pickedRaw = ""
                     }
                 },
-                modifier = Modifier.padding(bottom = com.rotatsulabs.specty.ui.theme.LocalNavBarInset.current + (if (dockVisible) 112.dp else 0.dp)),
+                modifier = Modifier.padding(bottom = com.rotatsulabs.specty.ui.theme.LocalNavBarInset.current + (if (dockVisible) 132.dp else 0.dp)),
             )
         }
     }
@@ -440,54 +418,61 @@ fun LibraryScreen(
 
 // ---- header --------------------------------------------------------------------------------
 
+private fun browseAt(page: Int): BrowseKind = BrowseKind.entries[page.coerceIn(0, BrowseKind.entries.lastIndex)]
+
+/** Large outer corners on the first and last row of a group, small ones where rows meet. */
+private fun segmentCorners(index: Int, count: Int): Corners {
+    val top = if (index == 0) 24.dp else 6.dp
+    val bottom = if (index == count - 1) 24.dp else 6.dp
+    return Corners(top, top, bottom, bottom)
+}
+
+/** The title, what the page holds, and two joined buttons: sort and more. */
 @Composable
 private fun Header(
-    trackCount: Int,
-    filterCount: Int,
-    onFilter: () -> Unit,
+    subtitle: String?,
+    canRescan: Boolean,
+    onCheckAll: (() -> Unit)?,
     onRescan: () -> Unit,
     onPickFile: () -> Unit,
-    layoutMenu: @Composable () -> Unit,
     onSettings: () -> Unit,
-    canRescan: Boolean,
-    canScan: Boolean,
-    unscanned: Int,
-    onScanAll: () -> Unit,
-    brandModifier: Modifier,
+    sortButton: @Composable (Corners) -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    // The list already pads for the status bar, so the bar must not add it a second time.
-    ExpressiveTopBar(
-        title = stringResource(R.string.nav_library),
-        modifier = brandModifier.consumeWindowInsets(WindowInsets.statusBars),
-        subtitle = if (trackCount > 0) pluralStringResource(R.plurals.library_tracks, trackCount, trackCount) else null,
-        actions = {
-            if (filterCount >= 0) FilterButton(filterCount, onFilter)
-            layoutMenu()
+    var covered by remember { mutableStateOf(false) }
+    var leaving by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.nav_library), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            sortButton(Corners(24.dp, 8.dp, 8.dp, 24.dp))
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.library_more)) }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    ExpressiveMenuItem(
-                        text = { Text(stringResource(R.string.library_analyse)) },
-                        leadingIcon = { Icon(Icons.Rounded.FolderOpen, contentDescription = null) },
-                        onClick = { menu = false; onPickFile() },
-                    )
-                    if (canRescan) {
-                        ExpressiveMenuItem(
-                            text = { Text(stringResource(R.string.library_menu_rescan)) },
-                            leadingIcon = { Icon(Icons.Rounded.Refresh, contentDescription = null) },
-                            onClick = { menu = false; onRescan() },
-                        )
+                HeaderAction(
+                    Icons.Rounded.MoreVert, stringResource(R.string.library_more), { leaving = false; menu = true },
+                    Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, barCorners(1, 2),
+                )
+                KitFromMaterial {
+                    Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }, leaving = leaving) {
+                        MenuItem(stringResource(R.string.library_analyse), null, { menu = false; onPickFile() }, icon = Icons.Rounded.FolderOpen)
+                        if (onCheckAll != null) {
+                            MenuItem(stringResource(R.string.library_check_all), null, { menu = false; onCheckAll() }, icon = Icons.Rounded.DoneAll)
+                        }
+                        if (canRescan) {
+                            MenuItem(stringResource(R.string.library_menu_rescan), null, { menu = false; onRescan() }, icon = Icons.Rounded.Refresh)
+                        }
+                        MenuItem(stringResource(R.string.settings_title), null, { leaving = true; menu = false; onSettings() }, icon = Icons.Rounded.Settings)
                     }
-                    ExpressiveMenuItem(
-                        text = { Text(stringResource(R.string.settings_title)) },
-                        leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
-                        onClick = { menu = false; onSettings() },
-                    )
                 }
             }
-        },
-    )
+        }
+    }
 }
 
 /** The app icon, drawn live: three overlapping sound bars that keep moving. */
@@ -583,6 +568,7 @@ private fun BatchCard(batch: BatchScanner.State, onCancel: () -> Unit, onDismiss
 /** Sort, order and list or grid, in one menu next to the filter button. */
 @Composable
 private fun LayoutMenu(
+    shape: Corners,
     browse: BrowseKind,
     sort: SortField,
     ascending: Boolean,
@@ -592,31 +578,32 @@ private fun LayoutMenu(
     onToggleGrid: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val rotation by animateFloatAsState(if (ascending) 0f else 180f, Motion.spatial(), label = "sortArrow")
+    var covered by remember { mutableStateOf(false) }
     Box {
-        ExpressiveIconButton(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_by), { menu = true }, tonal = false)
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(20.dp)) {
-            if (browse == BrowseKind.Tracks) {
-                MenuLabel(stringResource(R.string.library_sort_by))
-                SortField.entries.forEach { key ->
-                    ExpressiveMenuItem(
-                        text = { Text(stringResource(key.labelRes()), fontWeight = if (key == sort) FontWeight.Bold else FontWeight.Normal) },
-                        checked = key == sort,
-                        onClick = { menu = false; onSort(key) },
+        HeaderAction(
+            Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_by), { menu = true },
+            Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, shape,
+        )
+        KitFromMaterial {
+            Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }) {
+                if (browse == BrowseKind.Tracks) {
+                    MenuLabel(stringResource(R.string.library_sort_by))
+                    SortField.entries.forEach { key ->
+                        MenuItem(stringResource(key.labelRes()), key == sort, { menu = false; onSort(key) })
+                    }
+                    MenuDivider()
+                }
+                MenuItem(
+                    stringResource(if (ascending) R.string.library_ascending else R.string.library_descending), null, onToggleOrder,
+                    icon = if (ascending) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                )
+                if (browse == BrowseKind.Tracks) {
+                    MenuItem(
+                        stringResource(if (grid) R.string.library_show_list else R.string.library_show_grid), null, { menu = false; onToggleGrid() },
+                        icon = if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
                     )
                 }
-                HorizontalDivider(Modifier.padding(vertical = 4.dp))
             }
-            ExpressiveMenuItem(
-                text = { Text(stringResource(if (ascending) R.string.library_ascending else R.string.library_descending)) },
-                leadingIcon = { Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = null, modifier = Modifier.rotate(rotation)) },
-                onClick = { onToggleOrder() },
-            )
-            ExpressiveMenuItem(
-                text = { Text(stringResource(if (grid) R.string.library_show_list else R.string.library_show_grid)) },
-                leadingIcon = { Icon(if (grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView, contentDescription = null) },
-                onClick = { menu = false; onToggleGrid() },
-            )
         }
     }
 }
@@ -648,6 +635,7 @@ internal fun TrackRow(
     selected: Boolean = false,
     selecting: Boolean = false,
     onToggle: () -> Unit = {},
+    corners: Corners = SpectyShapes.Row,
 ) {
     var bounds by remember { mutableStateOf<Rect?>(null) }
     var coverBounds by remember { mutableStateOf<Rect?>(null) }
@@ -655,14 +643,14 @@ internal fun TrackRow(
     val cover = if (style.compact) 44.dp else 56.dp
     MorphSurface(
         modifier = modifier.fillMaxWidth().onGloballyPositioned { bounds = it.boundsInRoot() },
-        corners = SpectyShapes.Row,
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        corners = corners,
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         animateColor = selecting,
         onClick = { if (selecting) onToggle() else onOpen(bounds, CoverSource(coverBounds, com.rotatsulabs.specty.ui.rowCoverSpec(style), 180)) },
         onLongClick = onToggle,
     ) {
         Row(
-            Modifier.padding(horizontal = 16.dp, vertical = if (style.compact) 6.dp else 8.dp),
+            Modifier.padding(horizontal = 12.dp, vertical = if (style.compact) 6.dp else 10.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -676,7 +664,11 @@ internal fun TrackRow(
                         .graphicsLayer { alpha = if (flight?.hides(track.uri) == true) 0f else 1f },
                     sizePx = 180,
                 ) { CoverFallback(track) }
-                if (selected) SelectMark(Modifier.align(Alignment.BottomEnd))
+                if (selected) {
+                    SelectMark(Modifier.align(Alignment.BottomEnd))
+                } else if (verdict != null && style.showResult) {
+                    CoverBadge(verdict, Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).afterFlight(flight, track.uri))
+                }
             }
             Column(Modifier.weight(1f)) {
                 Text(track.title.withoutExplicitMark(), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -696,8 +688,35 @@ internal fun TrackRow(
                     )
                 }
             }
-            if (verdict != null && style.showResult) VerdictBadge(verdict)
         }
+    }
+}
+
+/**
+ * For what sits on top of a cover: gone while the cover is travelling, which draws above the whole list, and faded back
+ * in once it has landed instead of popping over it.
+ */
+@Composable
+private fun Modifier.afterFlight(flight: CoverFlight?, uri: Uri): Modifier {
+    val away = flight?.hides(uri) == true
+    val shown by animateFloatAsState(if (away) 0f else 1f, if (away) snap() else Motion.effects(), label = "afterFlight")
+    return graphicsLayer {
+        alpha = shown
+        scaleX = 0.7f + 0.3f * shown
+        scaleY = scaleX
+    }
+}
+
+/** A track's result as a small mark on the corner of its cover, which leaves the title the full width. */
+@Composable
+private fun CoverBadge(verdict: Verdict, modifier: Modifier = Modifier) {
+    val look = verdictStyle(verdict) ?: return
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier.size(22.dp).background(scheme.surfaceContainerLow, CircleShape).padding(2.dp).background(look.accent, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(look.icon, contentDescription = look.label, modifier = Modifier.size(12.dp), tint = scheme.surface)
     }
 }
 
@@ -743,12 +762,12 @@ private fun TrackTile(
                         .graphicsLayer { alpha = if (flight?.hides(track.uri) == true) 0f else 1f },
                     sizePx = 420,
                 ) { CoverFallback(track) }
-                if (verdict != null) Box(Modifier.align(Alignment.TopEnd).padding(10.dp)) { VerdictBadge(verdict) }
+                if (verdict != null) Box(Modifier.align(Alignment.TopEnd).padding(10.dp).afterFlight(flight, track.uri)) { VerdictBadge(verdict) }
                 if (selected) SelectMark(Modifier.align(Alignment.TopStart).padding(10.dp))
                 if (track.extension.isNotEmpty()) {
                     Pill(
                         track.extension,
-                        Modifier.align(Alignment.BottomStart).padding(10.dp),
+                        Modifier.align(Alignment.BottomStart).padding(10.dp).afterFlight(flight, track.uri),
                         container = Color.Black.copy(alpha = 0.55f),
                         content = Color.White,
                     )
@@ -773,16 +792,6 @@ private fun TrackTile(
     }
 }
 
-
-@Composable
-private fun MenuLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
-}
 
 /** Tick on the cover of a track picked for comparing. */
 @Composable
@@ -832,7 +841,7 @@ private fun FolderPrompt(onPick: () -> Unit) {
         title = stringResource(R.string.library_prompt_title),
         message = stringResource(R.string.library_prompt_message),
         modifier = Modifier.fillMaxSize(),
-        action = { ExpressiveButton(stringResource(R.string.library_choose_folder), onPick) },
+        action = { ExpressiveButton(stringResource(R.string.library_choose_folder), onPick, icon = Icons.Rounded.CreateNewFolder) },
     )
 }
 

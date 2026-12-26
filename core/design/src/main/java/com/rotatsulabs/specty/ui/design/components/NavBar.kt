@@ -12,6 +12,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -90,8 +94,8 @@ enum class NavLabels { Always, ActiveOnly, Never }
 /** One destination of the bottom bar. [icon] is shown when it is not selected and [selectedIcon] when it is. */
 class NavItem(val label: String, val icon: ImageVector, val selectedIcon: ImageVector = icon)
 
-// Long S-curves with no initial speed spike, so the highlight leaves from rest the way liquid does.
-private val LiquidEasing = CubicBezierEasing(0.32f, 0f, 0.14f, 1f)
+// Long S-curves with no initial speed spike, so the highlight leaves from rest the way fluid does.
+private val FluidEasing = CubicBezierEasing(0.32f, 0f, 0.14f, 1f)
 private val SettleEasing = CubicBezierEasing(0.26f, 0f, 0.12f, 1f)
 private val LabelEasing = CubicBezierEasing(0.16f, 0f, 0.12f, 1f)
 
@@ -102,6 +106,8 @@ private const val DragFollowRate = 16f
 private const val WallFollowRate = 14f
 private val MaxWallPull = 85.dp
 private val PillHeight = 64.dp
+private val SearchCorner = 22.dp
+private val StackedSlot = 84.dp
 
 private fun smoothstep(x: Float): Float {
     val t = x.coerceIn(0f, 1f)
@@ -133,6 +139,8 @@ fun SpectyNavigationBar(
     labels: NavLabels = NavLabels.ActiveOnly,
     /** True when the bar sits inside another screen, where it takes no room for the keyboard or the system bars. */
     embedded: Boolean = false,
+    /** While pages are moving, where they are between destinations, so the highlight travels with them; else null. */
+    follow: () -> Float? = { null },
 ) {
     val split = items.size - separated
     val reduced = com.rotatsulabs.specty.ui.theme.LocalReducedMotion.current
@@ -157,14 +165,15 @@ fun SpectyNavigationBar(
     // The name stays on the destination the highlight left until the highlight has arrived at the new one.
     var labelOwner by remember { mutableIntStateOf(selected) }
     LaunchedEffect(selected) {
-        if (!dragging && labelOwner != selected) {
+        // Search keeps the name where it was, so the bar unfolds with it already in place.
+        if (selected < split && !dragging && labelOwner != selected) {
             androidx.compose.runtime.snapshotFlow { abs(slot.value - selected) <= 0.1f && abs(wall.value) < 0.002f }.first { it }
             labelOwner = selected
         }
     }
     LaunchedEffect(dragging, reduced) {
         if (dragging && !reduced) {
-            magnify.animateTo(1f, tween(420, easing = LiquidEasing))
+            magnify.animateTo(1f, tween(420, easing = FluidEasing))
         } else if (reduced) {
             magnify.snapTo(0f)
         } else {
@@ -175,9 +184,27 @@ fun SpectyNavigationBar(
     // 0 while the bar shows destinations, 1 once search has filled the row.
     val open by animateFloatAsState(if (searching) 1f else 0f, spring(dampingRatio = 0.82f, stiffness = 380f), label = "navSearch")
 
-    LaunchedEffect(selected) {
+    val following by rememberUpdatedState(follow)
+    LaunchedEffect(Unit) {
+        var followed = false
+        androidx.compose.runtime.snapshotFlow { following() }.collect { at ->
+            if (dragging || settleTo != null) return@collect
+            if (at != null) {
+                slot.snapTo(at)
+                followed = true
+            } else if (followed) {
+                // The pages stopped, perhaps back where they began: finish the last bit of the way.
+                followed = false
+                launch { slot.animateTo(currentSelected.toFloat(), tween(200, easing = SettleEasing)) }
+            }
+        }
+    }
+    // Also runs once a slide has settled: the selection may have changed back while the highlight was still moving.
+    LaunchedEffect(selected, dragging, settleTo) {
         if (!dragging && settleTo == null && slot.targetValue != selected.toFloat()) {
-            slot.animateTo(selected.toFloat(), tween(400, easing = LiquidEasing))
+            // Back from search the highlight is simply there; travelling in from the search button only delays it.
+            if (slot.targetValue >= split && selected < split) slot.snapTo(selected.toFloat())
+            else slot.animateTo(selected.toFloat(), tween(400, easing = FluidEasing))
         }
     }
     LaunchedEffect(dragging) {
@@ -199,8 +226,8 @@ fun SpectyNavigationBar(
         }
     }
 
-    val indicatorColor = MaterialTheme.colorScheme.secondaryContainer
-    val onIndicator = MaterialTheme.colorScheme.onSecondaryContainer
+    val indicatorColor = MaterialTheme.colorScheme.primary
+    val onIndicator = MaterialTheme.colorScheme.onPrimary
     val geo = remember { FloatArray(4) }
     // Draws the highlight in a pill's own coordinates. Every pill draws it and clips to itself, so it slips from one to the next.
     val drawIndicator: DrawScope.(Offset) -> Unit = { pillRoot ->
@@ -373,7 +400,7 @@ fun SpectyNavigationBar(
         // while the main pill shrinks into a single button. Nothing is swapped; the same two pills move.
         MorphRow(open, Modifier.fillMaxWidth()) {
             NavPill(
-                Modifier.graphicsLayer {
+                modifier = Modifier.graphicsLayer {
                     // Pulled past an end, the whole bar, icons and all, stretches that way from the opposite edge.
                     val pull = wall.value
                     if (size.width > 0f && pull != 0f && open < 0.01f) {
@@ -384,6 +411,7 @@ fun SpectyNavigationBar(
                         translationX = pull * 6.dp.toPx()
                     }
                 },
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
                 indicator = drawIndicator, stretch = { wall.value },
             ) {
                 Box(Modifier.fillMaxHeight().clip(CircleShape), contentAlignment = Alignment.Center) {
@@ -398,9 +426,10 @@ fun SpectyNavigationBar(
                                 showLabel = when (labels) { NavLabels.Always -> true; NavLabels.Never -> false; NavLabels.ActiveOnly -> i == labelOwner },
                                 coverage = { smoothstep(1f - (abs(slot.value - i) / 0.65f).coerceIn(0f, 1f)) },
                                 magnify = { magnify.value },
-                                modifier = (if (labels == NavLabels.Always) Modifier.weight(1f) else Modifier)
+                                // With every name showing, the slots are equal and nothing moves but the highlight.
+                                modifier = (if (labels == NavLabels.Always) Modifier.weight(1f, fill = false).width(StackedSlot) else Modifier)
                                     .onGloballyPositioned { if (abs(wall.value) < 0.002f) rects[i] = it.boundsInRoot() },
-                                compact = labels == NavLabels.Always,
+                                stacked = labels == NavLabels.Always,
                             )
                         }
                     }
@@ -412,11 +441,14 @@ fun SpectyNavigationBar(
                 }
             }
             NavPill(
-                Modifier.graphicsLayer {
+                modifier = Modifier.graphicsLayer {
                     // The search button is carried along as the bar stretches toward it.
                     val pull = wall.value
                     translationX = if (open > 0.01f) 0f else if (pull > 0f) pull * (22.dp.toPx() + 6.dp.toPx()) else pull * 6.dp.toPx() * 0.35f
                 },
+                // At rest search is a squircle button in the accent; opening, it relaxes into the pill the field lives in.
+                color = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh, open.coerceIn(0f, 1f)),
+                shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(SearchCorner, PillHeight / 2, open.coerceIn(0f, 1f))),
                 indicator = drawIndicator, stretch = { wall.value },
             ) {
                 Box(Modifier.fillMaxSize().clip(CircleShape), contentAlignment = Alignment.CenterStart) {
@@ -426,6 +458,7 @@ fun SpectyNavigationBar(
                                 items[i], i == selected, i == shown, { current(i) }, showLabel = false,
                                 coverage = { smoothstep(1f - (abs(slot.value - i) / 0.65f).coerceIn(0f, 1f)) }, magnify = { magnify.value },
                                 modifier = Modifier.onGloballyPositioned { if (abs(wall.value) < 0.002f) rects[i] = it.boundsInRoot() },
+                                restColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
                     }
@@ -475,7 +508,9 @@ private fun MorphRow(progress: Float, modifier: Modifier = Modifier, content: @C
 /** A floating pill with its own shadow, and the selection highlight drawn inside it. */
 @Composable
 private fun NavPill(
+    color: Color,
     modifier: Modifier = Modifier,
+    shape: Shape = CircleShape,
     indicator: (DrawScope.(Offset) -> Unit)? = null,
     /** How far the pill is stretched, so its resting position is kept while it is. */
     stretch: () -> Float = { 0f },
@@ -484,8 +519,8 @@ private fun NavPill(
     var root by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier
-            .shadow(3.dp, CircleShape, clip = false)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+            .shadow(6.dp, shape, clip = false)
+            .background(color, shape)
             .onGloballyPositioned { if (abs(stretch()) < 0.002f) root = it.positionInRoot() }
             .drawBehind { if (indicator != null) indicator(root) }
             .padding(Spacing.Xs),
@@ -505,14 +540,19 @@ private fun NavDestination(
     coverage: () -> Float,
     magnify: () -> Float,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
+    stacked: Boolean = false,
+    /** The icon's colour while the highlight is elsewhere. */
+    restColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val scheme = MaterialTheme.colorScheme
     val label by animateFloatAsState(if (showLabel) 1f else 0f, tween(330, easing = LabelEasing), label = "navLabel")
     // The icon takes the highlight's colour as the highlight passes under it, and swells with it while it is held.
-    val content = androidx.compose.ui.graphics.lerp(scheme.onSurfaceVariant, scheme.onSecondaryContainer, coverage())
-    val gap = with(LocalDensity.current) { (if (compact) 4.dp else 8.dp).roundToPx() }
-    Row(
+    val content = androidx.compose.ui.graphics.lerp(restColor, scheme.onPrimary, coverage())
+    val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
+    val icon = @Composable {
+        Icon(if (active) item.selectedIcon else item.icon, contentDescription = null, tint = content, modifier = Modifier.requiredSize(24.dp))
+    }
+    Box(
         modifier
             .height(Spacing.MinTarget + Spacing.Sm)
             .clip(CircleShape)
@@ -523,26 +563,34 @@ private fun NavDestination(
                 scaleX = s
                 scaleY = s
             }
-            .padding(horizontal = if (compact) 8.dp else 14.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = if (stacked) 4.dp else 14.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(if (active) item.selectedIcon else item.icon, contentDescription = null, tint = content, modifier = Modifier.requiredSize(24.dp))
-        Text(
-            item.label,
-            style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
-            color = content,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier
-                .alpha(label)
-                .clipToBounds()
-                .layout { measurable, _ ->
-                    val p = measurable.measure(Constraints())
-                    val w = ((p.width + gap) * label).roundToInt()
-                    layout(w, p.height) { p.place((gap * label).roundToInt(), 0) }
-                },
-        )
+        if (stacked) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                icon()
+                Text(item.label, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            icon()
+            Text(
+                item.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = content,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier
+                    .alpha(label)
+                    .clipToBounds()
+                    .layout { measurable, _ ->
+                        val p = measurable.measure(Constraints())
+                        val w = ((p.width + gap) * label).roundToInt()
+                        layout(w, p.height) { p.place((gap * label).roundToInt(), 0) }
+                    },
+            )
+            }
+        }
     }
 }

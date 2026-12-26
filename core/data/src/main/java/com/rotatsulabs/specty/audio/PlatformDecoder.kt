@@ -7,6 +7,7 @@ import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import com.rotatsulabs.specty.data.Trace
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -49,6 +50,7 @@ object PlatformDecoder {
             val mime = format.getString(MediaFormat.KEY_MIME) ?: throw Unavailable("The audio track has no type")
             val name = MediaCodecList(MediaCodecList.REGULAR_CODECS).findDecoderForFormat(format)
                 ?: throw Unavailable("This device has no decoder for $mime")
+            Trace.d("MediaCodec") { "decoder=$name mime=$mime format=$format" }
             extractor.selectTrack(track)
 
             codec = open(name, format)
@@ -83,6 +85,7 @@ object PlatformDecoder {
                     when {
                         index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                             val changed = codec.outputFormat
+                            Trace.d("MediaCodec") { "Output format: $changed" }
                             rate = changed.intOr(MediaFormat.KEY_SAMPLE_RATE, rate)
                             channels = changed.intOr(MediaFormat.KEY_CHANNEL_COUNT, channels)
                             encoding = changed.intOr(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
@@ -135,6 +138,7 @@ object PlatformDecoder {
                 return codec
             } catch (e: Exception) {
                 runCatching { codec.release() }
+                Trace.w("MediaCodec", e) { "$name did not start (float output=$float)" }
                 if (!float) throw Unavailable("The device decoder could not start: ${e.message ?: e.javaClass.simpleName}", e)
             }
         }

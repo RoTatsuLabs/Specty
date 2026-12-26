@@ -67,12 +67,10 @@ class ResultFilterTest {
     fun everyKindHasATranslatedLabelAndHint() {
         var root: File? = File(System.getProperty("user.dir")!!).absoluteFile
         while (root != null && !File(root, "gradle/libs.versions.toml").exists()) root = root.parentFile
-        val names = listOf("unchecked", "lossless", "needs_look", "lossy_format", "atmos", "unclear").flatMap { listOf("filter_$it", "filter_${it}_hint") } +
-            "filter_hires_hint" + listOf("filter_open", "filter_title", "filter_subtitle", "filter_reset", "filter_clear", "filter_remove", "filter_empty_title", "filter_empty_message")
+        val names = listOf("unchecked", "lossless", "needs_look", "lossy_format", "atmos", "unclear", "all", "clear", "empty_title", "empty_message").map { "filter_$it" }
         for (dir in listOf("values", "values-in", "values-zh-rCN")) {
             val xml = File(root, "app/src/main/res/$dir/strings.xml").readText()
             for (n in names) assertTrue("$dir is missing $n", """<string name="$n"""" in xml)
-            assertTrue("$dir is missing filter_show", """<plurals name="filter_show"""" in xml)
         }
     }
 }

@@ -21,7 +21,10 @@
     <string name="window_hamming_note">Lóbulo principal mais estreito, vazamento distante um pouco maior.</string>
     <string name="window_blackman_harris_note">Menor vazamento perto de tons fortes, então o conteúdo fraco ao lado deles aparece melhor. O detalhe de frequência fica um pouco mais suave.</string>
     <string name="settings_window_apply">Vale para o próximo arquivo que você analisar. Arquivos já verificados com outro tamanho ou janela são analisados de novo.</string>
-    <string name="settings_saved">Resultados salvos</string>
+    <string name="settings_storage">Armazenamento</string>
+    <string name="settings_saved_results">Resultados salvos</string>
+    <string name="settings_storage_other">Outros dados do app</string>
+    <string name="settings_storage_free">%1$s livres neste dispositivo</string>
     <string name="settings_cache">Cache</string>
     <string name="settings_cache_empty">Nenhum resultado salvo ainda.</string>
     <plurals name="settings_cache_count">
@@ -42,13 +45,11 @@
     <string name="about_title">Sobre</string>
     <string name="about_source">Código-fonte</string>
     <string name="about_report">Informar um problema</string>
-    <string name="about_privacy">Privacidade</string>
     <string name="about_privacy_title">Fica no seu dispositivo</string>
     <string name="about_privacy_desc">Toda a análise roda no seu dispositivo e nada é enviado. O Specty não declara a permissão de internet.</string>
     <string name="about_licence">Licença</string>
     <string name="about_licence_tap">%1$s. Toque para ler.</string>
     <string name="about_tagline">Laboratório de qualidade de áudio</string>
-    <string name="about_hero">Veja o que há dentro de um arquivo de áudio: o espectro, a loudness e a dinâmica, e se um arquivo lossless começou como lossy.</string>
     <string name="about_version">Versão %1$s</string>
     <plurals name="about_dev_taps">
         <item quantity="one">Mais %1$d toque para virar desenvolvedor</item>
@@ -134,9 +135,7 @@
     <string name="scan_progress">%1$d de %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Pronto, toque para ver o resultado</string>
     <string name="dock_limited">Formato lossy, não foi possível decodificar o áudio. Toque para ver os detalhes</string>
-    <string name="dock_progress">"%1$s  ·  %2$d%%"</string>
 
     <!-- Verdict pills -->
 
@@ -149,11 +148,9 @@
     <string name="toast_storage_permission">É preciso permissão de armazenamento para salvar imagens</string>
     <string name="explicit_label">Explícito</string>
     <string name="channel_short">Can. %1$d</string>
-    <string name="count_of">%1$d de %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">Analisar de novo</string>
     <string name="analysis_export">Exportar como imagem</string>
     <string name="analysis_share_title">Compartilhar análise</string>
     <string name="analysis_failed_title">Não foi possível analisar este arquivo</string>
@@ -172,8 +169,6 @@
     <string name="verdict_short_band">Corte abrupto</string>
     <string name="verdict_short_codec">Formato lossy</string>
     <string name="card_file">Arquivo</string>
-    <string name="card_levels">Níveis e dinâmica</string>
-    <string name="card_channels">Estatísticas por canal</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Faixa dinâmica</string>
@@ -192,13 +187,10 @@
     <string name="stat_dr_meter">Medidor DR</string>
     <string name="stat_peak">Pico</string>
     <string name="stat_clipping">Clipping</string>
-    <string name="stat_no_clipping">Sem clipping</string>
-    <string name="stat_clip_samples">%1$s amostras</string>
     <string name="stat_samples">Amostras</string>
     <string name="stat_effective_depth">Profundidade efetiva</string>
     <string name="stat_none">Nenhum</string>
     <string name="stat_loudest">Trecho mais alto</string>
-    <string name="stat_clipped_sections">Trechos com clipping</string>
     <string name="edge_cutoff">Corte espectral</string>
     <string name="edge_rolloff">Roll-off espectral</string>
     <string name="edge_empty_above">Vazio acima de %1$s</string>
@@ -219,16 +211,12 @@
     <string name="insight_cutoff_found_line">Corte encontrado em %1$d de %2$d trechos, a linha marca %3$s kHz.</string>
     <string name="timeline_title">Loudness ao longo do tempo</string>
     <string name="timeline_silence">silêncio</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  pico %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  pico %3$s dBFS  ·  %4$d com clipping"</string>
-    <string name="timeline_hint">Toque no gráfico para ler um ponto. Linha: loudness, área sombreada: pico, marcas vermelhas: clipping.</string>
     <string name="stereo_title">Estéreo e offset</string>
     <string name="stereo_correlation">Correlação</string>
     <string name="stereo_out_of_phase">-1 fora de fase</string>
     <string name="stereo_mono">+1 mono</string>
     <string name="stereo_note_phase">Forte cancelamento de fase: o nível pode cair ou sumir ao somar em mono.</string>
     <string name="stereo_note_wide">Imagem muito ampla, com pouco em comum entre os canais.</string>
-    <string name="stereo_note_normal">Largura estéreo normal.</string>
     <string name="stereo_note_mono">Canais quase idênticos; na prática, mono.</string>
     <string name="stereo_balance">Balanço</string>
     <string name="stereo_centred">Centralizado</string>
@@ -353,6 +341,7 @@
     <string name="scan_note_cooling">Em pausa enquanto o celular esfria ou carrega</string>
     <string name="scan_note_interrupted">A varredura foi interrompida. Analise de novo para continuar.</string>
     <string name="scan_note_start_failed">Não foi possível iniciar a varredura: %1$s</string>
+    <string name="scan_note_charger">Aguardando o carregador</string>
     <string name="stage_reading">Lendo o arquivo</string>
     <string name="stage_decoding">Decodificando</string>
     <string name="stage_analysing">Analisando</string>
@@ -374,32 +363,15 @@
     <string name="language_system">Padrão do sistema</string>
 
     <!-- Library filter -->
-    <string name="filter_open">Filtrar por resultado</string>
-    <string name="filter_title">Filtrar por resultado</string>
-    <string name="filter_subtitle">Escolha um ou mais. Uma faixa aparece quando corresponde a qualquer um deles.</string>
     <string name="filter_unchecked">Não verificado</string>
-    <string name="filter_unchecked_hint">Ainda não analisado</string>
     <string name="filter_lossless">Lossless</string>
-    <string name="filter_lossless_hint">Áudio lossless de verdade</string>
-    <string name="filter_hires_hint">Lossless acima de 48 kHz</string>
     <string name="filter_needs_look">Merece atenção</string>
-    <string name="filter_needs_look_hint">Provavelmente feito de uma fonte lossy ou com upsampling</string>
     <string name="filter_lossy_format">Formato lossy</string>
-    <string name="filter_lossy_format_hint">MP3, AAC e outros codecs lossy</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">Áudio de objetos, sem avaliação de origem lossy</string>
     <string name="filter_unclear">Pouco claro</string>
-    <string name="filter_unclear_hint">Roll-off, corte abrupto ou evidência insuficiente</string>
-    <string name="filter_reset">Redefinir</string>
     <string name="filter_clear">Limpar filtros</string>
-    <string name="filter_remove">Remover filtro %1$s</string>
     <string name="filter_empty_title">Nenhuma faixa corresponde</string>
     <string name="filter_empty_message">Nada na sua biblioteca tem esses resultados ainda. Limpe o filtro para ver tudo.</string>
-    <plurals name="filter_show">
-        <item quantity="one">Mostrar %1$d faixa</item>
-        <item quantity="many">Mostrar %1$d de faixas</item>
-        <item quantity="other">Mostrar %1$d faixas</item>
-    </plurals>
     <string name="sort_album">Álbum</string>
     <string name="sort_modified">Modificação</string>
     <string name="sort_result">Resultado</string>
@@ -466,14 +438,17 @@
     <string name="settings_scanning">Varredura</string>
     <string name="settings_scan_start">Analisar ao abrir o app</string>
     <string name="settings_scan_start_desc">Verifica faixas novas e alteradas sempre que você abre o Specty.</string>
+    <string name="settings_scanning_desc">Quando a biblioteca é verificada e o que fica de fora.</string>
+    <string name="settings_scan_charging">Analisar só durante o carregamento</string>
+    <string name="settings_scan_charging_desc">A varredura da biblioteca espera o celular ser conectado à tomada.</string>
     <string name="settings_skip_short">Ignorar arquivos curtos</string>
     <string name="settings_skip_short_desc">As varreduras da biblioteca deixam de fora arquivos menores que isto.</string>
     <string name="settings_skip_off">Desativado</string>
-    <string name="settings_skip_30">30 s</string>
-    <string name="settings_skip_60">1 min</string>
-    <string name="settings_skip_120">2 min</string>
+    <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reduzir movimento</string>
     <string name="settings_reduce_motion_desc">Menos transições deslizantes, e a barra de navegação não estica mais.</string>
+    <string name="settings_haptics">Vibração</string>
+    <string name="settings_haptics_desc">Um toque leve ao deslizar entre abas ou selecionar algo.</string>
     <string name="settings_preview_title">Faixa de exemplo</string>
     <string name="settings_preview_sub">Artista · Álbum</string>
     <string name="settings_preset">Predefinição</string>
@@ -519,7 +494,8 @@
     <string name="term_upsampled_body">Um arquivo salvo com taxa de amostragem maior do que a que o conteúdo já teve, então a faixa extra está vazia. O espectrograma termina no limite antigo.</string>
     <string name="term_band_limited">Banda limitada</string>
     <string name="term_band_limited_body">Áudio que termina em uma borda abrupta abaixo da frequência máxima do arquivo, sem outros indícios de origem lossy ou com upsampling.</string>
-    <string name="settings_preview">Pré-visualização</string>
+    <string name="settings_spec_step">Passo de frequência: %1$s Hz</string>
+    <string name="settings_spec_span">Janela de tempo: %1$s ms</string>
     <string name="settings_navigation">Barra de navegação</string>
     <string name="settings_tab_titles">Títulos das abas</string>
     <string name="settings_tab_titles_desc">Quando os destinos da barra mostram o nome.</string>
@@ -548,4 +524,30 @@
     <string name="term_rolloff">Roll-off</string>
     <string name="term_rolloff_body">Uma queda gradual do topo do espectro, sem borda abrupta. Filtros de masterização, gravações antigas e filtros passa-baixa suaves fazem isso, e não indica origem lossy.</string>
     <string name="dock_queued">%1$d na fila</string>
+    <string name="speaker_left">Esquerdo</string>
+    <string name="speaker_right">Direito</string>
+    <string name="speaker_front_left">Frontal esquerdo</string>
+    <string name="speaker_front_right">Frontal direito</string>
+    <string name="speaker_center">Central</string>
+    <string name="speaker_subwoofer">Subwoofer</string>
+    <string name="speaker_surround_left">Surround esquerdo</string>
+    <string name="speaker_surround_right">Surround direito</string>
+    <string name="speaker_rear_left">Traseiro esquerdo</string>
+    <string name="speaker_rear_right">Traseiro direito</string>
+    <string name="analysis_tab_channels">Canais</string>
+    <string name="stat_range">Faixa</string>
+    <string name="stat_clipped_samples">Amostras cortadas</string>
+    <string name="timeline_clipped_of">%1$d de %2$d cortadas</string>
+    <string name="timeline_peak">pico %1$s dBFS</string>
+    <string name="timeline_clipped">%1$d cortadas</string>
+    <string name="stereo_width_phase">Fora de fase</string>
+    <string name="stereo_width_wide">Muito amplo</string>
+    <string name="stereo_width_normal">Largura normal</string>
+    <string name="stereo_width_mono">Quase mono</string>
+    <string name="filter_all">Tudo</string>
+    <string name="library_check_all">Verificar tudo</string>
+    <string name="library_checked_of">%1$d de %2$d verificadas</string>
+    <string name="library_export_csv">Exportar como CSV</string>
+    <string name="library_export_done">CSV salvo</string>
+    <string name="library_export_failed">Não foi possível salvar o CSV</string>
 </resources>

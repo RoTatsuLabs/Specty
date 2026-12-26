@@ -1,9 +1,11 @@
 package com.rotatsulabs.specty.ui.design
 
+import androidx.compose.animation.core.CubicBezierEasing
+
 /**
  * The numbers behind the back gesture, kept free of Android so they can be tested. A screen's "pose" runs from 0
- * (fully shown) to 1 (gone). A full swipe only carries it part of the way, like the system's own back preview, and
- * letting go to commit finishes the rest with a spring from wherever the finger left it.
+ * (fully shown) to 1 (gone). The look is AOSP's cross-activity back animation: a full swipe shows the preview, the
+ * first half of the pose, and letting go to commit finishes the second half from wherever the finger left it.
  */
 object BackMath {
     /** How far a full swipe moves a sliding screen along its way out. */
@@ -16,17 +18,44 @@ object BackMath {
     const val REST = 0.6f
     private const val SETTLE_SCALE = 0.9f
 
-    private const val SHRINK = 0.2f
-    private const val SHIFT = 0.16f
-    private const val LIFT_GAIN = 0.35f
+    /** How much smaller both screens are at a full swipe. */
+    private const val SHRINK = 0.1f
+    private const val SHIFT = 0.05f
+    private const val LIFT_GAIN = 0.15f
 
-    /** The screen may follow the finger up or down by at most this share of its height. */
-    const val LIFT_LIMIT = 0.08f
+    /** The screen may follow the finger up or down by at most this share of its height, less [MARGIN_DP]. */
+    const val LIFT_LIMIT = 0.05f
+
+    /** The gap left between the shrunk screen and the edge it moves toward. */
+    const val MARGIN_DP = 8f
+
+    /** How far to the side the screen underneath waits, and how far the leaving one travels once committed. */
+    const val OFFSET_DP = 96f
+
+    /** Corner radius of a screen during the swipe. */
+    const val CORNER_DP = 32f
+
+    /** How dark the screen underneath is while the finger is down. */
+    const val SCRIM_DARK = 0.8f
+    const val SCRIM_LIGHT = 0.2f
+
+    /** The curve the system puts on the finger's progress, so most of the preview happens early in the swipe. */
+    private val gestureEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
     private const val FADE_START = 0.5f
+    private const val FADE_SPAN = 0.2f
     private const val CORNER_RAMP = 3f
 
     /** Pose of a sliding or rising screen for a swipe [progress] of 0 to 1. */
-    fun pose(progress: Float): Float = progress.coerceIn(0f, 1f) * GESTURE_RANGE
+    fun pose(progress: Float): Float = gestureEasing.transform(progress.coerceIn(0f, 1f)) * GESTURE_RANGE
+
+    /** How much of the swipe preview a pose shows, 0 to 1. */
+    fun preview(pose: Float): Float = (pose / GESTURE_RANGE).coerceIn(0f, 1f)
+
+    /** How far a committed back has got past the preview, 0 to 1. */
+    fun finish(pose: Float): Float = ((pose - GESTURE_RANGE) / (1f - GESTURE_RANGE)).coerceIn(0f, 1f)
+
+    /** Scale of the screen underneath: matched to the leaving one, returning to full size as the back completes. */
+    fun behindScale(preview: Float, finish: Float): Float = 1f - SHRINK * preview * (1f - finish)
 
     /** Progress of a container transform (1 fully open) for a swipe [progress]. */
     fun containerOpen(progress: Float): Float = 1f - progress.coerceIn(0f, 1f) * CONTAINER_RANGE
@@ -51,17 +80,22 @@ object BackMath {
         )
     }
 
-    /** Scale of the whole screen: it shrinks as it is pulled back, like the system's back preview. */
-    fun scale(pose: Float): Float = 1f - SHRINK * pose
+    private const val OPEN_SHRINK = 0.06f
 
-    /** Share of its width the screen has slid away from the edge the swipe began at. */
-    fun shift(pose: Float): Float = SHIFT * pose
+    /** Scale of a screen opening or closing without a swipe: it grows the last little way into place. */
+    fun openScale(pose: Float): Float = 1f - OPEN_SHRINK * pose.coerceIn(0f, 1f)
+
+    /** Scale of the leaving screen: it shrinks with the preview and stays there while it goes. */
+    fun scale(pose: Float): Float = 1f - SHRINK * preview(pose)
+
+    /** Share of its width the screen has moved away from the edge the swipe began at, before [MARGIN_DP]. */
+    fun shift(pose: Float): Float = SHIFT * preview(pose)
 
     /** Vertical follow of the finger: a damped share of how far it moved from where the swipe began, held to [limit]. */
     fun lift(dy: Float, limit: Float): Float = (dy * LIFT_GAIN).coerceIn(-limit, limit)
 
-    /** Opaque through the whole swipe, then fading to nothing as the exit finishes. */
-    fun alpha(pose: Float): Float = (1f - (pose - FADE_START) / (1f - FADE_START)).coerceIn(0f, 1f)
+    /** Opaque through the whole swipe, then gone early in the exit. */
+    fun alpha(pose: Float): Float = (1f - (pose - FADE_START) / FADE_SPAN).coerceIn(0f, 1f)
 
     /** Share of the full corner radius: square at rest, round after a short swipe. Rest stays unclipped. */
     fun cornerShare(pose: Float): Float = (pose * CORNER_RAMP).coerceIn(0f, 1f)

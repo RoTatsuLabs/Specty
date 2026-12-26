@@ -97,6 +97,8 @@ class BatchScanService : Service() {
         val queue = BatchScanner.queue
         var cancelled = false
         var note = ScanNote.None
+        var itemBegan = 0L
+        AppLog.i("Scan") { "Service running: ${queue.size} queued, FFT $fft, window $window" }
         try {
             val engine = BatchEngine<Track>(
                 isSaved = { it.sizeBytes > 0 && cache.contains(cache.keyOf(it.uri, it.sizeBytes, it.modifiedSec, fft, window)) },
@@ -115,6 +117,8 @@ class BatchScanService : Service() {
             )
             val stop = engine.run(queue, object : BatchListener<Track> {
                 override fun onStart(index: Int, item: Track) {
+                    itemBegan = System.currentTimeMillis()
+                    AppLog.d("Scan") { "Item ${index + 1}/${queue.size} \"${item.title}\" ${item.fileName}, ${item.sizeBytes} bytes, ${item.durationMs} ms, ${item.uri}" }
                     BatchScanner.update { it.copy(current = item.title) }
                     notify(item.title, index, queue.size, force = true)
                 }
@@ -122,11 +126,16 @@ class BatchScanService : Service() {
                 override fun onProgress(index: Int, fraction: Float) = notify(queue[index].title, index, queue.size, within = fraction)
 
                 override fun onOutcome(index: Int, item: Track, outcome: BatchOutcome) {
+                    if (outcome is BatchOutcome.Failed) {
+                        AppLog.w("Scan", outcome.cause) { "Failed \"${item.title}\": ${outcome.reason}, ${item.uri}" }
+                    } else {
+                        AppLog.d("Scan") { "Item ${index + 1} $outcome in ${System.currentTimeMillis() - itemBegan} ms" }
+                    }
                     BatchScanner.update {
                         when (outcome) {
                             BatchOutcome.Skipped -> it.copy(skipped = it.skipped + 1)
                             is BatchOutcome.Done -> it.copy(done = it.done + 1, flagged = it.flagged + if (outcome.flagged) 1 else 0)
-                            is BatchOutcome.Failed -> { AppLog.w("Scan") { "Failed: ${item.title}" }; it.copy(failed = it.failed + 1) }
+                            is BatchOutcome.Failed -> it.copy(failed = it.failed + 1)
                         }
                     }
                 }
@@ -148,20 +157,37 @@ class BatchScanService : Service() {
         }
     }
 
-    /** Waits out a hot phone or a low battery; the scan carries on by itself once it is fine again. */
+    /**
+     * Waits out a hot phone, a low battery or, when scans are kept for charging, a missing charger. The scan carries on by
+     * itself once that is over.
+     */
     private suspend fun waitUntilSafe(total: Int) {
         val power = getSystemService(PowerManager::class.java)
-        var paused = false
-        while (tooHot(power) || batteryLow()) {
-            if (!paused) {
-                paused = true
-                BatchScanner.update { it.copy(note = ScanNote.Cooling) }
-                AppLog.w("Scan") { "Paused: thermal or battery" }
-                notify(getString(R.string.scan_notif_paused), BatchScanner.state.value.processed, total, force = true)
+        var waiting = ScanNote.None
+        while (true) {
+            val now = when {
+                BatchScanner.chargingOnly && !pluggedIn() -> ScanNote.Charger
+                tooHot(power) || batteryLow() -> ScanNote.Cooling
+                else -> break
+            }
+            if (now != waiting) {
+                waiting = now
+                BatchScanner.update { it.copy(note = now) }
+                AppLog.w("Scan") { "Paused for $now: thermal ${thermalStatus(power)}, battery low ${batteryLow()}" }
+                val title = if (now == ScanNote.Charger) R.string.scan_note_charger else R.string.scan_notif_paused
+                notify(getString(title), BatchScanner.state.value.processed, total, force = true)
             }
             delay(PAUSE_POLL_MS)
         }
-        if (paused) BatchScanner.update { it.copy(note = ScanNote.None) }
+        if (waiting != ScanNote.None) {
+            AppLog.i("Scan") { "Resumed" }
+            BatchScanner.update { it.copy(note = ScanNote.None) }
+        }
+    }
+
+    private fun pluggedIn(): Boolean {
+        val status = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return true
+        return status.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
     }
 
     /** Thermal status exists from Android 10; older versions only wait on the battery. */

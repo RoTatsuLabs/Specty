@@ -10,14 +10,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import com.rotatsulabs.specty.BuildConfig
 import com.rotatsulabs.specty.ui.design.TermIcons
+import com.rotatsulabs.specty.ui.KitFromMaterial
 import androidx.compose.foundation.layout.Box
 import com.rotatsulabs.specty.ui.design.underlay
 import com.rotatsulabs.specty.ui.design.OverlayScreen
 import com.rotatsulabs.specty.ui.design.OverlayDepth
 import com.rotatsulabs.specty.ui.design.BackGesture
-import com.rotatsulabs.specty.ui.components.withoutExplicitMark
 import kotlin.math.roundToInt
-import com.rotatsulabs.specty.ui.components.CoverImage
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.StrokeCap
+import com.rotatsulabs.specty.ui.spectrogram.PaletteTiles
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import com.rotatsulabs.specty.data.Track
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.clickable
@@ -40,13 +50,10 @@ import com.rotatsulabs.specty.ui.toShape
 import com.rotatsulabs.specty.ui.RowDensity
 import com.rotatsulabs.specty.ui.RowStyle
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramPalette
-import com.rotatsulabs.specty.ui.spectrogram.SpectrogramRenderer
-import com.rotatsulabs.specty.ui.spectrogram.SpectrogramSample
-import com.rotatsulabs.specty.audio.Verdict
 import com.rotatsulabs.specty.ui.design.components.verdictStyle
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -72,8 +79,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.animation.AnimatedContent
-import com.rotatsulabs.specty.ui.design.components.SegmentedControl
-import com.rotatsulabs.specty.ui.design.components.Segment
+import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Radar
 import androidx.compose.material.icons.rounded.Label
@@ -105,7 +111,7 @@ import com.rotatsulabs.specty.ui.design.LocalThemeReveal
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
-import com.rotatsulabs.specty.ui.design.components.OptionDropdown
+import com.rotatsulabs.specty.ui.components.OptionDropdown
 import com.rotatsulabs.specty.ui.design.components.OptionSegmentedControl
 import com.rotatsulabs.specty.ui.design.components.SettingBlock
 import com.rotatsulabs.specty.ui.design.components.SettingGroup
@@ -123,6 +129,8 @@ import com.rotatsulabs.specty.ui.theme.ThemeMode
 import com.rotatsulabs.specty.ui.theme.isDarkFor
 
 private val fftChoices = listOf(1024, 2048, 4096)
+private const val SKIP_MAX_SECONDS = 180
+private const val SKIP_STEP_SECONDS = 15
 
 /** The settings tab. */
 @Composable
@@ -141,18 +149,24 @@ fun SettingsScreen(
     onShowResult: (Boolean) -> Unit,
     onShowFormat: (Boolean) -> Unit,
     onShowFolder: (Boolean) -> Unit,
+    haptics: Boolean,
+    onHaptics: (Boolean) -> Unit,
     keepAwake: Boolean,
     onKeepAwake: (Boolean) -> Unit,
     autoScan: Boolean,
     onAutoScan: (Boolean) -> Unit,
     minSeconds: Int,
     onMinSeconds: (Int) -> Unit,
+    chargingOnly: Boolean,
+    onChargingOnly: (Boolean) -> Unit,
     fftSize: Int,
     onFftSize: (Int) -> Unit,
     windowFn: WindowFn,
     onWindowFn: (WindowFn) -> Unit,
     savedCount: Int,
     previewTracks: List<Track>,
+    /** The saved verdict of every library track, null for one not checked yet. */
+    libraryResults: List<Pair<Track, com.rotatsulabs.specty.audio.Verdict?>>,
     onClearCache: () -> Unit,
     developer: Boolean,
     logging: Boolean,
@@ -179,6 +193,9 @@ fun SettingsScreen(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val open = section?.let { name -> Section.entries.firstOrNull { it.name == name } }
     var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+
+    // Held above the section pages, so the file picker's answer still has a receiver when it comes back.
+    val exportCsv = rememberCsvExport(libraryResults)
 
     var lastOpen by remember { mutableStateOf(open) }
     if (open != null) lastOpen = open
@@ -229,6 +246,7 @@ fun SettingsScreen(
                                             " · " + stringResource(language.labelRes)
                                         Section.Spectrogram -> "$fftSize · ${windowFn.label}"
                                         Section.Library -> stringResource(R.string.settings_library_desc)
+                                        Section.Scan -> stringResource(R.string.settings_scanning_desc)
                                         Section.Glossary -> stringResource(R.string.glossary_desc)
                                         Section.Developer -> if (logging) stringResource(R.string.settings_logging) else null
                                         Section.About -> stringResource(R.string.about_tagline)
@@ -244,14 +262,14 @@ fun SettingsScreen(
                         }
                     }
                     Section.Appearance -> {
-                        Reveal(0) { SettingGroup(stringResource(R.string.settings_preview)) { AppearancePreview(rowStyle, previewTracks, navLabels) } }
                         Reveal(0) {
                             // Dynamic colour needs Android 12, so older versions skip that row and always show the palette.
                             val dynamic = appearance.dynamicColor && DYNAMIC_COLOR_SUPPORTED
-                            val paletteAt = if (DYNAMIC_COLOR_SUPPORTED) 2 else 1
-                            val rows = 4 + (if (DYNAMIC_COLOR_SUPPORTED) 1 else 0) + (if (dynamic) 0 else 1)
+                            val paletteAt = if (DYNAMIC_COLOR_SUPPORTED) 3 else 2
+                            val rows = 6 + (if (DYNAMIC_COLOR_SUPPORTED) 1 else 0) + (if (dynamic) 0 else 1)
                             SettingGroup(null) {
-                                SettingBlock(stringResource(R.string.settings_theme), icon = Icons.Rounded.DarkMode, corners = groupCorners(0, rows)) {
+                                ThemePreview(groupCorners(0, rows))
+                                SettingBlock(stringResource(R.string.settings_theme), icon = Icons.Rounded.DarkMode, corners = groupCorners(1, rows)) {
                                     ChoiceTiles(
                                         ThemeMode.entries, appearance.mode, { if (it != appearance.mode) themed { onThemeMode(it) } }, { stringResource(it.labelRes) },
                                     ) { mode, tint ->
@@ -264,15 +282,14 @@ fun SettingsScreen(
                                 if (DYNAMIC_COLOR_SUPPORTED) {
                                     SettingToggleRow(
                                         title = stringResource(R.string.settings_dynamic_colour),
-                                        supporting = stringResource(R.string.settings_dynamic_colour_desc),
                                         checked = appearance.dynamicColor,
                                         onChecked = { checked -> themed { onDynamicColor(checked) } },
                                         icon = Icons.Rounded.Palette,
-                                        corners = groupCorners(1, rows),
+                                        corners = groupCorners(2, rows),
                                     )
                                 }
                                 if (!dynamic) {
-                                    SettingBlock(stringResource(R.string.settings_palette), supporting = stringResource(R.string.settings_palette_desc), icon = Icons.Rounded.ColorLens, corners = groupCorners(paletteAt, rows)) {
+                                    SettingBlock(stringResource(R.string.settings_palette), icon = Icons.Rounded.ColorLens, corners = groupCorners(paletteAt, rows)) {
                                         SwatchRow(
                                             appearance.seed, onSeed, dark = dark,
                                             onSelectAt = { seed, at -> if (seed != appearance.seed) themed(at) { onSeed(seed) } },
@@ -286,7 +303,7 @@ fun SettingsScreen(
                                     enabled = dark,
                                     onChecked = { checked -> themed { onPureBlack(checked) } },
                                     icon = Icons.Rounded.Contrast,
-                                    corners = groupCorners(rows - 3, rows),
+                                    corners = groupCorners(rows - 4, rows),
                                 )
                                 SettingToggleRow(
                                     title = stringResource(R.string.settings_reduce_motion),
@@ -294,9 +311,17 @@ fun SettingsScreen(
                                     checked = appearance.reduceMotion,
                                     onChecked = onReduceMotion,
                                     icon = Icons.Rounded.Animation,
+                                    corners = groupCorners(rows - 3, rows),
+                                )
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_haptics),
+                                    supporting = stringResource(R.string.settings_haptics_desc),
+                                    checked = haptics,
+                                    onChecked = onHaptics,
+                                    icon = Icons.Rounded.Vibration,
                                     corners = groupCorners(rows - 2, rows),
                                 )
-                                SettingBlock(stringResource(R.string.settings_app_language), supporting = stringResource(R.string.settings_language_desc), icon = Icons.Rounded.Language, corners = groupCorners(rows - 1, rows)) {
+                                SettingBlock(stringResource(R.string.settings_app_language), icon = Icons.Rounded.Language, corners = groupCorners(rows - 1, rows)) {
                                     OptionDropdown(
                                         AppLanguage.Choice.entries, language,
                                         { language = it; scope.launch { AppLanguage.change(context, it) } },
@@ -308,13 +333,14 @@ fun SettingsScreen(
 
                         Reveal(1) {
                             SettingGroup(stringResource(R.string.settings_lists)) {
-                                SettingBlock(stringResource(R.string.settings_density), supporting = stringResource(R.string.settings_density_desc), icon = Icons.Rounded.ViewAgenda, corners = groupCorners(0, 5)) {
+                                ListPreview(rowStyle, previewTracks, groupCorners(0, 6))
+                                SettingBlock(stringResource(R.string.settings_density), icon = Icons.Rounded.ViewAgenda, corners = groupCorners(1, 6)) {
                                     OptionSegmentedControl(
                                         RowDensity.entries, rowStyle.density, onDensity,
                                         { stringResource(if (it == RowDensity.Compact) R.string.density_compact else R.string.density_comfortable) },
                                     )
                                 }
-                                SettingBlock(stringResource(R.string.settings_cover_shape), supporting = stringResource(R.string.settings_cover_shape_desc), icon = Icons.Rounded.Image, corners = groupCorners(1, 5)) {
+                                SettingBlock(stringResource(R.string.settings_cover_shape), icon = Icons.Rounded.Image, corners = groupCorners(2, 6)) {
                                     ChoiceTiles(
                                         CoverShape.entries, rowStyle.coverShape, onCoverShape,
                                         { stringResource(when (it) { CoverShape.Rounded -> R.string.shape_rounded; CoverShape.Circle -> R.string.shape_circle; CoverShape.Cookie -> R.string.shape_cookie }) },
@@ -323,27 +349,28 @@ fun SettingsScreen(
                                     }
                                 }
                                 SettingToggleRow(
-                                    title = stringResource(R.string.settings_show_result), supporting = stringResource(R.string.settings_show_result_desc),
-                                    checked = rowStyle.showResult, onChecked = onShowResult, icon = Icons.Rounded.Verified, corners = groupCorners(2, 5),
+                                    title = stringResource(R.string.settings_show_result),
+                                    checked = rowStyle.showResult, onChecked = onShowResult, icon = Icons.Rounded.Verified, corners = groupCorners(3, 6),
                                 )
                                 SettingToggleRow(
-                                    title = stringResource(R.string.settings_show_format), supporting = stringResource(R.string.settings_show_format_desc),
-                                    checked = rowStyle.showFormat, onChecked = onShowFormat, icon = Icons.Rounded.AudioFile, corners = groupCorners(3, 5),
+                                    title = stringResource(R.string.settings_show_format),
+                                    checked = rowStyle.showFormat, onChecked = onShowFormat, icon = Icons.Rounded.AudioFile, corners = groupCorners(4, 6),
                                 )
                                 SettingToggleRow(
-                                    title = stringResource(R.string.settings_show_folder), supporting = stringResource(R.string.settings_show_folder_desc),
-                                    checked = rowStyle.showFolder, onChecked = onShowFolder, icon = Icons.Rounded.FolderOpen, corners = groupCorners(4, 5),
+                                    title = stringResource(R.string.settings_show_folder),
+                                    checked = rowStyle.showFolder, onChecked = onShowFolder, icon = Icons.Rounded.FolderOpen, corners = groupCorners(5, 6),
                                 )
                             }
                         }
 
                     Reveal(2) {
                         SettingGroup(stringResource(R.string.settings_navigation)) {
-                            SettingBlock(stringResource(R.string.settings_tab_titles), supporting = stringResource(R.string.settings_tab_titles_desc), icon = Icons.Rounded.Label, corners = groupCorners(0, 1)) {
-                                OptionDropdown(
+                            NavPreview(navLabels, groupCorners(0, 2))
+                            SettingBlock(stringResource(R.string.settings_tab_titles), icon = Icons.Rounded.Label, corners = groupCorners(1, 2)) {
+                                ChoiceTiles(
                                     com.rotatsulabs.specty.ui.design.components.NavLabels.entries, navLabels, onNavLabels,
                                     { stringResource(when (it) { com.rotatsulabs.specty.ui.design.components.NavLabels.Always -> R.string.tab_titles_always; com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly -> R.string.tab_titles_active; com.rotatsulabs.specty.ui.design.components.NavLabels.Never -> R.string.tab_titles_never }) },
-                                )
+                                ) { labels, tint -> NavLabelsPicture(labels, tint) }
                             }
                         }
                     }
@@ -355,62 +382,71 @@ fun SettingsScreen(
                             SettingGroup(null) {
                                 ListRow(
                                     stringResource(R.string.library_menu_folders), supporting = stringResource(R.string.settings_library_desc), icon = Icons.Rounded.FolderOpen,
-                                    corners = groupCorners(0, 1), onClick = onOpenFolders,
+                                    corners = groupCorners(0, if (libraryResults.isEmpty()) 1 else 2), onClick = onOpenFolders,
                                     trailing = { Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                                 )
+                                if (libraryResults.isNotEmpty()) {
+                                    ListRow(
+                                        stringResource(R.string.library_export_csv), icon = Icons.Rounded.TableChart,
+                                        corners = groupCorners(1, 2), onClick = exportCsv,
+                                    )
+                                }
                     }
                 }
 
                 Reveal(1) {
-                    SettingGroup(stringResource(R.string.settings_scanning)) {
-                        SettingToggleRow(
-                            title = stringResource(R.string.settings_scan_start),
-                            supporting = stringResource(R.string.settings_scan_start_desc),
-                            checked = autoScan,
-                            onChecked = onAutoScan,
-                            icon = Icons.Rounded.Radar,
-                            corners = groupCorners(0, 3),
-                        )
-                        SettingToggleRow(
-                            title = stringResource(R.string.settings_keep_awake),
-                            supporting = stringResource(R.string.settings_keep_awake_desc),
-                            checked = keepAwake,
-                            onChecked = onKeepAwake,
-                            icon = Icons.Rounded.ScreenLockPortrait,
-                            corners = groupCorners(1, 3),
-                        )
+                    SettingGroup(stringResource(R.string.settings_storage)) {
                         SettingBlock(
-                            stringResource(R.string.settings_skip_short),
-                            supporting = stringResource(R.string.settings_skip_short_desc),
-                            icon = Icons.Rounded.Timer,
-                            corners = groupCorners(2, 3),
-                        ) {
-                            SegmentedControl(
-                                listOf(
-                                    Segment(0, stringResource(R.string.settings_skip_off)),
-                                    Segment(30, stringResource(R.string.settings_skip_30)),
-                                    Segment(60, stringResource(R.string.settings_skip_60)),
-                                    Segment(120, stringResource(R.string.settings_skip_120)),
-                                ),
-                                minSeconds, onMinSeconds,
-                            )
-                        }
-                    }
-                }
-
-                Reveal(1) {
-                    SettingGroup(stringResource(R.string.settings_saved)) {
-                        SettingBlock(
-                            stringResource(R.string.settings_cache),
+                            stringResource(R.string.settings_saved_results),
                             supporting = if (savedCount == 0) stringResource(R.string.settings_cache_empty) else pluralStringResource(R.plurals.settings_cache_count, savedCount, savedCount),
                             icon = Icons.Rounded.DeleteSweep,
                             corners = groupCorners(0, 1),
                         ) {
+                            StorageUsage(savedCount)
+                            Spacer(Modifier.height(12.dp))
                             ExpressiveButton(stringResource(R.string.settings_clear_saved), onClearCache, kind = ButtonKind.Tonal, enabled = savedCount > 0)
                         }
                     }
                 }
 
+                    }
+                    Section.Scan -> {
+                        Reveal(0) {
+                            SettingGroup(null) {
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_scan_start),
+                                    supporting = stringResource(R.string.settings_scan_start_desc),
+                                    checked = autoScan,
+                                    onChecked = onAutoScan,
+                                    icon = Icons.Rounded.Radar,
+                                    corners = groupCorners(0, 4),
+                                )
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_scan_charging),
+                                    supporting = stringResource(R.string.settings_scan_charging_desc),
+                                    checked = chargingOnly,
+                                    onChecked = onChargingOnly,
+                                    icon = Icons.Rounded.BatteryChargingFull,
+                                    corners = groupCorners(1, 4),
+                                )
+                                SettingToggleRow(
+                                    title = stringResource(R.string.settings_keep_awake),
+                                    supporting = stringResource(R.string.settings_keep_awake_desc),
+                                    checked = keepAwake,
+                                    onChecked = onKeepAwake,
+                                    icon = Icons.Rounded.ScreenLockPortrait,
+                                    corners = groupCorners(2, 4),
+                                )
+                                SettingBlock(
+                                    stringResource(R.string.settings_skip_short),
+                                    supporting = stringResource(R.string.settings_skip_short_desc),
+                                    icon = Icons.Rounded.Timer,
+                                    corners = groupCorners(3, 4),
+                                ) {
+                                    SkipShortSlider(minSeconds, onMinSeconds)
+                                }
+                            }
+                        }
                     }
                     Section.Spectrogram -> {
                         val preset = SpecPreset.of(fftSize, windowFn)
@@ -421,14 +457,13 @@ fun SettingsScreen(
                             )
                         }
                         val palette = SpectrogramPalette.entries[paletteIndex]
-                        Reveal(0) { SpectrogramPreview(fftSize, windowFn, palette) }
-                        Reveal(2) {
+                        Reveal(0) {
                             SettingGroup(null) {
+                                SpectrogramPreview(fftSize, windowFn, palette, groupCorners(0, 5))
                                 SettingBlock(
                                     stringResource(R.string.settings_preset),
-                                    supporting = stringResource(R.string.settings_preset_desc),
                                     icon = Icons.Rounded.Tune,
-                                    corners = groupCorners(0, 4),
+                                    corners = groupCorners(1, 5),
                                 ) {
                                     OptionSegmentedControl(
                                         SpecPreset.entries, preset,
@@ -440,11 +475,11 @@ fun SettingsScreen(
                                     stringResource(R.string.settings_window_size),
                                     supporting = stringResource(R.string.settings_window_size_desc),
                                     icon = Icons.Rounded.Straighten,
-                                    corners = groupCorners(1, 4),
+                                    corners = groupCorners(2, 5),
                                 ) {
                                     OptionSegmentedControl(fftChoices, fftSize, onFftSize, { "$it" })
                                 }
-                                SettingBlock(stringResource(R.string.settings_window_fn), supporting = stringResource(windowFn.noteRes), icon = Icons.Rounded.Functions, corners = groupCorners(2, 4)) {
+                                SettingBlock(stringResource(R.string.settings_window_fn), supporting = stringResource(windowFn.noteRes), icon = Icons.Rounded.Functions, corners = groupCorners(3, 5)) {
                                     OptionDropdown(WindowFn.entries.toList(), windowFn, onWindowFn, { it.label })
                                     Spacer(Modifier.height(8.dp))
                                     Text(
@@ -455,18 +490,15 @@ fun SettingsScreen(
                                 }
                                 SettingBlock(
                                     stringResource(R.string.settings_spec_palette),
-                                    supporting = stringResource(R.string.settings_spec_palette_desc),
                                     icon = Icons.Rounded.ColorLens,
-                                    corners = groupCorners(3, 4),
+                                    corners = groupCorners(4, 5),
                                 ) {
-                                    OptionDropdown(
-                                        SpectrogramPalette.entries.toList(), palette,
-                                        {
+                                    KitFromMaterial {
+                                        PaletteTiles(palette) {
                                             paletteIndex = it.ordinal
                                             context.getSharedPreferences("specty", android.content.Context.MODE_PRIVATE).edit().putInt("spectrogram_palette", it.ordinal).apply()
-                                        },
-                                        { it.label },
-                                    )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -482,11 +514,7 @@ fun SettingsScreen(
                             Triple(R.string.term_rolloff, R.string.term_rolloff_body, TermIcons.BandLimited),
                         )
                         Reveal(0) {
-                            SettingGroup(null) {
-                                terms.forEachIndexed { i, (name, body, icon) ->
-                                    ListRow(stringResource(name), supporting = stringResource(body), icon = icon, corners = groupCorners(i, terms.size))
-                                }
-                            }
+                            KitFromMaterial { GlossaryList(terms) }
                         }
                     }
                     Section.Developer -> {
@@ -537,77 +565,47 @@ fun SettingsScreen(
     }
 }
 
-/**
- * A miniature of the library in the live colours and list style: two track rows and the floating bar. A change of
- * theme, palette, pure black, row size, cover shape or row details shows here at once.
- */
+/** Drags between off and three minutes; the value is only saved once the finger lifts. */
 @Composable
-private fun AppearancePreview(style: RowStyle, tracks: List<Track>, navLabels: com.rotatsulabs.specty.ui.design.components.NavLabels) {
-    val scheme = MaterialTheme.colorScheme
-    androidx.compose.material3.Surface(
-        Modifier.fillMaxWidth(),
-        shape = com.rotatsulabs.specty.ui.design.SpectyShapes.Card.toShape(),
-        color = scheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            androidx.compose.material3.Surface(
-                Modifier.fillMaxWidth(),
-                shape = com.rotatsulabs.specty.ui.design.SpectyShapes.Tile.toShape(),
-                color = scheme.surface,
-            ) {
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    PreviewRow(style, Verdict.GENUINE, tracks.getOrNull(0))
-                    PreviewRow(style, Verdict.POSSIBLE_LOSSY_SOURCE, tracks.getOrNull(1))
-                }
-            }
-            PreviewNavBar(navLabels)
-        }
+private fun SkipShortSlider(seconds: Int, onChange: (Int) -> Unit) {
+    var value by remember(seconds) { mutableFloatStateOf(seconds.toFloat()) }
+    val shown = value.roundToInt()
+    val label = if (shown == 0) stringResource(R.string.settings_skip_off) else stringResource(R.string.settings_skip_seconds, shown)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { onChange(value.roundToInt()) },
+            valueRange = 0f..SKIP_MAX_SECONDS.toFloat(),
+            steps = SKIP_MAX_SECONDS / SKIP_STEP_SECONDS - 1,
+            modifier = Modifier.weight(1f).semantics { stateDescription = label },
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(min = 48.dp),
+        )
     }
 }
 
-/** The real floating bar, so it can be held, swiped and tapped here exactly as in the library, with the chosen tab titles. */
+/** A miniature navigation bar: a line under an item stands for its title. */
 @Composable
-private fun PreviewNavBar(labels: com.rotatsulabs.specty.ui.design.components.NavLabels) {
-    var selected by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val items = com.rotatsulabs.specty.ui.spectyNavItems()
-    com.rotatsulabs.specty.ui.design.components.SpectyNavigationBar(
-        items, selected, { selected = it }, Modifier.fillMaxWidth(),
-        separated = 1, labels = labels, embedded = true,
-    )
-}
-
-@Composable
-private fun PreviewRow(style: RowStyle, verdict: Verdict, track: Track?) {
-    val scheme = MaterialTheme.colorScheme
-    androidx.compose.foundation.layout.Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = if (style.compact) 4.dp else 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-    ) {
-        val coverSize = if (style.compact) 40.dp else 52.dp
-        val placeholder: @Composable () -> Unit = {
-            androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = scheme.tertiaryContainer, contentColor = scheme.onTertiaryContainer) {
-                androidx.compose.foundation.layout.Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Icon(Icons.Rounded.GraphicEq, contentDescription = null, modifier = Modifier.size(24.dp))
-                }
+private fun NavLabelsPicture(labels: com.rotatsulabs.specty.ui.design.components.NavLabels, tint: androidx.compose.ui.graphics.Color) {
+    Canvas(Modifier.size(40.dp, 24.dp)) {
+        val slot = size.width / 3
+        repeat(3) { index ->
+            val titled = when (labels) {
+                com.rotatsulabs.specty.ui.design.components.NavLabels.Always -> true
+                com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly -> index == 0
+                com.rotatsulabs.specty.ui.design.components.NavLabels.Never -> false
             }
-        }
-        if (track != null) {
-            CoverImage(uri = track.uri, shape = style.coverShape.toShape(), modifier = Modifier.size(coverSize), sizePx = 180, fallback = placeholder)
-        } else {
-            androidx.compose.foundation.layout.Box(Modifier.size(coverSize).clip(style.coverShape.toShape())) { placeholder() }
-        }
-        Column(Modifier.weight(1f)) {
-            Text(track?.title?.withoutExplicitMark() ?: stringResource(R.string.settings_preview_title), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(
-                (track?.artist ?: stringResource(R.string.settings_preview_sub)) + if (style.showFormat) "  ·  " + (track?.extension?.takeIf { it.isNotEmpty() } ?: "FLAC") else "",
-                style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
-            if (style.showFolder) Text((track?.let { trackFolder(it) }) ?: "Music/Laufey", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 1)
-        }
-        if (style.showResult) {
-            com.rotatsulabs.specty.ui.design.components.VerdictLabel(verdict)
+            val x = slot * index + slot / 2
+            val y = if (titled) size.height * 0.35f else size.height / 2
+            drawCircle(tint, radius = 4.dp.toPx(), center = Offset(x, y))
+            if (titled) {
+                drawLine(tint, Offset(x - 4.dp.toPx(), size.height * 0.8f), Offset(x + 4.dp.toPx(), size.height * 0.8f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
+            }
         }
     }
 }
@@ -653,30 +651,6 @@ private enum class SpecPreset(val labelRes: Int, val fft: Int, val window: Windo
     }
 }
 
-/** A synthetic spectrogram drawn with the current window and palette, so a change shows at once. */
-@Composable
-private fun SpectrogramPreview(fftSize: Int, window: WindowFn, palette: SpectrogramPalette) {
-    val bitmap by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, fftSize, window, palette) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            SpectrogramRenderer.render(SpectrogramSample.build(fftSize, window), 0, palette).asImageBitmap()
-        }
-    }
-    val description = stringResource(R.string.settings_spec_preview_desc)
-    androidx.compose.material3.Surface(
-        Modifier.fillMaxWidth().height(160.dp).semantics { contentDescription = description },
-        shape = com.rotatsulabs.specty.ui.design.SpectyShapes.Card.toShape(),
-        color = androidx.compose.ui.graphics.Color.Black,
-    ) {
-        bitmap?.let {
-            androidx.compose.foundation.Image(
-                it, contentDescription = null, modifier = Modifier.fillMaxSize(),
-                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
-                filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
-            )
-        }
-    }
-}
-
 /** A plain statement of what the app can read and where data goes. */
 @Composable
 private fun PrivacyCard() {
@@ -705,6 +679,7 @@ private enum class Section(val titleRes: Int, val icon: ImageVector) {
     Appearance(R.string.settings_appearance, Icons.Rounded.Palette),
     Spectrogram(R.string.settings_spectrogram, Icons.Rounded.GraphicEq),
     Library(R.string.settings_library, Icons.Rounded.LibraryMusic),
+    Scan(R.string.settings_scanning, Icons.Rounded.Radar),
     Glossary(R.string.glossary_title, Icons.AutoMirrored.Rounded.MenuBook),
     Developer(R.string.settings_developer, Icons.Rounded.Terminal),
     About(R.string.about_title, Icons.Rounded.Info),
@@ -719,6 +694,7 @@ private val SETTING_HITS = listOf(
     SettingHit(R.string.settings_palette, R.string.settings_palette_desc, Section.Appearance, Icons.Rounded.ColorLens),
     SettingHit(R.string.settings_pure_black, R.string.settings_pure_black_desc, Section.Appearance, Icons.Rounded.Contrast),
     SettingHit(R.string.settings_reduce_motion, R.string.settings_reduce_motion_desc, Section.Appearance, Icons.Rounded.Animation),
+    SettingHit(R.string.settings_haptics, R.string.settings_haptics_desc, Section.Appearance, Icons.Rounded.Vibration),
     SettingHit(R.string.settings_app_language, R.string.settings_language_desc, Section.Appearance, Icons.Rounded.Language),
     SettingHit(R.string.settings_density, R.string.settings_density_desc, Section.Appearance, Icons.Rounded.ViewAgenda),
     SettingHit(R.string.settings_cover_shape, R.string.settings_cover_shape_desc, Section.Appearance, Icons.Rounded.Image),
@@ -730,10 +706,12 @@ private val SETTING_HITS = listOf(
     SettingHit(R.string.settings_window_size, R.string.settings_window_size_desc, Section.Spectrogram, Icons.Rounded.Straighten),
     SettingHit(R.string.settings_window_fn, null, Section.Spectrogram, Icons.Rounded.Functions),
     SettingHit(R.string.settings_spec_palette, R.string.settings_spec_palette_desc, Section.Spectrogram, Icons.Rounded.Palette),
-    SettingHit(R.string.settings_scan_start, R.string.settings_scan_start_desc, Section.Library, Icons.Rounded.Radar),
-    SettingHit(R.string.settings_keep_awake, R.string.settings_keep_awake_desc, Section.Library, Icons.Rounded.ScreenLockPortrait),
-    SettingHit(R.string.settings_skip_short, R.string.settings_skip_short_desc, Section.Library, Icons.Rounded.Timer),
-    SettingHit(R.string.settings_cache, null, Section.Library, Icons.Rounded.DeleteSweep),
+    SettingHit(R.string.settings_scan_start, R.string.settings_scan_start_desc, Section.Scan, Icons.Rounded.Radar),
+    SettingHit(R.string.settings_scan_charging, R.string.settings_scan_charging_desc, Section.Scan, Icons.Rounded.BatteryChargingFull),
+    SettingHit(R.string.settings_keep_awake, R.string.settings_keep_awake_desc, Section.Scan, Icons.Rounded.ScreenLockPortrait),
+    SettingHit(R.string.settings_skip_short, R.string.settings_skip_short_desc, Section.Scan, Icons.Rounded.Timer),
+    SettingHit(R.string.settings_storage, null, Section.Library, Icons.Rounded.DeleteSweep),
+    SettingHit(R.string.library_export_csv, null, Section.Library, Icons.Rounded.TableChart),
     SettingHit(R.string.settings_logging, R.string.settings_logging_desc, Section.Developer, Icons.Rounded.Terminal),
     SettingHit(R.string.glossary_title, R.string.glossary_desc, Section.Glossary, Icons.AutoMirrored.Rounded.MenuBook),
     SettingHit(R.string.about_title, R.string.about_tagline, Section.About, Icons.Rounded.Info),

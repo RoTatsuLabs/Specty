@@ -2,6 +2,7 @@ package com.rotatsulabs.specty.audio
 
 import android.content.Context
 import android.net.Uri
+import com.rotatsulabs.specty.data.Trace
 import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -18,9 +19,11 @@ internal object FlacIntegrity {
                 val stream = FlacChecksum.parseStreamInfo { offset, length -> readAt(channel, offset, length) }
                 stream?.let { FlacChecksum.verify(it, pcm) }
             }
-        } catch (_: IOException) {
+        } catch (e: IOException) {
+            Trace.w("Checksum", e) { "Cannot read $uri to verify its checksum" }
             null
-        } catch (_: SecurityException) {
+        } catch (e: SecurityException) {
+            Trace.w("Checksum", e) { "No access to $uri to verify its checksum" }
             null
         }
     }

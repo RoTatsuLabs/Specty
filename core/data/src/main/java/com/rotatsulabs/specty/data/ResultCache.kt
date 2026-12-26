@@ -48,7 +48,7 @@ class ResultCache private constructor(context: Context) {
                     f.delete()
                 }
             }
-        }
+        }.onFailure { Trace.w("Cache", it) { "Cannot read the result cache" } }
         _verdicts.value = index.snapshot()
     }
 
@@ -65,7 +65,8 @@ class ResultCache private constructor(context: Context) {
         return try {
             DataInputStream(GZIPInputStream(file.inputStream().buffered())).use { ResultCodec.read(it) }
                 .let { AnalysisResult(uri, it.info, it.levels, it.authenticity, it.spectrogram, it.decoded) }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Trace.w("Cache", e) { "Dropping unreadable result $key (${file.length()} bytes)" }
             file.delete()
             synchronized(lock) { sizes.remove(key)?.let { totalBytes -= it } }
             null
@@ -83,10 +84,12 @@ class ResultCache private constructor(context: Context) {
             val stored = StoredResult(result.info, result.levels, result.authenticity, result.spectrogram, result.decoded)
             DataOutputStream(FastGzip(tmp.outputStream().buffered())).use { ResultCodec.write(it, stored) }
             if (!tmp.renameTo(file)) {
+                Trace.w("Cache") { "Cannot rename ${tmp.name} to ${file.name}" }
                 tmp.delete()
                 return
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Trace.w("Cache", e) { "Cannot save result $key, usable space ${dir.usableSpace}" }
             tmp.delete()
             return
         }

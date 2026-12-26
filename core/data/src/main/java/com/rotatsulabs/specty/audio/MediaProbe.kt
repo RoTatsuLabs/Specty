@@ -2,6 +2,7 @@ package com.rotatsulabs.specty.audio
 
 import android.content.Context
 import android.net.Uri
+import com.rotatsulabs.specty.data.Trace
 import android.provider.OpenableColumns
 import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.FFprobeKit
@@ -25,7 +26,7 @@ object MediaProbe {
                     if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) size = cursor.getLong(sizeIndex)
                 }
             }
-        }
+        }.onFailure { Trace.w("Probe", it) { "Cannot query name and size of $uri" } }
         return FileMeta(name ?: uri.lastPathSegment ?: "Audio file", size, queryModified(context, uri))
     }
 
@@ -44,11 +45,19 @@ object MediaProbe {
 
     fun probe(context: Context, uri: Uri): AudioInfo {
         val meta = queryMeta(context, uri)
-        val saf = runCatching { FFmpegKitConfig.getSafParameterForRead(context, uri) }.getOrNull()
+        val saf = runCatching { FFmpegKitConfig.getSafParameterForRead(context, uri) }
+            .onFailure { Trace.w("Probe", it) { "Cannot open $uri for FFprobe" } }
+            .getOrNull()
             ?: throw AnalysisFailure(Failure(FailKey.CANNOT_OPEN))
         val session = FFprobeKit.getMediaInformation(saf)
         val media = session.getMediaInformation()
-            ?: throw AnalysisFailure(Failure(FailKey.NOT_AUDIO))
+        if (media == null) {
+            Trace.w("Probe") {
+                "FFprobe gave no media information: returnCode=${session.getReturnCode()} " +
+                    "failTrace=${session.getFailStackTrace()}\nOutput:\n${session.getOutput()?.takeLast(4000)}"
+            }
+            throw AnalysisFailure(Failure(FailKey.NOT_AUDIO))
+        }
         val stream = media.getStreams().firstOrNull { it.getType() == "audio" }
             ?: throw AnalysisFailure(Failure(FailKey.NO_AUDIO_STREAM))
         val props = stream.getAllProperties() ?: JSONObject()

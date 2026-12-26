@@ -1,17 +1,13 @@
 package com.rotatsulabs.specty.ui.screens
 
+import com.rotatsulabs.specty.dev.AppLog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.widget.Toast
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,25 +25,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ShowChart
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CropLandscape
-import androidx.compose.material.icons.rounded.CropPortrait
-import androidx.compose.material.icons.rounded.CropSquare
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.IosShare
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.Tag
-import androidx.compose.material.icons.rounded.Verified
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -62,25 +43,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rotatsulabs.specty.R
+import com.rotatsulabs.specty.kit.FilterChip
+import com.rotatsulabs.specty.kit.SegmentedTabs
+import com.rotatsulabs.specty.ui.KitFromMaterial
 import com.rotatsulabs.specty.audio.AnalysisResult
 import com.rotatsulabs.specty.audio.Verdict
 import com.rotatsulabs.specty.ui.components.Reveal
 import com.rotatsulabs.specty.ui.components.rememberStorageGate
-import com.rotatsulabs.specty.ui.design.Corners
 import com.rotatsulabs.specty.ui.design.components.ButtonKind
 import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
-import com.rotatsulabs.specty.ui.design.components.IconBadge
-import com.rotatsulabs.specty.ui.design.components.MorphSurface
 import com.rotatsulabs.specty.ui.design.components.ShapeLoader
 import com.rotatsulabs.specty.ui.design.components.verdictColors
 import com.rotatsulabs.specty.ui.design.rememberIsWide
@@ -102,9 +80,6 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.material3.FilterChip
-import com.rotatsulabs.specty.ui.design.components.Segment
-import com.rotatsulabs.specty.ui.design.components.SegmentedControl
 
 private const val PREFS = "specty"
 private const val KEY_ASPECT = "report_aspect"
@@ -148,24 +123,16 @@ fun ExportScreen(result: AnalysisResult, appearance: Appearance, onBack: () -> U
         }
     }
     val theme = remember(scheme, result) {
-        val quality = ReportFacts.quality(result.info, result.authenticity.verdict)
-        val tagVerdict = when (quality) {
-            ReportFacts.Quality.Lossless -> Verdict.GENUINE
-            ReportFacts.Quality.HiRes -> Verdict.HI_RES
-            ReportFacts.Quality.Atmos -> Verdict.DOLBY_ATMOS
-            null -> null
-        }
         val neutral = scheme.surfaceContainerHigh to scheme.onSurface
         ReportTheme.of(
             scheme,
             verdict = verdictColors(result.authenticity.verdict, scheme) ?: neutral,
-            tag = tagVerdict?.let { verdictColors(it, scheme) } ?: neutral,
         )
     }
 
     val input by produceState<ReportInput?>(null, result) {
         value = withContext(Dispatchers.Default) {
-            try { ReportExporter.prepare(context, result) } catch (_: OutOfMemoryError) { null }
+            try { ReportExporter.prepare(context, result) } catch (e: OutOfMemoryError) { AppLog.e("Export", e) { "Out of memory building the report image" }; null }
         }
     }
 
@@ -174,7 +141,7 @@ fun ExportScreen(result: AnalysisResult, appearance: Appearance, onBack: () -> U
         val ready = input ?: return@LaunchedEffect
         delay(120)
         val bitmap = withContext(Dispatchers.Default) {
-            try { ReportExporter.render(ready, result, theme, options, caption) } catch (_: OutOfMemoryError) { null }
+            try { ReportExporter.render(ready, result, theme, options, caption) } catch (e: OutOfMemoryError) { AppLog.e("Export", e) { "Out of memory building the report image" }; null }
         }
         if (bitmap != null) preview = bitmap
     }
@@ -188,7 +155,7 @@ fun ExportScreen(result: AnalysisResult, appearance: Appearance, onBack: () -> U
         val note = caption
         scope.launch {
             val uri = withContext(Dispatchers.Default) {
-                val bitmap = try { ReportExporter.render(ready, result, theme, chosen, note) } catch (_: OutOfMemoryError) { null }
+                val bitmap = try { ReportExporter.render(ready, result, theme, chosen, note) } catch (e: OutOfMemoryError) { AppLog.e("Export", e) { "Out of memory building the report image" }; null }
                 try {
                     bitmap?.let {
                         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
@@ -302,7 +269,7 @@ private fun PreviewCard(title: String, aspect: ReportAspect, bitmap: Bitmap?, mo
     }
 }
 
-/** Format, colours, sections and caption, as chip rows. */
+/** Format, colours, sections and caption. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Controls(
@@ -313,36 +280,29 @@ private fun Controls(
     onLook: (ReportLook) -> Unit,
     onCaption: (String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
-        Group(R.string.report_format) {
-            SegmentedControl(
-                segments = ReportAspect.entries.map { Segment(it, stringResource(aspectName(it))) },
-                selected = options.aspect,
-                onSelect = { onOptions(options.copy(aspect = it)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        Group(R.string.report_look) {
-            SegmentedControl(
-                segments = ReportLook.entries.map { Segment(it, stringResource(it.label)) },
-                selected = look,
-                onSelect = onLook,
-                scrollable = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        Group(R.string.report_content) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                sectionRows().forEach { row ->
-                    val on = options.has(row.section)
-                    FilterChip(
-                        selected = on,
-                        onClick = { onOptions(options.toggled(row.section, !on)) },
-                        label = { Text(stringResource(row.title)) },
-                        leadingIcon = { Icon(if (on) Icons.Rounded.Check else row.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        KitFromMaterial {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Group(R.string.report_format) {
+                    SegmentedTabs(
+                        ReportAspect.entries.map { stringResource(aspectName(it)) },
+                        options.aspect.ordinal,
+                        { onOptions(options.copy(aspect = ReportAspect.entries[it])) },
                     )
+                }
+                Group(R.string.report_look) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ReportLook.entries.forEach {
+                            FilterChip(stringResource(it.label), look == it, { _ -> onLook(it) })
+                        }
+                    }
+                }
+                Group(R.string.report_content) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        sectionRows.forEach { (section, title) ->
+                            FilterChip(stringResource(title), options.has(section), { on -> onOptions(options.toggled(section, on)) })
+                        }
+                    }
                 }
             }
         }
@@ -376,18 +336,13 @@ private fun aspectName(aspect: ReportAspect) = when (aspect) {
     ReportAspect.Landscape -> R.string.report_landscape
 }
 
-private class SectionRow(val section: ReportSection, val title: Int, val icon: ImageVector)
-
-@Composable
-private fun sectionRows(): List<SectionRow> = remember {
-    listOf(
-        SectionRow(ReportSection.Cover, R.string.report_section_cover, Icons.Rounded.Image),
-        SectionRow(ReportSection.Details, R.string.report_section_details, Icons.Rounded.Info),
-        SectionRow(ReportSection.Verdict, R.string.report_section_verdict, Icons.Rounded.Verified),
-        SectionRow(ReportSection.KeyLevels, R.string.report_section_levels, Icons.Rounded.Speed),
-        SectionRow(ReportSection.Measurements, R.string.report_section_measurements, Icons.Rounded.BarChart),
-        SectionRow(ReportSection.Loudness, R.string.report_section_loudness, Icons.AutoMirrored.Rounded.ShowChart),
-        SectionRow(ReportSection.Spectrogram, R.string.report_section_spectrogram, Icons.Rounded.GraphicEq),
-        SectionRow(ReportSection.Footer, R.string.report_section_footer, Icons.Rounded.Tag),
-    )
-}
+private val sectionRows = listOf(
+    ReportSection.Cover to R.string.report_section_cover,
+    ReportSection.Details to R.string.report_section_details,
+    ReportSection.Verdict to R.string.report_section_verdict,
+    ReportSection.KeyLevels to R.string.report_section_levels,
+    ReportSection.Measurements to R.string.report_section_measurements,
+    ReportSection.Loudness to R.string.report_section_loudness,
+    ReportSection.Spectrogram to R.string.report_section_spectrogram,
+    ReportSection.Footer to R.string.report_section_footer,
+)

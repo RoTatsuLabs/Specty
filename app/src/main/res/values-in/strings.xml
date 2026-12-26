@@ -21,7 +21,10 @@
     <string name="window_hamming_note">Lobus utama lebih sempit, kebocoran jauh sedikit lebih tinggi.</string>
     <string name="window_blackman_harris_note">Kebocoran terendah di dekat nada kuat, sehingga konten samar di sampingnya lebih menonjol. Detail frekuensi sedikit lebih lembut.</string>
     <string name="settings_window_apply">Berlaku untuk file berikutnya yang Anda analisis. File yang sudah diperiksa dengan ukuran atau jendela lain akan dianalisis ulang.</string>
-    <string name="settings_saved">Hasil tersimpan</string>
+    <string name="settings_storage">Penyimpanan</string>
+    <string name="settings_saved_results">Hasil tersimpan</string>
+    <string name="settings_storage_other">Data aplikasi lain</string>
+    <string name="settings_storage_free">Sisa %1$s di perangkat ini</string>
     <string name="settings_cache">Cache</string>
     <string name="settings_cache_empty">Belum ada hasil tersimpan.</string>
     <plurals name="settings_cache_count">
@@ -40,13 +43,11 @@
     <string name="about_title">Tentang</string>
     <string name="about_source">Kode sumber</string>
     <string name="about_report">Laporkan masalah</string>
-    <string name="about_privacy">Privasi</string>
     <string name="about_privacy_title">Tetap di perangkat Anda</string>
     <string name="about_privacy_desc">Semua analisis berjalan di perangkat Anda dan tidak ada yang diunggah. Specty tidak mendeklarasikan izin internet.</string>
     <string name="about_licence">Lisensi</string>
     <string name="about_licence_tap">%1$s. Ketuk untuk membacanya.</string>
     <string name="about_tagline">Lab kualitas audio</string>
-    <string name="about_hero">Lihat isi sebuah file audio: spektrum, kenyaringan dan dinamikanya, serta apakah file lossless berasal dari sumber lossy.</string>
     <string name="about_version">Versi %1$s</string>
     <plurals name="about_dev_taps">
         <item quantity="other">%1$d ketukan lagi untuk menjadi pengembang</item>
@@ -124,9 +125,7 @@
     <string name="scan_progress">%1$d dari %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Siap, ketuk untuk melihat hasil</string>
     <string name="dock_limited">Format lossy, audio tidak dapat didekode. Ketuk untuk detail</string>
-    <string name="dock_progress">"%1$s  ·  %2$d%%"</string>
 
     <!-- Verdict pills -->
 
@@ -139,11 +138,9 @@
     <string name="toast_storage_permission">Izin penyimpanan diperlukan untuk menyimpan gambar</string>
     <string name="explicit_label">Eksplisit</string>
     <string name="channel_short">Ch %1$d</string>
-    <string name="count_of">%1$d dari %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">Analisis ulang</string>
     <string name="analysis_export">Ekspor sebagai gambar</string>
     <string name="analysis_share_title">Bagikan analisis</string>
     <string name="analysis_failed_title">File ini tidak dapat dianalisis</string>
@@ -162,8 +159,6 @@
     <string name="verdict_short_band">Pemotongan tajam</string>
     <string name="verdict_short_codec">Format lossy</string>
     <string name="card_file">File</string>
-    <string name="card_levels">Level dan dinamika</string>
-    <string name="card_channels">Statistik per kanal</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Rentang Dinamis</string>
@@ -182,13 +177,10 @@
     <string name="stat_dr_meter">Meter DR</string>
     <string name="stat_peak">Puncak</string>
     <string name="stat_clipping">Clipping</string>
-    <string name="stat_no_clipping">Tidak ada clipping</string>
-    <string name="stat_clip_samples">%1$s sampel</string>
     <string name="stat_samples">Sampel</string>
     <string name="stat_effective_depth">Kedalaman Efektif</string>
     <string name="stat_none">Tidak ada</string>
     <string name="stat_loudest">Bagian terkeras</string>
-    <string name="stat_clipped_sections">Bagian yang clipping</string>
     <string name="edge_cutoff">Cutoff Spektral</string>
     <string name="edge_rolloff">Roll-off Spektral</string>
     <string name="edge_empty_above">Kosong di atas %1$s</string>
@@ -209,16 +201,12 @@
     <string name="insight_cutoff_found_line">Cutoff ditemukan di %1$d dari %2$d bagian, garis menandai %3$s kHz.</string>
     <string name="timeline_title">Kenyaringan dari waktu ke waktu</string>
     <string name="timeline_silence">senyap</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  puncak %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  puncak %3$s dBFS  ·  %4$d clipping"</string>
-    <string name="timeline_hint">Sentuh grafik untuk membaca satu titik. Garis: kenyaringan, area berwarna: puncak, tanda merah: clipping.</string>
     <string name="stereo_title">Stereo dan offset</string>
     <string name="stereo_correlation">Korelasi</string>
     <string name="stereo_out_of_phase">-1 berlawanan fase</string>
     <string name="stereo_mono">+1 mono</string>
     <string name="stereo_note_phase">Pembatalan fase kuat: level dapat hilang atau lenyap saat digabung ke mono.</string>
     <string name="stereo_note_wide">Citra sangat lebar dengan sedikit kesamaan antarkanal.</string>
-    <string name="stereo_note_normal">Lebar stereo normal.</string>
     <string name="stereo_note_mono">Kanal hampir identik; pada dasarnya mono.</string>
     <string name="stereo_balance">Keseimbangan</string>
     <string name="stereo_centred">Di tengah</string>
@@ -341,6 +329,7 @@
     <string name="scan_note_cooling">Dijeda sementara ponsel mendingin atau mengisi daya</string>
     <string name="scan_note_interrupted">Pemindaian terputus. Pindai lagi untuk melanjutkan.</string>
     <string name="scan_note_start_failed">Tidak dapat memulai pemindaian: %1$s</string>
+    <string name="scan_note_charger">Menunggu pengisi daya</string>
     <string name="stage_reading">Membaca file</string>
     <string name="stage_decoding">Mendekode</string>
     <string name="stage_analysing">Menganalisis</string>
@@ -362,30 +351,15 @@
     <string name="language_system">Bawaan sistem</string>
 
     <!-- Library filter -->
-    <string name="filter_open">Filter menurut hasil</string>
-    <string name="filter_title">Filter menurut hasil</string>
-    <string name="filter_subtitle">Pilih satu atau lebih. Lagu tampil jika cocok dengan salah satunya.</string>
     <string name="filter_unchecked">Belum diperiksa</string>
-    <string name="filter_unchecked_hint">Belum dianalisis</string>
     <string name="filter_lossless">Lossless</string>
-    <string name="filter_lossless_hint">Audio lossless asli</string>
-    <string name="filter_hires_hint">Lossless di atas 48 kHz</string>
     <string name="filter_needs_look">Perlu dicek</string>
-    <string name="filter_needs_look_hint">Kemungkinan berasal dari sumber lossy atau hasil upsample</string>
     <string name="filter_lossy_format">Format lossy</string>
-    <string name="filter_lossy_format_hint">MP3, AAC, dan codec lossy lainnya</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">Audio objek, tidak dinilai untuk asal lossy</string>
     <string name="filter_unclear">Belum jelas</string>
-    <string name="filter_unclear_hint">Roll-off, pemotongan tajam, atau bukti kurang</string>
-    <string name="filter_reset">Atur ulang</string>
     <string name="filter_clear">Hapus filter</string>
-    <string name="filter_remove">Hapus filter %1$s</string>
     <string name="filter_empty_title">Tidak ada lagu yang cocok</string>
     <string name="filter_empty_message">Belum ada lagu di pustaka Anda dengan hasil ini. Hapus filter untuk melihat semuanya.</string>
-    <plurals name="filter_show">
-        <item quantity="other">Tampilkan %1$d lagu</item>
-    </plurals>
     <string name="sort_album">Album</string>
     <string name="sort_modified">Diubah</string>
     <string name="sort_result">Hasil</string>
@@ -448,14 +422,17 @@
     <string name="settings_scanning">Pemindaian</string>
     <string name="settings_scan_start">Pindai saat aplikasi dibuka</string>
     <string name="settings_scan_start_desc">Periksa lagu baru dan berubah setiap kali Specty dibuka.</string>
+    <string name="settings_scanning_desc">Kapan pustaka diperiksa dan apa yang dilewati.</string>
+    <string name="settings_scan_charging">Pindai hanya saat mengisi daya</string>
+    <string name="settings_scan_charging_desc">Pemindaian pustaka menunggu sampai ponsel dicolokkan.</string>
     <string name="settings_skip_short">Lewati berkas pendek</string>
     <string name="settings_skip_short_desc">Pemindaian pustaka melewati berkas yang lebih pendek dari ini.</string>
     <string name="settings_skip_off">Mati</string>
-    <string name="settings_skip_30">30 dtk</string>
-    <string name="settings_skip_60">1 mnt</string>
-    <string name="settings_skip_120">2 mnt</string>
+    <string name="settings_skip_seconds">%1$d dtk</string>
     <string name="settings_reduce_motion">Kurangi gerakan</string>
     <string name="settings_reduce_motion_desc">Lebih sedikit geseran, dan bilah navigasi tidak lagi melar.</string>
+    <string name="settings_haptics">Getaran</string>
+    <string name="settings_haptics_desc">Ketukan ringan saat menggeser antar tab atau memilih sesuatu.</string>
     <string name="settings_preview_title">Lagu contoh</string>
     <string name="settings_preview_sub">Artis · Album</string>
     <string name="settings_preset">Preset</string>
@@ -501,7 +478,8 @@
     <string name="term_upsampled_body">Berkas dengan sample rate lebih tinggi daripada isi aslinya, sehingga rentang tambahannya kosong. Spektrogram berhenti di batas lama.</string>
     <string name="term_band_limited">Terbatas pita (band-limited)</string>
     <string name="term_band_limited_body">Audio yang berakhir di tepi tajam di bawah frekuensi tertinggi file, tanpa tanda lain dari asal lossy atau hasil upsampling.</string>
-    <string name="settings_preview">Pratinjau</string>
+    <string name="settings_spec_step">Langkah frekuensi: %1$s Hz</string>
+    <string name="settings_spec_span">Jendela waktu: %1$s ms</string>
     <string name="settings_navigation">Bilah navigasi</string>
     <string name="settings_tab_titles">Judul tab</string>
     <string name="settings_tab_titles_desc">Kapan tujuan di bilah menampilkan namanya.</string>
@@ -530,4 +508,30 @@
     <string name="term_rolloff">Roll-off</string>
     <string name="term_rolloff_body">Penurunan bertahap di bagian atas spektrum tanpa tepi yang tajam. Filter mastering, rekaman lama, dan filter low-pass yang landai menghasilkannya, dan ini tidak menunjukkan asal lossy.</string>
     <string name="dock_queued">%1$d dalam antrean</string>
+    <string name="speaker_left">Kiri</string>
+    <string name="speaker_right">Kanan</string>
+    <string name="speaker_front_left">Depan kiri</string>
+    <string name="speaker_front_right">Depan kanan</string>
+    <string name="speaker_center">Tengah</string>
+    <string name="speaker_subwoofer">Subwoofer</string>
+    <string name="speaker_surround_left">Surround kiri</string>
+    <string name="speaker_surround_right">Surround kanan</string>
+    <string name="speaker_rear_left">Belakang kiri</string>
+    <string name="speaker_rear_right">Belakang kanan</string>
+    <string name="analysis_tab_channels">Kanal</string>
+    <string name="stat_range">Rentang</string>
+    <string name="stat_clipped_samples">Sampel terpotong</string>
+    <string name="timeline_clipped_of">%1$d dari %2$d terpotong</string>
+    <string name="timeline_peak">puncak %1$s dBFS</string>
+    <string name="timeline_clipped">%1$d terpotong</string>
+    <string name="stereo_width_phase">Fase berlawanan</string>
+    <string name="stereo_width_wide">Sangat lebar</string>
+    <string name="stereo_width_normal">Lebar normal</string>
+    <string name="stereo_width_mono">Hampir mono</string>
+    <string name="filter_all">Semua</string>
+    <string name="library_check_all">Cek semua</string>
+    <string name="library_checked_of">%1$d dari %2$d dicek</string>
+    <string name="library_export_csv">Ekspor sebagai CSV</string>
+    <string name="library_export_done">CSV tersimpan</string>
+    <string name="library_export_failed">CSV tidak bisa disimpan</string>
 </resources>

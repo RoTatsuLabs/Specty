@@ -21,7 +21,10 @@
     <string name="window_hamming_note">Более узкий главный лепесток и чуть больше утечки вдали от пика.</string>
     <string name="window_blackman_harris_note">Наименьшая утечка рядом с сильными тонами, поэтому слабый сигнал рядом с ними лучше виден. Детали по частоте немного мягче.</string>
     <string name="settings_window_apply">Применяется к следующему анализируемому файлу. Файлы, уже проверенные с другим размером или окном, будут проанализированы заново.</string>
-    <string name="settings_saved">Сохранённые результаты</string>
+    <string name="settings_storage">Хранилище</string>
+    <string name="settings_saved_results">Сохранённые результаты</string>
+    <string name="settings_storage_other">Прочие данные приложения</string>
+    <string name="settings_storage_free">Свободно на устройстве: %1$s</string>
     <string name="settings_cache">Кэш</string>
     <string name="settings_cache_empty">Сохранённых результатов пока нет.</string>
     <plurals name="settings_cache_count">
@@ -43,13 +46,11 @@
     <string name="about_title">О приложении</string>
     <string name="about_source">Исходный код</string>
     <string name="about_report">Сообщить о проблеме</string>
-    <string name="about_privacy">Конфиденциальность</string>
     <string name="about_privacy_title">Всё остаётся на устройстве</string>
     <string name="about_privacy_desc">Весь анализ выполняется на вашем устройстве, ничего не загружается. Specty не запрашивает разрешение на доступ в интернет.</string>
     <string name="about_licence">Лицензия</string>
     <string name="about_licence_tap">%1$s. Нажмите, чтобы прочитать.</string>
     <string name="about_tagline">Лаборатория качества звука</string>
-    <string name="about_hero">Посмотрите, что внутри аудиофайла: спектр, громкость и динамику, а также не получен ли lossless-файл из lossy-источника.</string>
     <string name="about_version">Версия %1$s</string>
     <plurals name="about_dev_taps">
         <item quantity="one">Ещё %1$d нажатие, и вы станете разработчиком</item>
@@ -139,9 +140,7 @@
     <string name="scan_progress">%1$d из %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Готово, нажмите, чтобы открыть результат</string>
     <string name="dock_limited">Формат с потерями, аудио не удалось декодировать. Нажмите, чтобы узнать подробности</string>
-    <string name="dock_progress">"%1$s  ·  %2$d%%"</string>
 
     <!-- Verdict pills -->
 
@@ -154,11 +153,9 @@
     <string name="toast_storage_permission">Для сохранения изображений нужно разрешение на доступ к памяти</string>
     <string name="explicit_label">Explicit</string>
     <string name="channel_short">Кан. %1$d</string>
-    <string name="count_of">%1$d из %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">Проанализировать снова</string>
     <string name="analysis_export">Экспорт в изображение</string>
     <string name="analysis_share_title">Поделиться анализом</string>
     <string name="analysis_failed_title">Не удалось проанализировать этот файл</string>
@@ -177,8 +174,6 @@
     <string name="verdict_short_band">Резкий срез</string>
     <string name="verdict_short_codec">Формат с потерями</string>
     <string name="card_file">Файл</string>
-    <string name="card_levels">Уровни и динамика</string>
-    <string name="card_channels">Статистика по каналам</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Динамический диапазон</string>
@@ -197,13 +192,10 @@
     <string name="stat_dr_meter">Измеритель DR</string>
     <string name="stat_peak">Пик</string>
     <string name="stat_clipping">Клиппинг</string>
-    <string name="stat_no_clipping">Клиппинга нет</string>
-    <string name="stat_clip_samples">отсчётов: %1$s</string>
     <string name="stat_samples">Отсчёты</string>
     <string name="stat_effective_depth">Эффективная разрядность</string>
     <string name="stat_none">Нет</string>
     <string name="stat_loudest">Самая громкая часть</string>
-    <string name="stat_clipped_sections">Участки с клиппингом</string>
     <string name="edge_cutoff">Спектральный срез</string>
     <string name="edge_rolloff">Спектральный спад</string>
     <string name="edge_empty_above">Пусто выше %1$s</string>
@@ -224,16 +216,12 @@
     <string name="insight_cutoff_found_line">Срез найден на %1$d из %2$d участков, линия отмечает %3$s кГц.</string>
     <string name="timeline_title">Громкость во времени</string>
     <string name="timeline_silence">тишина</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  пик %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  пик %3$s dBFS  ·  клиппинг: %4$d"</string>
-    <string name="timeline_hint">Коснитесь графика, чтобы увидеть значение. Линия: громкость, заливка: пик, красные отметки: клиппинг.</string>
     <string name="stereo_title">Стерео и смещение</string>
     <string name="stereo_correlation">Корреляция</string>
     <string name="stereo_out_of_phase">-1 противофаза</string>
     <string name="stereo_mono">+1 моно</string>
     <string name="stereo_note_phase">Сильное фазовое подавление: при сведении в моно уровень может упасть или звук пропасть.</string>
     <string name="stereo_note_wide">Очень широкая панорама, каналы почти не связаны.</string>
-    <string name="stereo_note_normal">Обычная ширина стерео.</string>
     <string name="stereo_note_mono">Каналы почти одинаковы, фактически моно.</string>
     <string name="stereo_balance">Баланс</string>
     <string name="stereo_centred">По центру</string>
@@ -359,6 +347,7 @@
     <string name="scan_note_cooling">Пауза: телефон остывает или заряжается</string>
     <string name="scan_note_interrupted">Сканирование прервано. Запустите его снова, чтобы продолжить.</string>
     <string name="scan_note_start_failed">Не удалось запустить сканирование: %1$s</string>
+    <string name="scan_note_charger">Ожидание зарядки</string>
     <string name="stage_reading">Чтение файла</string>
     <string name="stage_decoding">Декодирование</string>
     <string name="stage_analysing">Анализ</string>
@@ -380,33 +369,15 @@
     <string name="language_system">Как в системе</string>
 
     <!-- Library filter -->
-    <string name="filter_open">Фильтр по результату</string>
-    <string name="filter_title">Фильтр по результату</string>
-    <string name="filter_subtitle">Выберите один или несколько. Трек показывается, если подходит под любой из них.</string>
     <string name="filter_unchecked">Не проверено</string>
-    <string name="filter_unchecked_hint">Ещё не анализировалось</string>
     <string name="filter_lossless">Lossless</string>
-    <string name="filter_lossless_hint">Настоящее аудио без потерь</string>
-    <string name="filter_hires_hint">Без потерь выше 48 кГц</string>
     <string name="filter_needs_look">Нужно проверить</string>
-    <string name="filter_needs_look_hint">Вероятно, получено из lossy-источника или апсемплинг</string>
     <string name="filter_lossy_format">Формат с потерями</string>
-    <string name="filter_lossy_format_hint">MP3, AAC и другие кодеки с потерями</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">Объектный звук, не оценивается на lossy-происхождение</string>
     <string name="filter_unclear">Неясно</string>
-    <string name="filter_unclear_hint">Спад, резкий срез или мало данных</string>
-    <string name="filter_reset">Сбросить</string>
     <string name="filter_clear">Очистить фильтры</string>
-    <string name="filter_remove">Убрать фильтр %1$s</string>
     <string name="filter_empty_title">Нет подходящих треков</string>
     <string name="filter_empty_message">В вашей медиатеке пока нет таких результатов. Очистите фильтр, чтобы увидеть всё.</string>
-    <plurals name="filter_show">
-        <item quantity="one">Показать %1$d трек</item>
-        <item quantity="few">Показать %1$d трека</item>
-        <item quantity="many">Показать %1$d треков</item>
-        <item quantity="other">Показать %1$d трека</item>
-    </plurals>
     <string name="sort_album">Альбом</string>
     <string name="sort_modified">Изменён</string>
     <string name="sort_result">Результат</string>
@@ -475,14 +446,17 @@
     <string name="settings_scanning">Сканирование</string>
     <string name="settings_scan_start">Сканировать при запуске</string>
     <string name="settings_scan_start_desc">Проверять новые и изменённые треки при каждом открытии Specty.</string>
+    <string name="settings_scanning_desc">Когда проверять медиатеку и что пропускать.</string>
+    <string name="settings_scan_charging">Сканировать только при зарядке</string>
+    <string name="settings_scan_charging_desc">Сканирование медиатеки ждёт подключения к зарядке.</string>
     <string name="settings_skip_short">Пропускать короткие файлы</string>
     <string name="settings_skip_short_desc">Сканирование медиатеки пропускает файлы короче этого значения.</string>
     <string name="settings_skip_off">Выкл.</string>
-    <string name="settings_skip_30">30 с</string>
-    <string name="settings_skip_60">1 мин</string>
-    <string name="settings_skip_120">2 мин</string>
+    <string name="settings_skip_seconds">%1$d с</string>
     <string name="settings_reduce_motion">Меньше анимации</string>
     <string name="settings_reduce_motion_desc">Меньше сдвигов, нижняя панель больше не растягивается.</string>
+    <string name="settings_haptics">Вибрация</string>
+    <string name="settings_haptics_desc">Лёгкий отклик при перелистывании вкладок и выборе.</string>
     <string name="settings_preview_title">Пример трека</string>
     <string name="settings_preview_sub">Исполнитель · Альбом</string>
     <string name="settings_preset">Набор настроек</string>
@@ -528,7 +502,8 @@
     <string name="term_upsampled_body">Файл с более высокой частотой дискретизации, чем была у исходного звука, поэтому добавочный диапазон пуст. Спектрограмма обрывается на прежней границе.</string>
     <string name="term_band_limited">Ограниченная полоса</string>
     <string name="term_band_limited_body">Звук, который обрывается резким краем ниже верхней частоты файла, без других признаков lossy-происхождения или апсемплинга.</string>
-    <string name="settings_preview">Предпросмотр</string>
+    <string name="settings_spec_step">Шаг по частоте: %1$s Гц</string>
+    <string name="settings_spec_span">Окно по времени: %1$s мс</string>
     <string name="settings_navigation">Панель навигации</string>
     <string name="settings_tab_titles">Названия вкладок</string>
     <string name="settings_tab_titles_desc">Когда пункты панели показывают свои названия.</string>
@@ -557,4 +532,30 @@
     <string name="term_rolloff">Спад</string>
     <string name="term_rolloff_body">Плавное затухание верхней части спектра без резкого края. Так действуют фильтры при мастеринге, старые записи и мягкие фильтры низких частот, и это не говорит о lossy-происхождении.</string>
     <string name="dock_queued">в очереди: %1$d</string>
+    <string name="speaker_left">Левый</string>
+    <string name="speaker_right">Правый</string>
+    <string name="speaker_front_left">Передний левый</string>
+    <string name="speaker_front_right">Передний правый</string>
+    <string name="speaker_center">Центральный</string>
+    <string name="speaker_subwoofer">Сабвуфер</string>
+    <string name="speaker_surround_left">Боковой левый</string>
+    <string name="speaker_surround_right">Боковой правый</string>
+    <string name="speaker_rear_left">Задний левый</string>
+    <string name="speaker_rear_right">Задний правый</string>
+    <string name="analysis_tab_channels">Каналы</string>
+    <string name="stat_range">Диапазон</string>
+    <string name="stat_clipped_samples">Обрезано семплов</string>
+    <string name="timeline_clipped_of">Клиппинг: %1$d из %2$d</string>
+    <string name="timeline_peak">пик %1$s dBFS</string>
+    <string name="timeline_clipped">клиппинг: %1$d</string>
+    <string name="stereo_width_phase">Противофаза</string>
+    <string name="stereo_width_wide">Очень широко</string>
+    <string name="stereo_width_normal">Обычная ширина</string>
+    <string name="stereo_width_mono">Почти моно</string>
+    <string name="filter_all">Все</string>
+    <string name="library_check_all">Проверить все</string>
+    <string name="library_checked_of">Проверено: %1$d из %2$d</string>
+    <string name="library_export_csv">Экспорт в CSV</string>
+    <string name="library_export_done">CSV сохранён</string>
+    <string name="library_export_failed">Не удалось сохранить CSV</string>
 </resources>

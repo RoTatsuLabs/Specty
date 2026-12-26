@@ -28,6 +28,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -73,6 +76,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
             val rowStyle by viewModel.rowStyle.collectAsStateWithLifecycle()
+            val haptics by viewModel.haptics.collectAsStateWithLifecycle()
+            val feedback = LocalHapticFeedback.current
             val dark = isDarkFor(appearance)
             DisposableEffect(dark) {
                 // Keep the system bar icons readable against the in-app theme, not just the system one.
@@ -95,6 +100,7 @@ class MainActivity : ComponentActivity() {
                 LocalThemeReveal provides reveal,
                 com.rotatsulabs.specty.ui.theme.LocalReducedMotion provides appearance.reduceMotion,
                 com.rotatsulabs.specty.ui.LocalRowStyle provides rowStyle,
+                LocalHapticFeedback provides if (haptics) feedback else NoHaptics,
             ) {
                 ThemeRevealHost(reveal) {
                     SpectyTheme(appearance) {
@@ -128,4 +134,9 @@ class MainActivity : ComponentActivity() {
             intent.data?.let(viewModel::analyze)
         }
     }
+}
+
+/** Stands in for the system's feedback while vibration is turned off. */
+private object NoHaptics : HapticFeedback {
+    override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
 }

@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.ui.spectrogram
 
+import com.rotatsulabs.specty.dev.AppLog
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -37,12 +38,6 @@ object SpectrogramExporter {
     private const val BACKGROUND = 0xFF101014.toInt()
     private const val TEXT = 0xFFF2F0F4.toInt()
     private const val MUTED = 0xFFB4B0BA.toInt()
-
-    /** The part of a [render]ed image worth reusing elsewhere: the plot, its axes and the colour legend, without the title. */
-    fun plotCrop(): android.graphics.Rect {
-        val plotH = (WIDTH - LEFT - RIGHT) * 9f / 16f
-        return android.graphics.Rect(40, (TOP - 24f).roundToInt(), WIDTH - 20, (TOP + plotH + 185f).roundToInt())
-    }
 
     fun render(
         spectrogram: Spectrogram,
@@ -164,7 +159,8 @@ object SpectrogramExporter {
             values.put(MediaStore.Images.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
             uri
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLog.e("Export", e) { "Cannot write the image to the gallery" }
             resolver.delete(uri, null, null)
             null
         }
@@ -184,7 +180,8 @@ object SpectrogramExporter {
                 put(MediaStore.Images.Media.DATA, file.absolutePath)
             }
             context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: error("Not registered")
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            AppLog.e("Export", e) { "Cannot write the image file" }
             file.delete()
             null
         }

@@ -21,7 +21,10 @@
     <string name="window_hamming_note">メインローブが狭く、遠い周波数への漏れがやや大きくなります。</string>
     <string name="window_blackman_harris_note">強いトーンの近くでの漏れが最も小さく、その隣にある小さな成分が見やすくなります。周波数の細かさは少し落ちます。</string>
     <string name="settings_window_apply">次に解析するファイルから適用されます。別のサイズや窓でチェック済みのファイルは、もう一度解析されます。</string>
-    <string name="settings_saved">保存した結果</string>
+    <string name="settings_storage">ストレージ</string>
+    <string name="settings_saved_results">保存した結果</string>
+    <string name="settings_storage_other">その他のアプリデータ</string>
+    <string name="settings_storage_free">端末の空き容量 %1$s</string>
     <string name="settings_cache">キャッシュ</string>
     <string name="settings_cache_empty">保存した結果はまだありません。</string>
     <plurals name="settings_cache_count">
@@ -40,13 +43,11 @@
     <string name="about_title">このアプリについて</string>
     <string name="about_source">ソースコード</string>
     <string name="about_report">問題を報告</string>
-    <string name="about_privacy">プライバシー</string>
     <string name="about_privacy_title">端末の外に出ません</string>
     <string name="about_privacy_desc">解析はすべて端末内で行い、何もアップロードしません。Specty はインターネット権限を宣言していません。</string>
     <string name="about_licence">ライセンス</string>
     <string name="about_licence_tap">%1$s。タップして全文を読む。</string>
     <string name="about_tagline">音質ラボ</string>
-    <string name="about_hero">音声ファイルの中身を確かめます。スペクトル、ラウドネス、ダイナミクス、そしてロスレスのファイルが元は非可逆だったかどうかを調べます。</string>
     <string name="about_version">バージョン %1$s</string>
     <plurals name="about_dev_taps">
         <item quantity="other">あと %1$d 回タップすると開発者になります</item>
@@ -124,9 +125,7 @@
     <string name="scan_progress">%1$d / %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">準備完了。タップして結果を表示</string>
     <string name="dock_limited">非可逆形式のため、音声をデコードできませんでした。タップで詳細を表示</string>
-    <string name="dock_progress">"%1$s  ·  %2$d%%"</string>
 
     <!-- Verdict pills -->
 
@@ -139,11 +138,9 @@
     <string name="toast_storage_permission">画像を保存するにはストレージの権限が必要です</string>
     <string name="explicit_label">露骨な表現</string>
     <string name="channel_short">Ch %1$d</string>
-    <string name="count_of">%1$d / %2$d</string>
     <string name="sentence_sep">""</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">もう一度解析</string>
     <string name="analysis_export">画像として書き出す</string>
     <string name="analysis_share_title">解析結果を共有</string>
     <string name="analysis_failed_title">このファイルを解析できませんでした</string>
@@ -162,8 +159,6 @@
     <string name="verdict_short_band">鋭いカットオフ</string>
     <string name="verdict_short_codec">非可逆形式</string>
     <string name="card_file">ファイル</string>
-    <string name="card_levels">レベルとダイナミクス</string>
-    <string name="card_channels">チャンネル別の数値</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">ダイナミックレンジ</string>
@@ -182,13 +177,10 @@
     <string name="stat_dr_meter">DR メーター</string>
     <string name="stat_peak">ピーク</string>
     <string name="stat_clipping">クリッピング</string>
-    <string name="stat_no_clipping">クリッピングなし</string>
-    <string name="stat_clip_samples">%1$s サンプル</string>
     <string name="stat_samples">サンプル</string>
     <string name="stat_effective_depth">実効ビット深度</string>
     <string name="stat_none">なし</string>
     <string name="stat_loudest">最も大きい部分</string>
-    <string name="stat_clipped_sections">クリッピングした区間</string>
     <string name="edge_cutoff">スペクトルのカットオフ</string>
     <string name="edge_rolloff">スペクトルのロールオフ</string>
     <string name="edge_empty_above">%1$s より上は空</string>
@@ -209,16 +201,12 @@
     <string name="insight_cutoff_found_line">%2$d 区間のうち %1$d 区間でカットオフが見つかりました。線は %3$s kHz を示します。</string>
     <string name="timeline_title">時間ごとのラウドネス</string>
     <string name="timeline_silence">無音</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  ピーク %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  ピーク %3$s dBFS  ·  クリップ %4$d 件"</string>
-    <string name="timeline_hint">グラフに触れると値を読み取れます。線はラウドネス、塗りはピーク、赤い目盛りはクリッピングです。</string>
     <string name="stereo_title">ステレオとオフセット</string>
     <string name="stereo_correlation">相関</string>
     <string name="stereo_out_of_phase">-1 逆相</string>
     <string name="stereo_mono">+1 モノラル</string>
     <string name="stereo_note_phase">位相の打ち消しが強く、モノラルに合成するとレベルが下がったり消えたりすることがあります。</string>
     <string name="stereo_note_wide">非常に広い音像で、左右のチャンネルに共通する成分がほとんどありません。</string>
-    <string name="stereo_note_normal">ステレオの広がりは標準的です。</string>
     <string name="stereo_note_mono">左右のチャンネルがほぼ同一で、実質モノラルです。</string>
     <string name="stereo_balance">バランス</string>
     <string name="stereo_centred">中央</string>
@@ -341,6 +329,7 @@
     <string name="scan_note_cooling">端末の温度が下がるか、充電されるまで一時停止中です</string>
     <string name="scan_note_interrupted">スキャンが中断されました。続けるには、もう一度スキャンしてください。</string>
     <string name="scan_note_start_failed">スキャンを開始できませんでした: %1$s</string>
+    <string name="scan_note_charger">充電器の接続待ちです</string>
     <string name="stage_reading">ファイルを読み込み中</string>
     <string name="stage_decoding">デコード中</string>
     <string name="stage_analysing">解析中</string>
@@ -362,30 +351,15 @@
     <string name="language_system">システムの設定</string>
 
     <!-- Library filter -->
-    <string name="filter_open">結果で絞り込む</string>
-    <string name="filter_title">結果で絞り込む</string>
-    <string name="filter_subtitle">1つ以上選んでください。どれかに当てはまる曲が表示されます。</string>
     <string name="filter_unchecked">未チェック</string>
-    <string name="filter_unchecked_hint">まだ解析していません</string>
     <string name="filter_lossless">ロスレス</string>
-    <string name="filter_lossless_hint">本物のロスレス音声</string>
-    <string name="filter_hires_hint">48 kHz を超えるロスレス</string>
     <string name="filter_needs_look">要確認</string>
-    <string name="filter_needs_look_hint">非可逆音源からの変換、またはアップサンプリングの可能性が高い</string>
     <string name="filter_lossy_format">非可逆形式</string>
-    <string name="filter_lossy_format_hint">MP3、AAC などの非可逆コーデック</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">オブジェクトオーディオ。非可逆が元かどうかは判定しません</string>
     <string name="filter_unclear">不明</string>
-    <string name="filter_unclear_hint">ロールオフ、鋭いカットオフ、または証拠が不十分</string>
-    <string name="filter_reset">リセット</string>
     <string name="filter_clear">フィルターを解除</string>
-    <string name="filter_remove">フィルター %1$s を外す</string>
     <string name="filter_empty_title">一致する曲がありません</string>
     <string name="filter_empty_message">ライブラリには、これらの結果の曲がまだありません。フィルターを解除すると、すべて表示されます。</string>
-    <plurals name="filter_show">
-        <item quantity="other">%1$d 曲を表示</item>
-    </plurals>
     <string name="sort_album">アルバム</string>
     <string name="sort_modified">更新日時</string>
     <string name="sort_result">結果</string>
@@ -448,14 +422,17 @@
     <string name="settings_scanning">スキャン</string>
     <string name="settings_scan_start">アプリを開いたときにスキャン</string>
     <string name="settings_scan_start_desc">Specty を開くたびに、新規と変更された曲をチェックします。</string>
+    <string name="settings_scanning_desc">ライブラリを確認するタイミングと、対象外にするもの。</string>
+    <string name="settings_scan_charging">充電中のみスキャン</string>
+    <string name="settings_scan_charging_desc">ライブラリのスキャンは、充電器につなぐまで待ちます。</string>
     <string name="settings_skip_short">短いファイルをスキップ</string>
     <string name="settings_skip_short_desc">ライブラリのスキャンで、これより短いファイルを除外します。</string>
     <string name="settings_skip_off">オフ</string>
-    <string name="settings_skip_30">30 秒</string>
-    <string name="settings_skip_60">1 分</string>
-    <string name="settings_skip_120">2 分</string>
+    <string name="settings_skip_seconds">%1$d 秒</string>
     <string name="settings_reduce_motion">視覚効果を減らす</string>
     <string name="settings_reduce_motion_desc">スライドを減らし、ナビゲーションバーが伸びなくなります。</string>
+    <string name="settings_haptics">バイブレーション</string>
+    <string name="settings_haptics_desc">タブをスライドしたり項目を選んだりするときに軽く振動します。</string>
     <string name="settings_preview_title">サンプル曲</string>
     <string name="settings_preview_sub">アーティスト · アルバム</string>
     <string name="settings_preset">プリセット</string>
@@ -501,7 +478,8 @@
     <string name="term_upsampled_body">元の音源より高いサンプルレートで保存されたファイルです。増えた帯域は空っぽで、スペクトログラムは元の上限で途切れます。</string>
     <string name="term_band_limited">帯域制限</string>
     <string name="term_band_limited_body">ファイルの上限周波数より下で鋭い境目で終わる音声で、非可逆やアップサンプリングを示す他の手がかりがないもの。</string>
-    <string name="settings_preview">プレビュー</string>
+    <string name="settings_spec_step">周波数の刻み：%1$s Hz</string>
+    <string name="settings_spec_span">時間窓：%1$s ms</string>
     <string name="settings_navigation">ナビゲーションバー</string>
     <string name="settings_tab_titles">タブのタイトル</string>
     <string name="settings_tab_titles_desc">バーの各項目に名前を表示するタイミングです。</string>
@@ -530,4 +508,30 @@
     <string name="term_rolloff">ロールオフ</string>
     <string name="term_rolloff_body">スペクトルの上端が鋭い境目なしに徐々に弱まる形です。マスタリングのフィルター、古い録音、緩やかなローパスでも起こり、非可逆が元であることを示すものではありません。</string>
     <string name="dock_queued">待機中 %1$d 件</string>
+    <string name="speaker_left">左</string>
+    <string name="speaker_right">右</string>
+    <string name="speaker_front_left">フロント左</string>
+    <string name="speaker_front_right">フロント右</string>
+    <string name="speaker_center">センター</string>
+    <string name="speaker_subwoofer">サブウーファー</string>
+    <string name="speaker_surround_left">サラウンド左</string>
+    <string name="speaker_surround_right">サラウンド右</string>
+    <string name="speaker_rear_left">リア左</string>
+    <string name="speaker_rear_right">リア右</string>
+    <string name="analysis_tab_channels">チャンネル</string>
+    <string name="stat_range">レンジ</string>
+    <string name="stat_clipped_samples">クリップしたサンプル</string>
+    <string name="timeline_clipped_of">%2$d区間中%1$dがクリップ</string>
+    <string name="timeline_peak">ピーク %1$s dBFS</string>
+    <string name="timeline_clipped">クリップ %1$d</string>
+    <string name="stereo_width_phase">逆相</string>
+    <string name="stereo_width_wide">非常に広い</string>
+    <string name="stereo_width_normal">標準の広がり</string>
+    <string name="stereo_width_mono">ほぼモノラル</string>
+    <string name="filter_all">すべて</string>
+    <string name="library_check_all">すべて確認</string>
+    <string name="library_checked_of">%2$d曲中%1$d曲を確認済み</string>
+    <string name="library_export_csv">CSV に書き出す</string>
+    <string name="library_export_done">CSV を保存しました</string>
+    <string name="library_export_failed">CSV を保存できませんでした</string>
 </resources>

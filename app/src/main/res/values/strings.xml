@@ -23,7 +23,10 @@
     <string name="window_hamming_note">Narrower main lobe, slightly higher distant leakage.</string>
     <string name="window_blackman_harris_note">Lowest leakage close to strong tones, so faint content beside them stands out. Frequency detail is a little softer.</string>
     <string name="settings_window_apply">Applies to the next file you analyse. Files already checked with another size or window are analysed again.</string>
-    <string name="settings_saved">Saved results</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_saved_results">Saved results</string>
+    <string name="settings_storage_other">Other app data</string>
+    <string name="settings_storage_free">%1$s free on this device</string>
     <string name="settings_cache">Cache</string>
     <string name="settings_cache_empty">No saved results yet.</string>
     <plurals name="settings_cache_count">
@@ -43,13 +46,11 @@
     <string name="about_title">About</string>
     <string name="about_source">Source code</string>
     <string name="about_report">Report a problem</string>
-    <string name="about_privacy">Privacy</string>
     <string name="about_privacy_title">Stays on your device</string>
     <string name="about_privacy_desc">All analysis runs on your device and nothing is uploaded. Specty does not declare the internet permission.</string>
     <string name="about_licence">Licence</string>
     <string name="about_licence_tap">%1$s. Tap to read it.</string>
     <string name="about_tagline">Audio quality lab</string>
-    <string name="about_hero">See what is inside an audio file: its spectrum, loudness and dynamics, and whether a lossless file started life as a lossy one.</string>
     <string name="about_version">Version %1$s</string>
     <plurals name="about_dev_taps">
         <item quantity="one">%1$d more tap to become a developer</item>
@@ -131,9 +132,7 @@
     <string name="scan_progress">%1$d of %2$d</string>
 
     <!-- Analysis dock -->
-    <string name="dock_ready">Ready, tap to view the result</string>
     <string name="dock_limited">Lossy format, audio could not be decoded. Tap for details</string>
-    <string name="dock_progress">"%1$s  ·  %2$d%%"</string>
 
     <!-- Verdict pills -->
 
@@ -146,15 +145,12 @@
     <string name="toast_storage_permission">Storage permission is needed to save images</string>
     <string name="explicit_label">Explicit</string>
     <string name="channel_short">Ch %1$d</string>
-    <string name="count_of">%1$d of %2$d</string>
     <string name="sentence_sep">" "</string>
 
     <!-- Analysis -->
-    <string name="analysis_again">Analyse again</string>
     <string name="analysis_export">Export as image</string>
     <string name="analysis_share_title">Share analysis</string>
     <string name="analysis_failed_title">Could not analyse this file</string>
-    <string name="badge_atmos" translatable="false">DOLBY ATMOS</string>
     <string name="verdict_head_genuine">Lossless, no sign of a lossy origin</string>
     <string name="verdict_head_hires">Hi-Res lossless, no sign of a lossy origin</string>
     <string name="verdict_head_lossy_source">Likely transcoded from a lossy source</string>
@@ -170,8 +166,6 @@
     <string name="verdict_short_band">Sharp cutoff</string>
     <string name="verdict_short_codec">Lossy format</string>
     <string name="card_file">File</string>
-    <string name="card_levels">Levels and dynamics</string>
-    <string name="card_channels">Per-channel stats</string>
 
     <!-- Stats -->
     <string name="stat_dynamic_range">Dynamic Range</string>
@@ -192,13 +186,10 @@
     <string name="stat_rms" translatable="false">RMS</string>
     <string name="stat_lufs" translatable="false">LUFS</string>
     <string name="stat_clipping">Clipping</string>
-    <string name="stat_no_clipping">No clipping</string>
-    <string name="stat_clip_samples">%1$s samples</string>
     <string name="stat_samples">Samples</string>
     <string name="stat_effective_depth">Effective Depth</string>
     <string name="stat_none">None</string>
     <string name="stat_loudest">Loudest part</string>
-    <string name="stat_clipped_sections">Clipped sections</string>
     <string name="edge_cutoff">Spectral Cutoff</string>
     <string name="edge_rolloff">Spectral Roll-off</string>
     <string name="edge_empty_above">Empty above %1$s</string>
@@ -219,16 +210,12 @@
     <string name="insight_cutoff_found_line">Cutoff found in %1$d of %2$d sections, line marks %3$s kHz.</string>
     <string name="timeline_title">Loudness over time</string>
     <string name="timeline_silence">silence</string>
-    <string name="timeline_readout">"%1$s  ·  %2$s  ·  peak %3$s dBFS"</string>
-    <string name="timeline_readout_clip">"%1$s  ·  %2$s  ·  peak %3$s dBFS  ·  %4$d clipped"</string>
-    <string name="timeline_hint">Touch the graph to read a point. Line: loudness, shaded: peak, red ticks: clipping.</string>
     <string name="stereo_title">Stereo and offset</string>
     <string name="stereo_correlation">Correlation</string>
     <string name="stereo_out_of_phase">-1 out of phase</string>
     <string name="stereo_mono">+1 mono</string>
     <string name="stereo_note_phase">Strong phase cancellation: this can lose level or vanish when summed to mono.</string>
     <string name="stereo_note_wide">Very wide image with little in common between the channels.</string>
-    <string name="stereo_note_normal">Normal stereo width.</string>
     <string name="stereo_note_mono">Nearly identical channels; effectively mono.</string>
     <string name="stereo_balance">Balance</string>
     <string name="stereo_centred">Centred</string>
@@ -352,6 +339,7 @@
     <string name="scan_note_cooling">Paused while the phone cools down or charges</string>
     <string name="scan_note_interrupted">The scan was interrupted. Scan again to continue.</string>
     <string name="scan_note_start_failed">Could not start the scan: %1$s</string>
+    <string name="scan_note_charger">Waiting for the charger</string>
     <string name="stage_reading">Reading file</string>
     <string name="stage_decoding">Decoding</string>
     <string name="stage_analysing">Analysing</string>
@@ -381,31 +369,15 @@
     <string name="language_ru" translatable="false">Русский</string>
 
     <!-- Library filter -->
-    <string name="filter_open">Filter by result</string>
-    <string name="filter_title">Filter by result</string>
-    <string name="filter_subtitle">Pick one or more. A track shows when it matches any of them.</string>
     <string name="filter_unchecked">Unchecked</string>
-    <string name="filter_unchecked_hint">Not analysed yet</string>
     <string name="filter_lossless">Lossless</string>
-    <string name="filter_lossless_hint">Real lossless audio</string>
-    <string name="filter_hires_hint">Lossless above 48 kHz</string>
     <string name="filter_needs_look">Needs a look</string>
-    <string name="filter_needs_look_hint">Likely made from a lossy source or upsampled</string>
     <string name="filter_lossy_format">Lossy format</string>
-    <string name="filter_lossy_format_hint">MP3, AAC and other lossy codecs</string>
     <string name="filter_atmos">Dolby Atmos</string>
-    <string name="filter_atmos_hint">Object audio, not judged for lossy origin</string>
     <string name="filter_unclear">Unclear</string>
-    <string name="filter_unclear_hint">Roll-off, sharp cutoff, or not enough evidence</string>
-    <string name="filter_reset">Reset</string>
     <string name="filter_clear">Clear filters</string>
-    <string name="filter_remove">Remove filter %1$s</string>
     <string name="filter_empty_title">No tracks match</string>
     <string name="filter_empty_message">Nothing in your library has these results yet. Clear the filter to see everything.</string>
-    <plurals name="filter_show">
-        <item quantity="one">Show %1$d track</item>
-        <item quantity="other">Show %1$d tracks</item>
-    </plurals>
     <string name="sort_album">Album</string>
     <string name="sort_modified">Modified</string>
     <string name="sort_result">Result</string>
@@ -470,14 +442,17 @@
     <string name="settings_scanning">Scanning</string>
     <string name="settings_scan_start">Scan when the app opens</string>
     <string name="settings_scan_start_desc">Check new and changed tracks each time you open Specty.</string>
+    <string name="settings_scanning_desc">When the library is checked, and what is left out.</string>
+    <string name="settings_scan_charging">Scan only while charging</string>
+    <string name="settings_scan_charging_desc">Library scans wait until the phone is plugged in.</string>
     <string name="settings_skip_short">Skip short files</string>
     <string name="settings_skip_short_desc">Library scans leave out files shorter than this.</string>
     <string name="settings_skip_off">Off</string>
-    <string name="settings_skip_30">30 s</string>
-    <string name="settings_skip_60">1 min</string>
-    <string name="settings_skip_120">2 min</string>
+    <string name="settings_skip_seconds">%1$d s</string>
     <string name="settings_reduce_motion">Reduce motion</string>
     <string name="settings_reduce_motion_desc">Fewer slides, and the nav bar no longer stretches.</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="settings_haptics_desc">A light tap when you slide between tabs or pick things.</string>
     <string name="settings_preview_title">Sample track</string>
     <string name="settings_preview_sub">Artist · Album</string>
     <string name="settings_preset">Preset</string>
@@ -523,7 +498,8 @@
     <string name="term_upsampled_body">A file stored at a higher sample rate than its content ever had, so the extra range is empty. The spectrogram stops at the old limit.</string>
     <string name="term_band_limited">Band-limited</string>
     <string name="term_band_limited_body">Audio that ends at a sharp edge below the file\'s top frequency, without other signs of a lossy or upsampled origin.</string>
-    <string name="settings_preview">Preview</string>
+    <string name="settings_spec_step">Frequency step: %1$s Hz</string>
+    <string name="settings_spec_span">Time window: %1$s ms</string>
     <string name="settings_navigation">Navigation bar</string>
     <string name="settings_tab_titles">Tab titles</string>
     <string name="settings_tab_titles_desc">When the bar\'s destinations show their names.</string>
@@ -552,4 +528,30 @@
     <string name="term_rolloff">Roll-off</string>
     <string name="term_rolloff_body">A gradual fade of the top of the spectrum with no sharp edge. Mastering filters, older recordings and soft low-pass filters all do this, and it does not show a lossy origin.</string>
     <string name="dock_queued">%1$d queued</string>
+    <string name="speaker_left">Left</string>
+    <string name="speaker_right">Right</string>
+    <string name="speaker_front_left">Front left</string>
+    <string name="speaker_front_right">Front right</string>
+    <string name="speaker_center">Center</string>
+    <string name="speaker_subwoofer">Subwoofer</string>
+    <string name="speaker_surround_left">Surround left</string>
+    <string name="speaker_surround_right">Surround right</string>
+    <string name="speaker_rear_left">Rear left</string>
+    <string name="speaker_rear_right">Rear right</string>
+    <string name="analysis_tab_channels">Channels</string>
+    <string name="stat_range">Range</string>
+    <string name="stat_clipped_samples">Clipped samples</string>
+    <string name="timeline_clipped_of">%1$d of %2$d clipped</string>
+    <string name="timeline_peak">peak %1$s dBFS</string>
+    <string name="timeline_clipped">%1$d clipped</string>
+    <string name="stereo_width_phase">Out of phase</string>
+    <string name="stereo_width_wide">Very wide</string>
+    <string name="stereo_width_normal">Normal width</string>
+    <string name="stereo_width_mono">Near mono</string>
+    <string name="filter_all">All</string>
+    <string name="library_check_all">Check all</string>
+    <string name="library_checked_of">%1$d of %2$d checked</string>
+    <string name="library_export_csv">Export as CSV</string>
+    <string name="library_export_done">CSV saved</string>
+    <string name="library_export_failed">Could not save the CSV</string>
 </resources>

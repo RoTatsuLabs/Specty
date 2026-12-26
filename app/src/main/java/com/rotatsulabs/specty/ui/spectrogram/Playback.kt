@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.ui.spectrogram
 
+import com.rotatsulabs.specty.dev.AppLog
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -61,13 +62,15 @@ class Playback(private val context: Context, private val uri: Uri) {
                     it.seekTo(0)
                     positionMs = 0L
                 }
-                setOnErrorListener { _, _, _ ->
+                setOnErrorListener { _, what, extra ->
+                    AppLog.w("Player") { "Playback error $what/$extra for $uri" }
                     fail()
                     true
                 }
                 prepareAsync()
             }
         }.getOrElse {
+            AppLog.w("Player", it) { "Cannot create the player for $uri" }
             fail()
             null
         }.also { player = it }

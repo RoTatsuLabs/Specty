@@ -3,10 +3,8 @@ package com.rotatsulabs.specty.ui.screens
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -18,23 +16,28 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.rotatsulabs.specty.R
 import com.rotatsulabs.specty.data.LibraryFolder
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import com.rotatsulabs.specty.kit.Button
+import com.rotatsulabs.specty.kit.ButtonSize
+import com.rotatsulabs.specty.kit.ButtonStyle
+import com.rotatsulabs.specty.kit.IconButton
+import com.rotatsulabs.specty.kit.ItemColumn
+import com.rotatsulabs.specty.kit.Kit
+import com.rotatsulabs.specty.kit.Surface
+import com.rotatsulabs.specty.kit.Text
+import com.rotatsulabs.specty.ui.KitFromMaterial
 import com.rotatsulabs.specty.ui.components.Reveal
-import com.rotatsulabs.specty.ui.design.components.ButtonKind
-import com.rotatsulabs.specty.ui.design.components.ExpressiveButton
-import com.rotatsulabs.specty.ui.design.components.ExpressiveIconButton
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
-import com.rotatsulabs.specty.ui.design.components.IconBadge
-import com.rotatsulabs.specty.ui.design.components.ListRow
-import com.rotatsulabs.specty.ui.design.components.SettingGroup
-import com.rotatsulabs.specty.ui.design.components.groupCorners
 
 /**
  * Which folders the library is built from: the ones it includes, and folders inside them to leave out. Excluding a
@@ -51,7 +54,6 @@ fun FoldersScreen(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val scheme = MaterialTheme.colorScheme
     Column(modifier.fillMaxSize()) {
         ExpressiveTopBar(stringResource(R.string.library_menu_folders), onBack = onBack)
         Column(
@@ -59,41 +61,43 @@ fun FoldersScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Reveal(0) {
-                FolderSection(
-                    title = stringResource(R.string.folders_included),
-                    hint = stringResource(R.string.folders_included_hint),
-                    empty = stringResource(R.string.library_no_folders),
-                    folders = included,
-                    icon = Icons.Rounded.FolderOpen,
-                    container = scheme.primaryContainer,
-                    content = scheme.onPrimaryContainer,
-                    removeLabel = R.string.library_remove_folder,
-                    addLabel = stringResource(R.string.library_add_folder),
-                    addIcon = Icons.Rounded.CreateNewFolder,
-                    onAdd = onAddIncluded,
-                    onRemove = onRemoveIncluded,
-                )
-            }
-            Reveal(1) {
-                FolderSection(
-                    title = stringResource(R.string.folders_excluded),
-                    hint = stringResource(R.string.folders_excluded_hint),
-                    empty = stringResource(R.string.folders_excluded_none),
-                    folders = excluded,
-                    icon = Icons.Rounded.FolderOff,
-                    container = scheme.errorContainer,
-                    content = scheme.onErrorContainer,
-                    removeLabel = R.string.folders_include_again,
-                    addLabel = stringResource(R.string.folders_exclude_add),
-                    addIcon = Icons.Rounded.Add,
-                    onAdd = onAddExcluded,
-                    onRemove = onRemoveExcluded,
-                    // Excluding only means something inside an included folder.
-                    addEnabled = included.isNotEmpty(),
-                )
+            KitFromMaterial {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Reveal(0) {
+                        FolderSection(
+                            title = stringResource(R.string.folders_included),
+                            hint = stringResource(R.string.folders_included_hint),
+                            empty = stringResource(R.string.library_no_folders),
+                            folders = included,
+                            icon = Icons.Rounded.FolderOpen,
+                            removeLabel = R.string.library_remove_folder,
+                            addLabel = stringResource(R.string.library_add_folder),
+                            addIcon = Icons.Rounded.CreateNewFolder,
+                            addStyle = ButtonStyle.Filled,
+                            onAdd = onAddIncluded,
+                            onRemove = onRemoveIncluded,
+                        )
+                    }
+                    Reveal(1) {
+                        FolderSection(
+                            title = stringResource(R.string.folders_excluded),
+                            hint = stringResource(R.string.folders_excluded_hint),
+                            empty = stringResource(R.string.folders_excluded_none),
+                            folders = excluded,
+                            icon = Icons.Rounded.FolderOff,
+                            removeLabel = R.string.folders_include_again,
+                            addLabel = stringResource(R.string.folders_exclude_add),
+                            addIcon = Icons.Rounded.Add,
+                            addStyle = ButtonStyle.Tonal,
+                            onAdd = onAddExcluded,
+                            onRemove = onRemoveExcluded,
+                            // Excluding only means something inside an included folder.
+                            addEnabled = included.isNotEmpty(),
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -107,39 +111,41 @@ private fun FolderSection(
     hint: String,
     empty: String,
     folders: List<LibraryFolder>,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    container: androidx.compose.ui.graphics.Color,
-    content: androidx.compose.ui.graphics.Color,
+    icon: ImageVector,
     removeLabel: Int,
     addLabel: String,
-    addIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    addIcon: ImageVector,
+    addStyle: ButtonStyle,
     onAdd: () -> Unit,
     onRemove: (Uri) -> Unit,
     addEnabled: Boolean = true,
 ) {
-    SettingGroup(title) {
-        Text(
-            hint,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-        )
+    Card {
+        CardHeader(icon, title, folders.size.takeIf { it > 0 }?.toString())
+        Caption(hint)
         if (folders.isEmpty()) {
-            ListRow(empty, corners = groupCorners(0, 1), leading = { IconBadge(icon, container = container, content = content) })
+            Surface(Modifier.fillMaxWidth(), Kit.shapes.large, Kit.colors.surfaceContainerHigh) {
+                Text(empty, Modifier.padding(16.dp), color = Kit.colors.onSurfaceVariant, style = Kit.typography.bodyMedium)
+            }
+        } else {
+            ItemColumn(outer = 16.dp) {
+                folders.forEach { folder ->
+                    item { shape ->
+                        Surface(Modifier.fillMaxWidth(), shape, Kit.colors.surfaceContainerHigh) {
+                            Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(folder.name, style = Kit.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(folder.path, color = Kit.colors.onSurfaceVariant, style = Kit.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                                IconButton({ onRemove(folder.uri) }, Icons.Rounded.Close, stringResource(removeLabel, folder.name), style = ButtonStyle.Text)
+                            }
+                        }
+                    }
+                }
+            }
         }
-        folders.forEachIndexed { i, folder ->
-            ListRow(
-                title = folder.name,
-                supporting = folder.path,
-                corners = groupCorners(i, folders.size),
-                leading = { IconBadge(icon, container = container, content = content) },
-                trailing = {
-                    ExpressiveIconButton(Icons.Rounded.Close, stringResource(removeLabel, folder.name), { onRemove(folder.uri) }, tonal = false)
-                },
-            )
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-            ExpressiveButton(addLabel, onAdd, kind = ButtonKind.Tonal, icon = addIcon, enabled = addEnabled)
+        Button(onAdd, Modifier.fillMaxWidth(), style = addStyle, size = ButtonSize.Compact, enabled = addEnabled, icon = addIcon) {
+            Text(addLabel, maxLines = 1)
         }
     }
 }

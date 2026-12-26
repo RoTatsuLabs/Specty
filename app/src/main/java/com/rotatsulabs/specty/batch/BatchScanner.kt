@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.batch
 
+import com.rotatsulabs.specty.dev.AppLog
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
@@ -41,17 +42,20 @@ object BatchScanner {
     @Volatile internal var serviceAlive = false
     @Volatile internal var fftSize: Int = 2048
     @Volatile internal var window: WindowFn = WindowFn.Hann
+    @Volatile internal var chargingOnly = false
 
     /** Queues [tracks] for background analysis. Files with a saved result are skipped. */
-    fun start(context: Context, tracks: List<Track>, fftSize: Int, window: WindowFn = WindowFn.Hann) {
+    fun start(context: Context, tracks: List<Track>, fftSize: Int, window: WindowFn = WindowFn.Hann, chargingOnly: Boolean = false) {
         if (tracks.isEmpty() || (_state.value.running && serviceAlive)) return
         queue = tracks
         this.fftSize = fftSize
         this.window = window
+        this.chargingOnly = chargingOnly
         _state.value = State(running = true, total = tracks.size)
         try {
             ContextCompat.startForegroundService(context, Intent(context, BatchScanService::class.java))
         } catch (e: Exception) {
+            AppLog.e("Scan", e) { "The scan service could not start" }
             // The system can refuse a foreground service (restricted background, missing permission).
             queue = emptyList()
             _state.value = State(finished = true, note = ScanNote.StartFailed, noteDetail = e.message ?: e.javaClass.simpleName)

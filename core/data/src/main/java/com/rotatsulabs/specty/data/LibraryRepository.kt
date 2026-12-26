@@ -59,6 +59,7 @@ object LibraryRepository {
 
         emit()
         val missing = entries.filter { !meta.containsKey(it.key) }
+        Trace.d("Library") { "Listed ${entries.size} audio files in $folders, excluded=$excluded, cached=${known.size}, to read=${missing.size}" }
         if (missing.isNotEmpty()) {
             val done = AtomicInteger()
             missing.map { e ->
@@ -127,7 +128,7 @@ object LibraryRepository {
                         }
                     }
                 }
-            }
+            }.onFailure { Trace.w("Library", it) { "Cannot list $parent under $tree" } }
         }
         return out
     }
@@ -142,7 +143,8 @@ object LibraryRepository {
                 album = Mojibake.fix(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)),
                 durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L,
             )
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Trace.w("Library", e) { "Cannot read tags of $uri" }
             TrackMeta(null, null, null, 0L)
         } finally {
             runCatching { retriever.release() }
@@ -150,7 +152,9 @@ object LibraryRepository {
     }
 
     private fun loadCache(context: Context): Map<String, TrackMeta> =
-        runCatching { TrackMetaCodec.decode(File(context.filesDir, CACHE_FILE).readText()) }.getOrDefault(emptyMap())
+        runCatching { TrackMetaCodec.decode(File(context.filesDir, CACHE_FILE).readText()) }
+            .onFailure { Trace.d("Library") { "No tag cache: ${it.message}" } }
+            .getOrDefault(emptyMap())
 
     private fun saveCache(context: Context, entries: Map<String, TrackMeta>) {
         runCatching {
@@ -161,6 +165,6 @@ object LibraryRepository {
                 target.delete()
                 temp.renameTo(target)
             }
-        }
+        }.onFailure { Trace.w("Library", it) { "Cannot save the tag cache" } }
     }
 }

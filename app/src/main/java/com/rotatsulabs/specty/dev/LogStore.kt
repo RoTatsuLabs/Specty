@@ -6,7 +6,7 @@ import java.util.Date
 import java.util.Locale
 
 /** A size-capped text log: [file], plus one older generation ([file].1) kept when it fills up. */
-class LogStore(private val dir: File, private val maxBytes: Long = 512 * 1024) {
+class LogStore(private val dir: File, private val maxBytes: Long = 2 * 1024 * 1024) {
     private val file get() = File(dir, "specty.log")
     private val old get() = File(dir, "specty.log.1")
 
@@ -41,9 +41,10 @@ class LogStore(private val dir: File, private val maxBytes: Long = 512 * 1024) {
     fun sizeBytes(): Long = file.length() + old.length()
 
     companion object {
-        fun format(epochMs: Long, level: Char, tag: String, msg: String, error: Throwable? = null): String {
+        fun format(epochMs: Long, level: Char, tag: String, msg: String, error: Throwable? = null, thread: String? = null): String {
             val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date(epochMs))
-            val head = "$time $level/$tag: $msg"
+            val at = if (thread == null) "" else " [$thread]"
+            val head = "$time$at $level/$tag: $msg"
             return if (error == null) head else head + "\n" + error.stackTraceToString().trimEnd()
         }
     }

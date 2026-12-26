@@ -1,25 +1,17 @@
 package com.rotatsulabs.specty.ui
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import com.rotatsulabs.specty.dev.AppLog
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Science
-import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.rounded.Science
-import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import com.rotatsulabs.specty.R
-import com.rotatsulabs.specty.ui.design.components.NavItem
 import com.rotatsulabs.specty.ui.design.components.SpectyNavigationBar
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
@@ -47,10 +39,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.unit.Dp
 import com.rotatsulabs.specty.ui.design.AdaptiveMath
@@ -59,18 +49,13 @@ import com.rotatsulabs.specty.ui.screens.AboutScreen
 import com.rotatsulabs.specty.ui.screens.AnalysisScreen
 import com.rotatsulabs.specty.ui.screens.LibraryScreen
 import com.rotatsulabs.specty.ui.screens.SettingsScreen
-import com.rotatsulabs.specty.ui.design.Axis
-import com.rotatsulabs.specty.ui.design.Corners
 import com.rotatsulabs.specty.ui.design.CoverFlight
 import com.rotatsulabs.specty.ui.design.CoverFlightLayer
 import com.rotatsulabs.specty.ui.design.BackGesture
 import com.rotatsulabs.specty.ui.design.OverlayDepth
 import com.rotatsulabs.specty.ui.design.OverlayScreen
-import com.rotatsulabs.specty.ui.design.OverlayStyle
 import com.rotatsulabs.specty.ui.design.PredictiveBack
 import com.rotatsulabs.specty.ui.design.underlay
-import com.rotatsulabs.specty.ui.design.SharedAxis
-import com.rotatsulabs.specty.ui.design.SpectyShapes
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -90,6 +75,8 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     val autoScan by viewModel.autoScan.collectAsStateWithLifecycle()
     val minSeconds by viewModel.minSeconds.collectAsStateWithLifecycle()
     val rowStyle by viewModel.rowStyle.collectAsStateWithLifecycle()
+    val haptics by viewModel.haptics.collectAsStateWithLifecycle()
+    val chargingOnly by viewModel.chargingOnly.collectAsStateWithLifecycle()
     val pagePose = remember { com.rotatsulabs.specty.ui.design.OverlayPose() }
     val analysisPose = remember { com.rotatsulabs.specty.ui.design.OverlayPose() }
     val navLabels by viewModel.navLabels.collectAsStateWithLifecycle()
@@ -112,6 +99,45 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     // Search is its own tab: the field opens focused, and leaving the tab clears it so the library shows in full again.
     LaunchedEffect(tab) { if (tab != Tabs.SEARCH) lastTab = tab; if (tab <= Tabs.ARTISTS) listTab = tab }
     LaunchedEffect(tab) { if (tab == Tabs.SEARCH) searchFocus.requestFocus() else { focusManager.clearFocus(); query = "" } }
+    // Tracks, albums and artists are pages side by side: a tap on the bar scrolls to one, a swipe moves the bar.
+    val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = listTab) { Tabs.ARTISTS + 1 }
+    val reducedMotion = com.rotatsulabs.specty.ui.theme.LocalReducedMotion.current
+    // While the pages travel to a tab chosen on the bar, the page they happen to be on is not a choice. A scroll cut
+    // short by the next one reports it as settled, which used to undo the new tab.
+    var scrollingForBar by remember { mutableStateOf(false) }
+    LaunchedEffect(listTab) {
+        if (pager.settledPage == listTab && !pager.isScrollInProgress) return@LaunchedEffect
+        scrollingForBar = true
+        if (reducedMotion) {
+            pager.scrollToPage(listTab)
+        } else {
+            // No bounce: the page stops where it is going without passing it.
+            pager.animateScrollToPage(listTab, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 380f))
+        }
+        scrollingForBar = false
+    }
+    LaunchedEffect(pager) {
+        androidx.compose.runtime.snapshotFlow { pager.settledPage }.collect { page ->
+            if (page != listTab && !scrollingForBar) {
+                listTab = page
+                if (tab == Tabs.SEARCH) lastTab = page else tab = page
+            }
+        }
+    }
+    // The bar's highlight rides the pager only while a finger moved it. A tap or a slide on the bar has its own
+    // animation, which the pages scrolling to catch up must not pull back.
+    val pagerDragged by pager.interactionSource.collectIsDraggedAsState()
+    var swiping by remember { mutableStateOf(false) }
+    LaunchedEffect(pager) {
+        androidx.compose.runtime.snapshotFlow { pagerDragged to pager.isScrollInProgress }.collect { (dragged, scrolling) ->
+            if (dragged) {
+                swiping = true
+                scrollingForBar = false
+            } else if (!scrolling) {
+                swiping = false
+            }
+        }
+    }
     var barHeightPx by remember { mutableIntStateOf(0) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -134,6 +160,11 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     val analysisOpen by viewModel.viewing.collectAsStateWithLifecycle()
     val queued by viewModel.queued.collectAsStateWithLifecycle()
     val dockVisible = !analysisOpen && analysis !is AnalysisState.Idle
+    // One line per change of screen, so a log shows the way to whatever went wrong.
+    val where = "tab=$tab analysis=$analysisOpen(${analysis.javaClass.simpleName}) compare=${compare.javaClass.simpleName} " +
+        "settings=$showSettings section=$settingsSection about=$showAbout folders=$showFolders log=$showLog " +
+        "licences=$showLicences export=$showExport viewer=$viewerView pages=${pagesRaw.replace('\n', '>')}"
+    LaunchedEffect(where) { AppLog.d("Nav") { where } }
 
     // Keep the last non-idle state around so the screen can animate out with its content intact.
     val held = remember { object { var state: AnalysisState = AnalysisState.Idle } }
@@ -152,7 +183,8 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
     val analysisBack = remember { BackGesture() }
     // The screen stays on while a file or the library is being analysed, if that is allowed.
     val screen = androidx.compose.ui.platform.LocalView.current
-    val busy = batch.running || analysis is AnalysisState.Running
+    // A scan waiting for the charger does no work, so it must not hold the screen on.
+    val busy = batch.running && batch.note != com.rotatsulabs.specty.batch.ScanNote.Charger || analysis is AnalysisState.Running
     androidx.compose.runtime.SideEffect { screen.keepScreenOn = keepAwake && busy }
     androidx.compose.runtime.DisposableEffect(screen) { onDispose { screen.keepScreenOn = false } }
     val aboutBack = remember { BackGesture() }
@@ -221,69 +253,38 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                 // The tab content runs under the floating bar, so nothing blocks the space around the pills.
                 androidx.compose.runtime.CompositionLocalProvider(com.rotatsulabs.specty.ui.theme.LocalNavBarInset provides barDp) {
                 Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.navigationBars)) {
-                    // Switching between Tracks, Albums and Artists: the old list clears in 80 ms, then the new one slides in
-                    // from the side the tab sits on. Below zero the list is arriving, above zero it is leaving.
-                    val reduced = com.rotatsulabs.specty.ui.theme.LocalReducedMotion.current
-                    var shownTab by remember { mutableIntStateOf(listTab) }
-                    var swapDir by remember { mutableFloatStateOf(1f) }
-                    val swap = remember { androidx.compose.animation.core.Animatable(0f) }
-                    LaunchedEffect(listTab) {
-                        if (listTab == shownTab) return@LaunchedEffect
-                        if (reduced) { shownTab = listTab; return@LaunchedEffect }
-                        swapDir = if (listTab > shownTab) 1f else -1f
-                        swap.animateTo(1f, androidx.compose.animation.core.tween(80, easing = androidx.compose.animation.core.FastOutLinearInEasing))
-                        shownTab = listTab
-                        swap.snapTo(-1f)
-                        swap.animateTo(0f, androidx.compose.animation.core.tween(185, easing = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)))
-                    }
-                    Box(
-                        Modifier.fillMaxSize().graphicsLayer {
-                            val v = swap.value
-                            if (v >= 0f) {
-                                alpha = 1f - v
-                                translationX = -swapDir * 18.dp.toPx() * v
-                                scaleX = 1f - 0.015f * v; scaleY = scaleX
-                            } else {
-                                val q = -v
-                                alpha = 1f - q
-                                translationX = swapDir * 24.dp.toPx() * q
-                                scaleX = 1f - 0.03f * q; scaleY = scaleX
-                            }
+                    LibraryScreen(
+                        state = library,
+                        onLoad = viewModel::loadLibrary,
+                        onOpen = openTrack,
+                        onOpenCollection = { id, bounds, cover ->
+                            // With a cover flying in, the page fades in around it instead of stretching out of the row.
+                            val first = com.rotatsulabs.specty.ui.screens.findCollection(library.tracks, id)?.items?.firstOrNull()
+                            if (first != null) pageFlight.begin(first.uri, cover)
+                            pagesRaw = (pages + id).joinToString("\n")
                         },
-                    ) {
-                        LibraryScreen(
-                            state = library,
-                            onLoad = viewModel::loadLibrary,
-                            onOpen = openTrack,
-                            onOpenCollection = { id, bounds, cover ->
-                                // With a cover flying in, the page fades in around it instead of stretching out of the row.
-                                val first = com.rotatsulabs.specty.ui.screens.findCollection(library.tracks, id)?.items?.firstOrNull()
-                                if (first != null) pageFlight.begin(first.uri, cover)
-                                pagesRaw = (pages + id).joinToString("\n")
-                            },
-                            flight = flight,
-                            onPickFile = onPickFile,
-                            onPickFolder = onPickFolder,
-                            onOpenSettings = { settingsSection = null; showSettings = true },
-                            dockVisible = dockVisible,
-                            searching = tab == Tabs.SEARCH,
-                            browse = when (shownTab) { Tabs.ALBUMS -> com.rotatsulabs.specty.ui.screens.BrowseKind.Albums; Tabs.ARTISTS -> com.rotatsulabs.specty.ui.screens.BrowseKind.Artists; else -> com.rotatsulabs.specty.ui.screens.BrowseKind.Tracks },
-                            pageFlight = pageFlight,
-                            query = query,
-                            verdicts = verdicts,
-                            keyFor = keyFor,
-                            batch = batch,
-                            onScanAll = viewModel::scanLibrary,
-                            onCompare = { a, b -> viewModel.compareTracks(a.uri, b.uri) },
-                            onCancelScan = viewModel::cancelScan,
-                            onDismissScan = viewModel::dismissScanSummary,
-                        )
-                    }
+                        flight = flight,
+                        onPickFile = onPickFile,
+                        onPickFolder = onPickFolder,
+                        onOpenSettings = { settingsSection = null; showSettings = true },
+                        dockVisible = dockVisible,
+                        searching = tab == Tabs.SEARCH,
+                        pager = pager,
+                        pageFlight = pageFlight,
+                        query = query,
+                        verdicts = verdicts,
+                        keyFor = keyFor,
+                        batch = batch,
+                        onScanAll = viewModel::scanLibrary,
+                        onCompare = { a, b -> viewModel.compareTracks(a.uri, b.uri) },
+                        onCancelScan = viewModel::cancelScan,
+                        onDismissScan = viewModel::dismissScanSummary,
+                    )
                 }
                 }
                 val navItems = com.rotatsulabs.specty.ui.spectyNavItems()
                 SpectyNavigationBar(
-                    navItems, tab, { tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
+                    navItems, tab, { swiping = false; if (it <= Tabs.ARTISTS && it != listTab) scrollingForBar = true; tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
                     separated = 1,
                     searching = tab == Tabs.SEARCH,
                     query = query,
@@ -292,23 +293,20 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                     focusRequester = searchFocus,
                     backTo = lastTab,
                     labels = navLabels,
+                    follow = { if (swiping && tab != Tabs.SEARCH) pager.currentPage + pager.currentPageOffsetFraction else null },
                 )
             }
         }
 
         // An album or artist grows out of the row or tile that was tapped, the way a result does from a track.
-        OverlayScreen(visible = pages.isNotEmpty(), gesture = pageBack, depth = depth, id = "pages", style = OverlayStyle.Rise, readout = pagePose) {
+        OverlayScreen(visible = pages.isNotEmpty(), gesture = pageBack, depth = depth, id = "pages", readout = pagePose) {
             PaneSurface(AdaptiveMath.LIBRARY_MAX.dp) {
                 // Moving between pages (an album to its artist and back) slides the new page in over the old one.
                 androidx.compose.animation.AnimatedContent(
                     targetState = pageHeld.id to pages.size,
                     contentKey = { it.first },
                     transitionSpec = {
-                        val forward = targetState.second >= initialState.second
-                        val spec = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-                        val fade = androidx.compose.animation.core.tween<Float>(220)
-                        (androidx.compose.animation.slideInHorizontally(spec) { if (forward) it / 3 else -it / 5 } + androidx.compose.animation.fadeIn(fade)) togetherWith
-                            (androidx.compose.animation.slideOutHorizontally(spec) { if (forward) -it / 5 else it / 3 } + androidx.compose.animation.fadeOut(fade))
+                        com.rotatsulabs.specty.kit.Fluid.pages(targetState.second >= initialState.second)
                     },
                     label = "pageSwap",
                 ) { (id, _) ->
@@ -349,10 +347,10 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
             )
         }
 
-        OverlayScreen(visible = analysisOpen, gesture = analysisBack, depth = depth, id = "analysis", style = OverlayStyle.Rise, readout = analysisPose) {
+        OverlayScreen(visible = analysisOpen, gesture = analysisBack, depth = depth, id = "analysis", readout = analysisPose) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
                 Box(Modifier.navigationBarsPadding()) {
-                    AnalysisScreen(held.state, onBack = viewModel::closeAnalysis, onReanalyse = viewModel::reanalyze, onFullscreen = { viewerView = it }, onExport = { showExport = true }, flight = flight, links = links)
+                    AnalysisScreen(held.state, onBack = viewModel::closeAnalysis, onFullscreen = { viewerView = it }, onExport = { showExport = true }, onCompare = onPickCompare, flight = flight, links = links)
                 }
             }
         }
@@ -378,18 +376,23 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                     onShowResult = viewModel::setShowResult,
                     onShowFormat = viewModel::setShowFormat,
                     onShowFolder = viewModel::setShowFolder,
+                    haptics = haptics,
+                    onHaptics = viewModel::setHaptics,
                     keepAwake = keepAwake,
                     onKeepAwake = viewModel::setKeepAwake,
                     autoScan = autoScan,
                     onAutoScan = viewModel::setAutoScan,
                     minSeconds = minSeconds,
                     onMinSeconds = viewModel::setMinSeconds,
+                    chargingOnly = chargingOnly,
+                    onChargingOnly = viewModel::setChargingOnly,
                     fftSize = fftSize,
                     onFftSize = viewModel::setFftSize,
                     windowFn = windowFn,
                     onWindowFn = viewModel::setWindowFn,
                     savedCount = verdicts.size,
                     previewTracks = library.tracks.take(2),
+                    libraryResults = remember(library.tracks, verdicts, keyFor) { library.tracks.map { it to verdicts[keyFor(it)] } },
                     onClearCache = viewModel::clearCache,
                     developer = developer,
                     logging = logging,
@@ -456,7 +459,6 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
             gesture = compareBack,
             depth = depth,
             id = "compare",
-            style = OverlayStyle.Rise,
         ) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
                 Box(Modifier.navigationBarsPadding()) {
@@ -473,7 +475,6 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
             gesture = viewerBack,
             depth = depth,
             id = "viewer",
-            style = OverlayStyle.Rise,
             exit = tween(220, easing = MotionTokens.EmphasizedAccelerate),
         ) {
             if (viewerResult != null) {

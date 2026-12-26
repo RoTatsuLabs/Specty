@@ -39,7 +39,7 @@ import kotlinx.coroutines.withContext
 
 sealed interface AnalysisState {
     data object Idle : AnalysisState
-    data class Running(val title: String, val stage: AnalysisStage, val progress: Float) : AnalysisState
+    data class Running(val uri: Uri, val title: String, val stage: AnalysisStage, val progress: Float) : AnalysisState
     data class Done(val result: AnalysisResult, val cached: Boolean = false) : AnalysisState
     /** [failure] is set for problems the app words itself; otherwise [detail] is the system's own message, if any. */
     data class Failed(val title: String, val failure: Failure?, val detail: String?) : AnalysisState
@@ -77,13 +77,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _developer = MutableStateFlow(prefs.getBoolean(AppLog.KEY_DEVELOPER, false))
     val developer: StateFlow<Boolean> = _developer.asStateFlow()
-    private val _logging = MutableStateFlow(prefs.getBoolean(AppLog.KEY_DEVELOPER, false) && prefs.getBoolean(AppLog.KEY_LOGGING, false))
+    private val _logging = MutableStateFlow(prefs.getBoolean(AppLog.KEY_DEVELOPER, false) && prefs.getBoolean(AppLog.KEY_LOGGING, true))
     val logging: StateFlow<Boolean> = _logging.asStateFlow()
 
     fun setDeveloper(enabled: Boolean) {
         _developer.value = enabled
         prefs.edit().putBoolean(AppLog.KEY_DEVELOPER, enabled).apply()
-        if (!enabled) setLogging(false)
+        // Developer mode is opened to look for trouble, so it starts recording at once.
+        setLogging(enabled)
     }
 
     fun setLogging(enabled: Boolean) {
@@ -92,6 +93,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _logging.value = enabled
         AppLog.enabled = enabled
         prefs.edit().putBoolean(AppLog.KEY_LOGGING, enabled).apply()
+        if (enabled) AppLog.session()
     }
 
     private val _analysis = MutableStateFlow<AnalysisState>(AnalysisState.Idle)
@@ -209,7 +211,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _navLabels = MutableStateFlow(
         com.rotatsulabs.specty.ui.design.components.NavLabels.entries.firstOrNull { it.name == prefs.getString(KEY_NAV_LABELS, null) }
-            ?: com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly,
+            ?: com.rotatsulabs.specty.ui.design.components.NavLabels.Always,
     )
     /** When the bottom bar's destinations show their names. */
     val navLabels: StateFlow<com.rotatsulabs.specty.ui.design.components.NavLabels> = _navLabels.asStateFlow()
@@ -217,6 +219,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setNavLabels(labels: com.rotatsulabs.specty.ui.design.components.NavLabels) {
         _navLabels.value = labels
         prefs.edit().putString(KEY_NAV_LABELS, labels.name).apply()
+    }
+
+    private val _haptics = MutableStateFlow(prefs.getBoolean(KEY_HAPTICS, true))
+    /** Whether taps and slides are felt. */
+    val haptics: StateFlow<Boolean> = _haptics.asStateFlow()
+
+    fun setHaptics(enabled: Boolean) {
+        _haptics.value = enabled
+        prefs.edit().putBoolean(KEY_HAPTICS, enabled).apply()
+    }
+
+    private val _chargingOnly = MutableStateFlow(prefs.getBoolean(KEY_CHARGING_ONLY, false))
+    /** Library scans wait until the phone is plugged in. A running scan follows a change. */
+    val chargingOnly: StateFlow<Boolean> = _chargingOnly.asStateFlow()
+
+    fun setChargingOnly(enabled: Boolean) {
+        _chargingOnly.value = enabled
+        BatchScanner.chargingOnly = enabled
+        prefs.edit().putBoolean(KEY_CHARGING_ONLY, enabled).apply()
     }
 
     private val _keepAwake = MutableStateFlow(prefs.getBoolean(KEY_KEEP_AWAKE, true))
@@ -245,7 +266,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private fun advance() {
         val next = waiting.removeFirstOrNull() ?: return
         _queued.value = waiting.size
-        start(next, force = false)
+        start(next)
     }
 
     private val _compare = MutableStateFlow<CompareState>(CompareState.Idle)
@@ -258,7 +279,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val fft = _fftSize.value
         val key = cache.keyOf(uri, meta.sizeBytes, meta.modified, fft, _windowFn.value)
         if (meta.sizeBytes > 0) {
-            withContext(Dispatchers.IO) { cache.load(key, uri) }?.let { return it }
+            withContext(Dispatchers.IO) { cache.load(key, uri) }?.let {
+                AppLog.d("Compare") { "Cache hit for $uri" }
+                return it
+            }
         }
         val title = titleOf(uri, meta.displayName)
         val result = analyzer.analyze(uri, fft, _windowFn.value) { stage, progress -> onStage(title, stage, progress) }
@@ -270,11 +294,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         compareJob?.cancel()
         compareJob = viewModelScope.launch {
             try {
+                AppLog.i("Compare") { "Start" }
                 val (a, b) = load()
+                AppLog.i("Compare") { "Ready: \"${a.info.title}\" ${a.authenticity.verdict} vs \"${b.info.title}\" ${b.authenticity.verdict}" }
                 _compare.value = CompareState.Ready(a, b)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                AppLog.e("Compare", e) { "Failed: ${(e as? AnalysisFailure)?.failure}" }
                 _compare.value = CompareState.Failed((e as? AnalysisFailure)?.failure, e.message)
             }
         }
@@ -309,10 +336,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val window = _windowFn.value
         val shortest = _minSeconds.value * 1000L
         val todo = _library.value.tracks.filter { it.durationMs >= shortest }.filter { !(it.sizeBytes > 0 && cache.contains(cache.keyOf(it.uri, it.sizeBytes, it.modifiedSec, fft, window))) }
-        BatchScanner.start(getApplication(), todo, fft, window)
+        AppLog.i("Scan") { "Queued ${todo.size} of ${_library.value.tracks.size} tracks, FFT $fft, window $window, shortest $shortest ms" }
+        BatchScanner.start(getApplication(), todo, fft, window, _chargingOnly.value)
     }
 
-    fun cancelScan() = BatchScanner.cancel(getApplication())
+    fun cancelScan() {
+        AppLog.i("Scan") { "Cancel asked" }
+        BatchScanner.cancel(getApplication())
+    }
 
     fun dismissScanSummary() = BatchScanner.dismissSummary()
 
@@ -327,40 +358,38 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun cacheKey(uri: Uri, sizeBytes: Long, modified: Long, fftSize: Int, window: WindowFn): String =
         cache.keyOf(uri, sizeBytes, modified, fftSize, window)
 
-    fun clearCache() = cache.clear()
-
-    fun reanalyze() {
-        lastUri?.let { analyze(it, force = true) }
+    fun clearCache() {
+        AppLog.i("Cache") { "Cleared by the user" }
+        cache.clear()
     }
 
     /**
      * Analyses [uri], or opens the result it already has. While another track is being analysed the new one joins the
      * queue instead of replacing it, and a track that is running, queued or just finished is never started again.
      */
-    fun analyze(uri: Uri, force: Boolean = false) {
-        if (!force) {
-            val state = _analysis.value
-            if (state is AnalysisState.Running) {
-                if (uri != lastUri && uri !in waiting) {
-                    waiting.addLast(uri)
-                    _queued.value = waiting.size
-                }
-                return
+    fun analyze(uri: Uri) {
+        val state = _analysis.value
+        if (state is AnalysisState.Running) {
+            if (uri != lastUri && uri !in waiting) {
+                waiting.addLast(uri)
+                _queued.value = waiting.size
+                AppLog.d("Analyze") { "Queued $uri, ${waiting.size} waiting" }
             }
-            // The result is already on screen's dock: show it rather than reading the file again.
-            if (uri == lastUri && (state is AnalysisState.Done || state is AnalysisState.Limited)) {
-                _viewing.value = true
-                return
-            }
+            return
         }
-        start(uri, force)
+        // The result is already on screen's dock: show it rather than reading the file again.
+        if (uri == lastUri && (state is AnalysisState.Done || state is AnalysisState.Limited)) {
+            _viewing.value = true
+            return
+        }
+        start(uri)
     }
 
     /** The song title the library already shows, so a running analysis is not named after its file. */
     private fun titleOf(uri: Uri, fileName: String): String =
         _library.value.tracks.firstOrNull { it.uri == uri }?.title?.takeIf { it.isNotBlank() } ?: fileName.substringBeforeLast('.', fileName)
 
-    private fun start(uri: Uri, force: Boolean) {
+    private fun start(uri: Uri) {
         analysisJob?.cancel()
         lastUri = uri
         _viewing.value = false
@@ -371,9 +400,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val cacheable = meta.sizeBytes > 0
             val key = cache.keyOf(uri, meta.sizeBytes, meta.modified, fft, _windowFn.value)
 
-            if (cacheable && !force) {
+            if (cacheable) {
                 val hit = withContext(Dispatchers.IO) { cache.load(key, uri) }
                 if (hit != null) {
+                    AppLog.i("Analyze") { "Cache hit \"$title\": ${hit.authenticity.verdict}, $uri" }
                     _analysis.value = AnalysisState.Done(hit, cached = true)
                     // A saved result opens at once, unless more tracks wait: then it only counts as done.
                     if (waiting.isEmpty()) _viewing.value = true
@@ -382,23 +412,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
 
-            _analysis.value = AnalysisState.Running(title, AnalysisStage.READING, 0f)
+            _analysis.value = AnalysisState.Running(uri, title, AnalysisStage.READING, 0f)
             val began = System.currentTimeMillis()
-            AppLog.i("Analyze") { "Start \"$title\" (${meta.sizeBytes / 1024} KB, FFT $fft)" }
+            AppLog.i("Analyze") { "Start \"$title\" (${meta.sizeBytes} bytes, FFT $fft, window ${_windowFn.value}) $uri" }
             try {
                 val result = analyzer.analyze(uri, fft, _windowFn.value) { stage, progress ->
-                    _analysis.value = AnalysisState.Running(title, stage, progress)
+                    _analysis.value = AnalysisState.Running(uri, title, stage, progress)
                 }
                 _analysis.value = AnalysisState.Done(result)
                 AppLog.i("Analyze") { "Done \"$title\" in ${System.currentTimeMillis() - began} ms: ${result.authenticity.verdict}" }
                 if (cacheable) withContext(Dispatchers.IO) { cache.save(key, result) }
             } catch (e: CancellationException) {
+                AppLog.d("Analyze") { "Cancelled \"$title\" after ${System.currentTimeMillis() - began} ms" }
                 throw e
             } catch (e: LimitedAnalysisException) {
-                AppLog.w("Analyze") { "Limited \"$title\": ${e.report.verdict}" }
+                AppLog.w("Analyze", e) { "Limited \"$title\": ${e.report.verdict}, ${e.info.codec} ${e.info.container}" }
                 _analysis.value = AnalysisState.Limited(title, e.info, e.report)
             } catch (e: Throwable) {
-                AppLog.e("Analyze", e) { "Failed \"$title\" after ${System.currentTimeMillis() - began} ms" }
+                AppLog.e("Analyze", e) { "Failed \"$title\" after ${System.currentTimeMillis() - began} ms, reason ${(e as? AnalysisFailure)?.failure}, $uri" }
                 _analysis.value = AnalysisState.Failed(title, (e as? AnalysisFailure)?.failure, e.message)
             }
             advance()
@@ -406,6 +437,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun closeAnalysis() {
+        AppLog.d("Analyze") { "Closed, dropping ${waiting.size} waiting" }
         waiting.clear()
         _queued.value = 0
         analysisJob?.cancel()
@@ -418,7 +450,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching {
             getApplication<Application>().contentResolver
                 .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        }.onFailure { AppLog.w("Folders", it) { "takePersistableUriPermission failed for $uri" } }
+        AppLog.i("Folders") { "Add $uri" }
         folderStore.add(uri)
         _library.value = _library.value.copy(folders = folderStore.list())
         loadLibrary(force = true)
@@ -428,7 +461,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         runCatching {
             getApplication<Application>().contentResolver
                 .releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
+        }.onFailure { AppLog.w("Folders", it) { "releasePersistableUriPermission failed for $uri" } }
+        AppLog.i("Folders") { "Remove $uri" }
         folderStore.remove(uri)
         _library.value = _library.value.copy(folders = folderStore.list())
         loadLibrary(force = true)
@@ -436,11 +470,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Leaves a folder (and everything below it) out of the library. */
     fun excludeFolder(uri: Uri) {
+        AppLog.i("Folders") { "excludeFolder $uri" }
         folderStore.exclude(uri)
         loadLibrary(force = true)
     }
 
     fun includeFolder(uri: Uri) {
+        AppLog.i("Folders") { "includeFolder $uri" }
         folderStore.include(uri)
         loadLibrary(force = true)
     }
@@ -491,6 +527,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         const val KEY_SHOW_FOLDER = "row_show_folder"
         const val KEY_NAV_LABELS = "nav_labels"
         const val KEY_KEEP_AWAKE = "keep_awake"
+        const val KEY_HAPTICS = "haptics"
+        const val KEY_CHARGING_ONLY = "scan_charging_only"
         const val KEY_AUTO_SCAN = "auto_scan"
         const val KEY_MIN_SECONDS = "min_scan_seconds"
     }

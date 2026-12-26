@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -59,23 +58,6 @@ fun WavyProgressBar(
     }
 }
 
-/** Circular progress as the Material 3 Expressive wavy ring, with optional centre content. */
-@Composable
-fun RingProgress(
-    progress: Float,
-    modifier: Modifier = Modifier,
-    size: Dp = 56.dp,
-    color: Color = MaterialTheme.colorScheme.primary,
-    track: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    center: (@Composable () -> Unit)? = null,
-) {
-    val p = animateFloatAsState(progress.coerceIn(0f, 1f), Motion.spatial(), label = "ring")
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        CircularWavyProgressIndicator(progress = { p.value }, modifier = Modifier.size(size), color = color, trackColor = track)
-        center?.invoke()
-    }
-}
-
 /** Busy indicator: the Material 3 Expressive loading indicator, a shape that morphs between polygons. */
 @Composable
 fun ShapeLoader(
@@ -100,11 +82,14 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-        Box(
-            Modifier.size(96.dp).clip(LobedShape(10, 0.08f)).background(MaterialTheme.colorScheme.tertiaryContainer),
-            contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer) }
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Box(Modifier.size(144.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(144.dp).clip(LobedShape(10, 0.08f)).background(MaterialTheme.colorScheme.surfaceContainerHigh))
+            Box(
+                Modifier.size(96.dp).clip(LobedShape(10, 0.08f)).background(MaterialTheme.colorScheme.tertiaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer) }
+        }
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         if (action != null) action()
     }

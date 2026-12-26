@@ -17,11 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.remember
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import com.rotatsulabs.specty.ui.components.pressScale
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,8 +27,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
-import androidx.compose.material3.InputChipDefaults
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -141,44 +135,4 @@ fun Pill(
             Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
-}
-
-
-/** Menu row; [checked] marks the current choice in a menu of options. */
-@Composable
-fun ExpressiveMenuItem(
-    text: @Composable () -> Unit,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    leadingIcon: (@Composable () -> Unit)? = null,
-    trailingIcon: (@Composable () -> Unit)? = null,
-    enabled: Boolean = true,
-    checked: Boolean = false,
-) {
-    val trailing: (@Composable () -> Unit)? = if (checked) { { Icon(Icons.Rounded.Check, contentDescription = null) } } else trailingIcon
-    DropdownMenuItem(
-        text = text,
-        onClick = onClick,
-        modifier = modifier,
-        leadingIcon = leadingIcon,
-        trailingIcon = trailing,
-        enabled = enabled,
-    )
-}
-
-/** Removable input chip with a close icon. */
-@Composable
-fun ExpressiveChip(
-    text: String,
-    closeDescription: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    InputChip(
-        selected = false,
-        onClick = onClick,
-        label = { Text(text, maxLines = 1) },
-        modifier = modifier,
-        trailingIcon = { Icon(Icons.Rounded.Close, closeDescription, Modifier.size(InputChipDefaults.IconSize)) },
-    )
 }
