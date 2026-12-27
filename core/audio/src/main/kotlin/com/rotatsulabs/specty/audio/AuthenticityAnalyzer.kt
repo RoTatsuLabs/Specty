@@ -361,7 +361,7 @@ object AuthenticityAnalyzer {
     private const val STEEP_DB = 40.0
 
     /** Low-pass points of common encoders, in Hz; see [encoderGuess]. */
-    private val ENCODER_EDGES = doubleArrayOf(16_000.0, 17_000.0, 17_500.0, 18_000.0, 18_600.0, 19_000.0, 19_500.0, 20_000.0, 20_500.0)
+    private val ENCODER_EDGES = doubleArrayOf(16_000.0, 17_000.0, 17_250.0, 17_500.0, 18_000.0, 18_600.0, 19_000.0, 19_500.0, 20_000.0, 20_500.0)
 
     private fun insights(
         report: AuthenticityReport,
@@ -415,7 +415,7 @@ object AuthenticityAnalyzer {
             CutoffSigns(
                 steep = report.cliffDropDb >= STEEP_DB,
                 empty = whole.emptyAboveHz?.let { it - edge <= 1500.0 } == true,
-                stable = clear >= MIN_CLEAR_SECTIONS && agreeing.toDouble() / clear >= 0.8 && spread <= 400.0,
+                stable = clear >= MIN_CLEAR_SECTIONS && agreeing.toDouble() / clear >= 0.7 && spread <= 400.0,
                 signature = ENCODER_EDGES.any { abs(it - edge) <= 150.0 },
             )
         } else {

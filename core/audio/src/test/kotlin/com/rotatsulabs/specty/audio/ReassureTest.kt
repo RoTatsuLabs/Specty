@@ -92,4 +92,18 @@ class ReassureTest {
         assertEquals(Verdict.BAND_LIMITED, assessed.verdict)
         assertEquals(Verdict.GENUINE, AuthenticityAnalyzer.reassure(assessed, info(rate)).verdict)
     }
+
+    @Test
+    fun aSharpEdgeAtTheAacLowPassReadsAsPossiblyLossy() {
+        val rate = 44_100
+        val fft = AnalysisVersion.AUTH_FFT
+        val binHz = rate.toDouble() / fft
+        val whole = FloatArray(fft / 2) {
+            val f = it * binHz
+            val level = -45.0 - 2.0 * ln(max(f, 200.0) / 1500.0) / ln(2.0)
+            (if (f < 17_250.0) level else level - 33.0).toFloat()
+        }
+        val assessed = AuthenticityAnalyzer.assess(info(rate), AuthSpectra(rate, fft, whole, List(12) { whole }), 16)
+        assertEquals(Verdict.POSSIBLE_LOSSY_SOURCE, assessed.verdict)
+    }
 }
