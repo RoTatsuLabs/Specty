@@ -6,6 +6,11 @@ import com.rotatsulabs.specty.audio.AuthenticityAnalyzer
 import com.rotatsulabs.specty.audio.AuthenticityReport
 import com.rotatsulabs.specty.audio.BitDepthBasis
 import com.rotatsulabs.specty.audio.ChannelStats
+import com.rotatsulabs.specty.audio.StereoDetail
+import com.rotatsulabs.specty.audio.Silence
+import com.rotatsulabs.specty.audio.Music
+import com.rotatsulabs.specty.audio.LoudnessDetails
+import com.rotatsulabs.specty.audio.ChannelDetail
 import com.rotatsulabs.specty.audio.DecodedFormat
 import com.rotatsulabs.specty.audio.HiRes
 import com.rotatsulabs.specty.audio.LevelAnalyzer
@@ -119,6 +124,26 @@ class ResultCodecTest {
             val again = AuthenticityAnalyzer.assess(info(), SpectrogramAnalyzer.analyze(pcm, 2048).auth, levels.effectiveBitDepth)
             assertSame(cached.authenticity, again)
         }
+    }
+
+    @Test
+    fun theMeasurementsSurviveTheRoundTrip() {
+        val report = AuthenticityReport(Verdict.GENUINE, null, 0.0, listOf(Note(NoteKey.FULL_BAND)), 88, FloatArray(0), null, null, SpectrumShape.FULL_BAND, 12, 12)
+        val base = stored(report)
+        val levels = LevelStats(
+            -1.0, -18.0, -14.0, -0.5, 3, 1_000_000, 16,
+            listOf(ChannelStats(-1.0, -18.0, ChannelDetail(1.5, -0.4, 2.5, 7, 2, 9.0)), ChannelStats(-2.0, -19.0)),
+            loudnessDetails = LoudnessDetails(6.0, -8.0, 3.0, null, 0.0),
+            stereo = StereoDetail(-12.0, 4, -18.0),
+            silence = Silence(0.5, 1.0, 1, 2.0),
+            music = Music(128.0, 9, true),
+        )
+        val back = ResultCodec.fromBytes(ResultCodec.toBytes(StoredResult(base.info, levels, report, base.spectrogram, base.decoded)))!!.levels
+        assertEquals(levels.channels, back.channels)
+        assertEquals(levels.loudnessDetails, back.loudnessDetails)
+        assertEquals(levels.stereo, back.stereo)
+        assertEquals(levels.silence, back.silence)
+        assertEquals(levels.music, back.music)
     }
 
     // ---- invalidation ------------------------------------------------------------------------

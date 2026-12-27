@@ -217,10 +217,14 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
                 when (shown) {
                     ResultSection.Overview -> {
                         ConfidenceCard(result.authenticity, result.info)
+                        MasteringCard(result.levels, result.info.durationSec)
+                        MusicCard(result.levels)
                         FileCard(result.info, result.decoded, samples = result.levels.framesPerChannel)
                     }
                     ResultSection.Levels -> {
                         LevelsSummary(result)
+                        LoudnessCard(result.levels)
+                        SilenceCard(result.levels)
                         TimelineCard(result.levels)
                         // Without a Channels tab, a DC offset still has to show somewhere.
                         if (channels < 2) StereoCard(result.levels)
@@ -231,14 +235,17 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
                         ChannelsCard(result.levels, names)
                         StereoCard(result.levels)
                     }
-                    ResultSection.Spectrogram -> SpectrogramCard(
-                        result.spectrogram,
-                        title = result.info.title.withoutExplicitMark(),
-                        onFullscreen = onFullscreen,
-                        cutoffHz = result.authenticity.cutoffHz,
-                        playback = rememberPlayback(result.uri),
-                        coverUri = result.uri,
-                    )
+                    ResultSection.Spectrogram -> {
+                        SpectrogramCard(
+                            result.spectrogram,
+                            title = result.info.title.withoutExplicitMark(),
+                            onFullscreen = onFullscreen,
+                            cutoffHz = result.authenticity.cutoffHz,
+                            playback = rememberPlayback(result.uri),
+                            coverUri = result.uri,
+                        )
+                        SpectrumCard(result.spectrogram, result.authenticity.cutoffHz)
+                    }
                 }
             }
         }

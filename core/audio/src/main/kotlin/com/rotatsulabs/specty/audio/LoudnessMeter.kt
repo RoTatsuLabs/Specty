@@ -36,6 +36,7 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int) {
         private const val SHELF_Q = 0.7071752369554196
         private const val HP_FREQ = 38.13547087602444
         private const val HP_Q = 0.5003270373238773
+        private const val SHORT_TERM_STEPS = 30
 
         private fun shelf(fs: Double): Biquad {
             val k = tan(PI * SHELF_FREQ / fs)
@@ -86,6 +87,10 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int) {
     private var energies = DoubleArray(1024)
     private var blockCount = 0
 
+    /** Weighted energy of every 100 ms step, the material of the 3 s short-term windows. */
+    private var steps = DoubleArray(1024)
+    private var stepCount = 0
+
     fun process(samples: FloatArray, frames: Int) {
         for (f in 0 until frames) {
             val base = f * channels
@@ -106,6 +111,10 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int) {
             sub[c] = 0.0
         }
         subCount = 0
+        var step = 0.0
+        for (c in 0 until channels) step += weights[c] * slot[c]
+        if (stepCount == steps.size) steps = steps.copyOf(steps.size * 2)
+        steps[stepCount++] = step
         historyIndex = (historyIndex + 1) % 4
         if (historyFilled < 4) historyFilled++
         if (historyFilled == 4) {
@@ -144,6 +153,53 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int) {
         if (gatedCount == 0) return null
         return -0.691 + 10.0 * log10(gatedSum / gatedCount)
     }
+
+    /**
+     * Loudness range (EBU Tech 3342) and the loudest momentary (400 ms) and short-term (3 s) moments, or null when
+     * the signal is too short or silent.
+     */
+    fun details(): LoudnessDetails? {
+        var momentaryAt = -1
+        for (i in 0 until blockCount) if (energies[i] > 0.0 && (momentaryAt < 0 || energies[i] > energies[momentaryAt])) momentaryAt = i
+        if (momentaryAt < 0) return null
+
+        val windows = DoubleArray((stepCount - SHORT_TERM_STEPS + 1).coerceAtLeast(0))
+        var running = 0.0
+        for (i in 0 until stepCount) {
+            running += steps[i]
+            if (i >= SHORT_TERM_STEPS) running -= steps[i - SHORT_TERM_STEPS]
+            if (i >= SHORT_TERM_STEPS - 1) windows[i - SHORT_TERM_STEPS + 1] = (running / SHORT_TERM_STEPS).coerceAtLeast(0.0)
+        }
+        var shortAt = -1
+        for (i in windows.indices) if (windows[i] > 0.0 && (shortAt < 0 || windows[i] > windows[shortAt])) shortAt = i
+
+        return LoudnessDetails(
+            range = range(windows),
+            maxMomentary = lufs(energies[momentaryAt]),
+            maxMomentaryAtSec = momentaryAt * 0.1,
+            maxShortTerm = if (shortAt < 0) null else lufs(windows[shortAt]),
+            maxShortTermAtSec = if (shortAt < 0) 0.0 else shortAt * 0.1,
+        )
+    }
+
+    /** Spread of the short-term values past both gates, from the 10th to the 95th percentile. */
+    private fun range(windows: DoubleArray): Double? {
+        val absoluteGate = 10.0.pow((-70.0 + 0.691) / 10.0)
+        val audible = windows.filter { it > absoluteGate }
+        if (audible.isEmpty()) return null
+        val relativeGate = audible.average() * 0.01
+        val kept = audible.filter { it > relativeGate }.map { lufs(it) }.sorted()
+        if (kept.size < 2) return null
+        fun percentile(at: Double): Double {
+            val position = (kept.size - 1) * at
+            val low = position.toInt()
+            val high = minOf(low + 1, kept.lastIndex)
+            return kept[low] + (kept[high] - kept[low]) * (position - low)
+        }
+        return (percentile(0.95) - percentile(0.10)).coerceAtLeast(0.0)
+    }
+
+    private fun lufs(energy: Double): Double = -0.691 + 10.0 * log10(energy)
 
     /**
      * Loudness over time as [points] equal slices of [durationSec]; each slice averages the 400 ms

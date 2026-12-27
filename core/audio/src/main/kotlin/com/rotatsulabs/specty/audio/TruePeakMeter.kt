@@ -40,6 +40,16 @@ class TruePeakChannel(sampleRate: Int) {
     var peak: Double = 0.0
         private set
 
+    /** Frame of the original signal where [peak] was first reached. */
+    var peakFrame: Long = 0
+        private set
+
+    /** Points above full scale, between the samples or on them. */
+    var overs: Long = 0
+        private set
+
+    private var processed = 0L
+
     /** Processes [frames] interleaved frames, reading only [channel] out of [channels]. */
     fun process(samples: FloatArray, frames: Int, channels: Int, channel: Int) {
         val lead = taps - 1
@@ -62,10 +72,18 @@ class TruePeakChannel(sampleRate: Int) {
         }
 
         var p = peak
+        var pAt = peakFrame
+        var over = overs
         val bound = l1Bound
+        // x[0] is this far into the signal.
+        val offset = processed - lead
         for (i in lead until end) {
             val a = abs(x[i])
-            if (a > p) p = a
+            if (a > 1.0) over++
+            if (a > p) {
+                p = a
+                pAt = offset + i
+            }
             if (a >= maxVal) {
                 maxVal = a
                 maxIdx = i
@@ -76,17 +94,25 @@ class TruePeakChannel(sampleRate: Int) {
                     if (v >= maxVal) { maxVal = v; maxIdx = j }
                 }
             }
-            if (maxVal * bound <= p) continue
+            // Below both, this window can neither raise the peak nor pass full scale.
+            if (maxVal * bound <= minOf(p, 1.0)) continue
 
             val start = i - lead
             for (phase in coefficients) {
                 var acc = 0.0
                 for (j in 0 until taps) acc += phase[j] * x[start + j]
                 val av = abs(acc)
-                if (av > p) p = av
+                if (av > 1.0) over++
+                if (av > p) {
+                    p = av
+                    pAt = offset + i - half
+                }
             }
         }
         peak = p
+        peakFrame = pAt.coerceAtLeast(0L)
+        overs = over
+        processed += frames
         System.arraycopy(x, end - lead, history, 0, lead)
     }
 

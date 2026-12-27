@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.audio
 
+import com.rotatsulabs.specty.audio.tempo.MusicMeter
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -34,8 +35,11 @@ object LevelAnalyzer {
         val peaks = DoubleArray(channels)
         val sumSquares = DoubleArray(channels)
         val runs = IntArray(channels)
+        val peakFrames = LongArray(channels)
+        val clippedRuns = IntArray(channels)
         val loudness = LoudnessMeter(pcm.sampleRate, channels)
         val dynamics = DynamicsMeter(channels, pcm.sampleRate)
+        val sound = SoundMeter(channels, pcm.sampleRate)
         val slicePeaks = DoubleArray(TIMELINE_POINTS)
         val sliceClips = IntArray(TIMELINE_POINTS)
         var clipped = 0L
@@ -49,10 +53,12 @@ object LevelAnalyzer {
         // True peak is the expensive part and channels are independent, so each channel gets its own thread.
         val tpDone = Array(channels) { AtomicLong() }
         val tpPeaks = DoubleArray(channels)
+        val tpFrames = LongArray(channels)
+        val tpOvers = LongArray(channels)
         val cancelled = java.util.concurrent.atomic.AtomicBoolean(false)
         // A worker reads the file once and feeds every channel it owns, so a surround file is not read once per channel.
         val workers = channels.coerceIn(1, maxThreads.coerceAtLeast(1))
-        val pool = Executors.newFixedThreadPool(workers)
+        val pool = Executors.newFixedThreadPool((workers + 1).coerceAtMost(maxThreads.coerceAtLeast(1)))
         val futures = (0 until workers).map { w ->
             val mine = (w until channels step workers).toList()
             pool.submit(
@@ -67,10 +73,26 @@ object LevelAnalyzer {
                             }
                         }
                     }
-                    mine.forEachIndexed { i, c -> tpPeaks[c] = meters[i].peak }
+                    mine.forEachIndexed { i, c ->
+                        tpPeaks[c] = meters[i].peak
+                        tpFrames[c] = meters[i].peakFrame
+                        tpOvers[c] = meters[i].overs
+                    }
                 },
             )
         }
+
+        // Tempo and key take their own pass, next to the loop below when a thread is free.
+        val music = pool.submit(
+            Callable {
+                val meter = MusicMeter(channels, pcm.sampleRate)
+                PcmFile(pcm.file, channels, pcm.sampleRate).use { own ->
+                    own.forEachChunk { buf, n -> if (!cancelled.get()) meter.process(buf, n) }
+                }
+                if (cancelled.get()) null else meter.finish()
+            },
+        )
+        var heardMusic: Music? = null
 
         try {
         pcm.forEachChunk { buf, n ->
@@ -80,11 +102,15 @@ object LevelAnalyzer {
                 for (c in 0 until channels) {
                     val a = abs(buf[base + c].toDouble())
                     if (a > slicePeaks[slice]) slicePeaks[slice] = a
-                    if (a > peaks[c]) peaks[c] = a
+                    if (a > peaks[c]) {
+                        peaks[c] = a
+                        peakFrames[c] = frames + f
+                    }
                     sumSquares[c] += a * a
                     if (a >= CLIP_LEVEL) {
                         runs[c]++
                         if (runs[c] == MIN_CLIP_RUN) {
+                            clippedRuns[c]++
                             clipped += MIN_CLIP_RUN
                             sliceClips[slice] += MIN_CLIP_RUN
                         } else if (runs[c] > MIN_CLIP_RUN) {
@@ -107,16 +133,16 @@ object LevelAnalyzer {
             }
             loudness.process(buf, n)
             dynamics.process(buf, n)
+            sound.process(buf, n)
             frames += n
             val tp = tpDone.sumOf { it.get() }.toDouble() / (total * channels)
             onProgress(((frames.toDouble() / total) * 0.4 + tp * 0.6).toFloat().coerceIn(0f, 1f))
         }
-        for (f in futures) {
-            try {
-                f.get()
-            } catch (e: ExecutionException) {
-                throw e.cause ?: e
-            }
+        try {
+            for (f in futures) f.get()
+            heardMusic = music.get()
+        } catch (e: ExecutionException) {
+            throw e.cause ?: e
         }
         } catch (t: Throwable) {
             cancelled.set(true)
@@ -130,12 +156,22 @@ object LevelAnalyzer {
         var overallPeak = 0.0
         var overallSquares = 0.0
         val perChannel = ArrayList<ChannelStats>(channels)
+        val ranges = dynamics.dynamicRanges()
+        val rate = pcm.sampleRate.toDouble()
         for (c in 0 until channels) {
             overallPeak = max(overallPeak, peaks[c])
             overallSquares += sumSquares[c]
             perChannel += ChannelStats(
                 peakDb = toDb(peaks[c]),
                 rmsDb = toDb(sqrt(sumSquares[c] / frames)),
+                detail = ChannelDetail(
+                    peakAtSec = peakFrames[c] / rate,
+                    truePeakDbtp = toDb(tpPeaks[c]),
+                    truePeakAtSec = tpFrames[c] / rate,
+                    overs = tpOvers[c],
+                    clippedRuns = clippedRuns[c],
+                    dr = ranges[c],
+                ),
             )
         }
         val overallRms = sqrt(overallSquares / (frames * channels))
@@ -164,6 +200,10 @@ object LevelAnalyzer {
             balanceDb = dynamics.balanceDb(),
             timeline = timeline,
             bitDepthBasis = depth.second,
+            loudnessDetails = loudness.details(),
+            stereo = sound.stereo(),
+            silence = sound.silence(),
+            music = heardMusic,
         )
     }
 

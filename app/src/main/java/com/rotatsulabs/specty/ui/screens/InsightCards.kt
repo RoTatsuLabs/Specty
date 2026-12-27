@@ -238,6 +238,7 @@ internal fun FileCard(info: AudioInfo, decoded: DecodedFormat?, samples: Long? =
             val format = decoded ?: DecodedFormat(info.sampleRate, info.channels)
             add(Triple(Icons.Rounded.DataObject, stringResource(R.string.stat_decoded), decodedSummary(format)))
         }
+        info.encoder?.let { add(Triple(Icons.Rounded.Memory, stringResource(R.string.stat_encoder), it)) }
         if (samples != null) add(Triple(Icons.Rounded.Tag, stringResource(R.string.stat_samples), Fmt.count(samples)))
     }
     val title = stringResource(R.string.card_file)
@@ -465,6 +466,7 @@ internal fun ChannelsCard(levels: LevelStats, names: List<String>?) {
         levels.channels.forEachIndexed { index, channel ->
             item { shape ->
                 GroupItem(shape) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(40.dp).clip(CircleShape).background(Kit.colors.primaryContainer),
@@ -476,6 +478,8 @@ internal fun ChannelsCard(levels: LevelStats, names: List<String>?) {
                         ChannelValue(stringResource(R.string.stat_peak), level(channel.peakDb), Modifier.weight(1f))
                         ChannelValue(stringResource(R.string.stat_rms), level(channel.rmsDb), Modifier.weight(1f))
                         ChannelValue(stringResource(R.string.stat_range), level(channel.dynamicRangeDb), Modifier.weight(1f))
+                    }
+                    channel.detail?.let { ChannelReadings(it) }
                     }
                 }
             }
@@ -521,6 +525,7 @@ internal fun StereoCard(levels: LevelStats) {
                 accent = if (corr < 0.0) Kit.colors.error else Kit.colors.primary,
             )
             val note = when {
+                levels.stereo?.effectivelyMono == true -> R.string.stereo_note_fake
                 corr < -0.3 -> R.string.stereo_note_phase
                 corr < 0.2 -> R.string.stereo_note_wide
                 corr < 0.9 -> null
@@ -538,6 +543,7 @@ internal fun StereoCard(levels: LevelStats) {
                 accent = if (abs(balance) > 3.0) Kit.colors.tertiary else Kit.colors.primary,
             )
         }
+        levels.stereo?.let { StereoReadings(it) }
         val dcText = dc.withIndex().joinToString("  ") { (i, v) -> "${context.getString(R.string.channel_short, i + 1)} ${String.format(Locale.US, "%+.4f", v * 100)}%" }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.stereo_dc), color = Kit.colors.onSurfaceVariant, style = Kit.typography.labelLarge)

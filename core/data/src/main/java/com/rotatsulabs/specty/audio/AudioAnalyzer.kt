@@ -117,7 +117,7 @@ class AudioAnalyzer(
                             "segmentCutoffs=${authenticity.segmentCutoffs.contentToString()} hiRes=${authenticity.hiRes} " +
                             "encoder=${authenticity.encoderGuess} upsample=$upsample checksum=$checksum notes=${authenticity.notes}"
                     }
-                    AnalysisResult(uri, info, levels, authenticity, out.spectrogram, decoded)
+                    AnalysisResult(uri, info.copy(encoder = FlacIntegrity.encoder(context, uri, info)), levels, authenticity, out.spectrogram, decoded)
                 }
             }
         } finally {

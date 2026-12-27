@@ -13,20 +13,30 @@ internal object FlacIntegrity {
     /** Null when the file is not FLAC, cannot be read at an offset, or has nothing to check against. */
     fun check(context: Context, uri: Uri, info: AudioInfo, pcm: PcmFile): FlacChecksum.Result? {
         if (info.codec != "flac") return null
-        return try {
-            context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
-                val channel = FileInputStream(pfd.fileDescriptor).channel
-                val stream = FlacChecksum.parseStreamInfo { offset, length -> readAt(channel, offset, length) }
-                stream?.let { FlacChecksum.verify(it, pcm) }
-            }
-        } catch (e: IOException) {
-            Trace.w("Checksum", e) { "Cannot read $uri to verify its checksum" }
-            null
-        } catch (e: SecurityException) {
-            Trace.w("Checksum", e) { "No access to $uri to verify its checksum" }
-            null
+        return reading(context, uri) { channel ->
+            val stream = FlacChecksum.parseStreamInfo { offset, length -> readAt(channel, offset, length) }
+            stream?.let { FlacChecksum.verify(it, pcm) }
         }
     }
+
+    /** The encoder a FLAC file names, or null. */
+    fun encoder(context: Context, uri: Uri, info: AudioInfo): String? {
+        if (info.codec != "flac") return null
+        return reading(context, uri) { channel -> FlacChecksum.parseEncoder { offset, length -> readAt(channel, offset, length) } }
+    }
+
+    private fun <T> reading(context: Context, uri: Uri, read: (FileChannel) -> T?): T? =
+        try {
+            context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                read(FileInputStream(pfd.fileDescriptor).channel)
+            }
+        } catch (e: IOException) {
+            Trace.w("Checksum", e) { "Cannot read $uri" }
+            null
+        } catch (e: SecurityException) {
+            Trace.w("Checksum", e) { "No access to $uri" }
+            null
+        }
 
     private fun readAt(channel: FileChannel, offset: Long, length: Int): ByteArray {
         val buffer = ByteBuffer.allocate(length)

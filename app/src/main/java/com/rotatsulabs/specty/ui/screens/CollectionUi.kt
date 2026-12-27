@@ -84,6 +84,13 @@ import com.rotatsulabs.specty.ui.design.SpectyShapes
 import com.rotatsulabs.specty.ui.design.components.ExpressiveTopBar
 import com.rotatsulabs.specty.ui.design.components.MorphSurface
 import com.rotatsulabs.specty.ui.design.components.groupCorners
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalContext
+import com.rotatsulabs.specty.audio.AlbumPattern
+import com.rotatsulabs.specty.data.ResultCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
 
 /** Only the tags matter on a page; the other fields are never read there. */
 internal val TagFields = TrackFields<Track>(
@@ -295,6 +302,18 @@ fun CollectionScreen(
     val fields = remember(verdicts, keyFor) { pageFields(verdicts, keyFor) }
     val tracks = remember(collection, sort, ascending, fields) { LibraryOrder.sort(collection.items, sort, ascending, fields) }
     val summary = remember(collection, verdicts, keyFor) { ResultFilter.summary(collection.items.map { verdicts[keyFor(it)] }) }
+    val context = LocalContext.current
+    // Read off the saved results, so it only speaks once enough of the album has been checked.
+    val pattern by produceState<AlbumPattern.Found?>(null, collection, verdicts, keyFor) {
+        value = if (collection.kind != BrowseKind.Albums) null else withContext(Dispatchers.IO) {
+            val cache = ResultCache.get(context)
+            val cutoffs = collection.items.flatMap { track ->
+                val result = cache.load(keyFor(track), track.uri)
+                if (result == null || result.info.isLossy) emptyList() else listOf(result.authenticity.cutoffHz)
+            }
+            AlbumPattern.find(cutoffs)
+        }
+    }
     // One format for the whole page is said once at the top instead of on every row.
     val format = remember(collection) { collection.items.map { it.extension }.distinct().singleOrNull()?.takeIf { it.isNotEmpty() } }
     val listState = rememberLazyListState()
@@ -308,6 +327,7 @@ fun CollectionScreen(
             }
             // Nothing to report until a track has a result.
             if (summary.any { it.first != ResultFilter.Unchecked }) item(key = "summary") { Summary(summary) }
+            pattern?.let { found -> item(key = "pattern") { PatternNote(found) } }
             if (albums.isNotEmpty()) {
                 item(key = "albumsHeader") { PageHeader(stringResource(R.string.browse_albums)) }
                 item(key = "albums") {
@@ -439,6 +459,23 @@ private fun ResultBar(summary: List<Pair<ResultFilter, Int>>) {
             }
             Box(Modifier.weight(n.toFloat()).fillMaxHeight().background(color))
         }
+    }
+}
+
+/** What the album's tracks have in common that one track cannot show. */
+@Composable
+private fun PatternNote(found: AlbumPattern.Found) {
+    val kHz = String.format(Locale.US, "%.1f", found.cutoffHz / 1000.0)
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Text(
+            stringResource(R.string.album_pattern, found.matching, found.checked, kHz),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
 

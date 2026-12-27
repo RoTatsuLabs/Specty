@@ -69,6 +69,8 @@
     <string name="lib_ffmpeg_note">Membaca dan mendekode setiap file audio yang dianalisis Specty. Mencakup pustaka FFmpeg (libavcodec, libavformat, libavutil, dan lainnya), juga di bawah LGPL. Kode sumbernya tersedia di tautan di atas.</string>
     <string name="lib_mornye_summary">Pemeriksaan Hi-Res untuk upsampling dan lantai derau audio 16-bit, dari aplikasi musik Mornye.</string>
     <string name="lib_mornye_note">Pemeriksaan sample-and-hold, interpolasi, dan lantai derau 16-bit di Specty adalah port Kotlin dari kode bukti Hi-Res Mornye, dipakai di bawah LGPL dan digabungkan dengan Specty di bawah GPL. Terima kasih kepada para penulisnya. Kode sumbernya tersedia di tautan di atas.</string>
+    <string name="lib_mochy_summary">Pengukuran loudness, peak, stereo, dan hening serta pendeteksi tempo dan nada dasar, dari aplikasi Mochy Music.</string>
+    <string name="lib_mochy_note">Specty memuat kode Kotlin dan bobot jaringan beat dari Mochy Music, diubah agar cocok dengan Specty, di bawah GPL. Terima kasih kepada para penulisnya. Kode sumbernya tersedia di tautan di atas.</string>
 
     <string name="library_choose_folder">Pilih folder</string>
 
@@ -93,6 +95,7 @@
         <item quantity="other">%1$d artis</item>
     </plurals>
     <string name="album_various">Berbagai artis</string>
+    <string name="album_pattern">%1$d dari %2$d lagu yang dicek berhenti di sekitar %3$s kHz. Batas yang sama menunjuk ke cara album ini dibuat: satu sumber lossy, atau masteringnya.</string>
     <string name="sort_title">Judul</string>
     <string name="sort_artist">Artis</string>
     <string name="sort_length">Durasi</string>
@@ -178,6 +181,7 @@
     <string name="stat_peak">Puncak</string>
     <string name="stat_clipping">Clipping</string>
     <string name="stat_samples">Sampel</string>
+    <string name="stat_encoder">Encoder</string>
     <string name="stat_effective_depth">Kedalaman Efektif</string>
     <string name="stat_none">Tidak ada</string>
     <string name="stat_loudest">Bagian terkeras</string>
@@ -534,4 +538,37 @@
     <string name="library_export_csv">Ekspor sebagai CSV</string>
     <string name="library_export_done">CSV tersimpan</string>
     <string name="library_export_failed">CSV tidak bisa disimpan</string>
+    <string name="measure_loudness">Detail loudness</string>
+    <string name="measure_range">Rentang loudness</string>
+    <string name="measure_momentary">Momentary tertinggi</string>
+    <string name="measure_short_term">Short-term tertinggi</string>
+    <string name="measure_plr">Peak ke loudness</string>
+    <string name="measure_gain">Saran gain</string>
+    <string name="measure_gain_note">ReplayGain ke −18 LUFS</string>
+    <string name="measure_at">di %1$s</string>
+    <string name="measure_true_peak">True peak</string>
+    <string name="measure_peak_at">Sample peak di</string>
+    <string name="measure_overs">Over antar-sampel</string>
+    <string name="measure_clip_runs">Bagian clipping</string>
+    <string name="measure_side_mid">Side ke mid</string>
+    <string name="measure_side_mid_highs">Side ke mid di atas 10 kHz</string>
+    <string name="measure_out_of_phase">Beda fase</string>
+    <string name="measure_silence">Hening</string>
+    <string name="measure_silence_start">Di awal</string>
+    <string name="measure_silence_end">Di akhir</string>
+    <string name="measure_gaps">Jeda di tengah</string>
+    <string name="measure_gaps_total">Total jeda</string>
+    <string name="stereo_note_fake">Kedua channel berisi sinyal yang sama: stereo palsu.</string>
+    <string name="measure_spectrum">Spektrum</string>
+    <string name="measure_average">Rata-rata</string>
+    <string name="measure_tone">Keseimbangan nada</string>
+    <string name="measure_mastering">Skor mastering</string>
+    <string name="measure_dynamics">Dinamika</string>
+    <string name="measure_headroom">Headroom</string>
+    <string name="measure_clipping">Clipping</string>
+    <string name="measure_mastering_note">Dihitung dari DR, true peak, dan clipping. Bukan penilaian musiknya.</string>
+    <string name="measure_music">Tempo dan nada dasar</string>
+    <string name="measure_key">Nada dasar</string>
+    <string name="measure_major">mayor</string>
+    <string name="measure_minor">minor</string>
 </resources>

@@ -75,6 +75,8 @@
     <string name="lib_ffmpeg_note">Читает и декодирует каждый аудиофайл, который анализирует Specty. Включает библиотеки FFmpeg (libavcodec, libavformat, libavutil и другие), тоже под LGPL. Исходный код доступен по ссылке выше.</string>
     <string name="lib_mornye_summary">Проверки Hi-Res на апсемплинг и на уровень шума 16-битного звука из музыкального приложения Mornye.</string>
     <string name="lib_mornye_note">Проверки Specty на повтор отсчётов, интерполяцию и уровень шума 16 бит являются переносом на Kotlin кода Mornye для оценки Hi-Res. Он используется по лицензии LGPL и объединён со Specty под GPL. Спасибо его авторам. Исходный код доступен по ссылке выше.</string>
+    <string name="lib_mochy_summary">Измерения громкости, пиков, стерео и тишины и определение темпа и тональности из приложения Mochy Music.</string>
+    <string name="lib_mochy_note">Specty включает код Kotlin и веса сети ритма из Mochy Music, изменённые под Specty, по лицензии GPL. Спасибо авторам. Исходный код доступен по ссылке выше.</string>
 
     <string name="library_choose_folder">Выбрать папку</string>
 
@@ -108,6 +110,7 @@
         <item quantity="other">%1$d исполнителя</item>
     </plurals>
     <string name="album_various">Разные исполнители</string>
+    <string name="album_pattern">Срез около %3$s кГц: %1$d из %2$d проверенных треков. Общая граница говорит о том, как сделан альбом: источник с потерями или мастеринг.</string>
     <string name="sort_title">Название</string>
     <string name="sort_artist">Исполнитель</string>
     <string name="sort_length">Длительность</string>
@@ -193,6 +196,7 @@
     <string name="stat_peak">Пик</string>
     <string name="stat_clipping">Клиппинг</string>
     <string name="stat_samples">Отсчёты</string>
+    <string name="stat_encoder">Кодировщик</string>
     <string name="stat_effective_depth">Эффективная разрядность</string>
     <string name="stat_none">Нет</string>
     <string name="stat_loudest">Самая громкая часть</string>
@@ -558,4 +562,37 @@
     <string name="library_export_csv">Экспорт в CSV</string>
     <string name="library_export_done">CSV сохранён</string>
     <string name="library_export_failed">Не удалось сохранить CSV</string>
+    <string name="measure_loudness">Подробности громкости</string>
+    <string name="measure_range">Диапазон громкости</string>
+    <string name="measure_momentary">Макс. мгновенная</string>
+    <string name="measure_short_term">Макс. кратковременная</string>
+    <string name="measure_plr">Пик к громкости</string>
+    <string name="measure_gain">Рекомендуемое усиление</string>
+    <string name="measure_gain_note">ReplayGain до −18 LUFS</string>
+    <string name="measure_at">на %1$s</string>
+    <string name="measure_true_peak">Истинный пик</string>
+    <string name="measure_peak_at">Пик сэмпла на</string>
+    <string name="measure_overs">Межсэмпловые превышения</string>
+    <string name="measure_clip_runs">Участки клиппинга</string>
+    <string name="measure_side_mid">Боковой к среднему</string>
+    <string name="measure_side_mid_highs">Боковой к среднему выше 10 кГц</string>
+    <string name="measure_out_of_phase">В противофазе</string>
+    <string name="measure_silence">Тишина</string>
+    <string name="measure_silence_start">В начале</string>
+    <string name="measure_silence_end">В конце</string>
+    <string name="measure_gaps">Паузы внутри</string>
+    <string name="measure_gaps_total">Время пауз</string>
+    <string name="stereo_note_fake">Оба канала несут один сигнал: ложное стерео.</string>
+    <string name="measure_spectrum">Спектр</string>
+    <string name="measure_average">Среднее</string>
+    <string name="measure_tone">Тональный баланс</string>
+    <string name="measure_mastering">Оценка мастеринга</string>
+    <string name="measure_dynamics">Динамика</string>
+    <string name="measure_headroom">Запас</string>
+    <string name="measure_clipping">Клиппинг</string>
+    <string name="measure_mastering_note">Рассчитывается по DR, истинному пику и клиппингу. Музыку не оценивает.</string>
+    <string name="measure_music">Темп и тональность</string>
+    <string name="measure_key">Тональность</string>
+    <string name="measure_major">мажор</string>
+    <string name="measure_minor">минор</string>
 </resources>

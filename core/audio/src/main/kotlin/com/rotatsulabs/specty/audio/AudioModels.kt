@@ -18,6 +18,8 @@ data class AudioInfo(
     val tags: List<Pair<String, String>> = emptyList(),
     /** Codec profile as FFprobe reports it, e.g. "Dolby Digital Plus + Dolby Atmos". */
     val profile: String? = null,
+    /** The encoder named inside a FLAC file. */
+    val encoder: String? = null,
 ) {
     /** The song title from the tags, or the file name without its extension when the file carries none. */
     val title: String
@@ -70,10 +72,57 @@ object Codecs {
     }
 }
 
-data class ChannelStats(val peakDb: Double, val rmsDb: Double) {
+/** Where one channel peaks, how often it goes past full scale and its own DR. */
+data class ChannelDetail(
+    val peakAtSec: Double,
+    val truePeakDbtp: Double,
+    val truePeakAtSec: Double,
+    /** Points of the oversampled signal above full scale. */
+    val overs: Long,
+    /** Separate stretches of clipped samples. */
+    val clippedRuns: Int,
+    /** DR of this channel alone; null when silent. */
+    val dr: Double?,
+)
+
+data class ChannelStats(val peakDb: Double, val rmsDb: Double, val detail: ChannelDetail? = null) {
     /** Peak minus RMS, matching the "DR" shown per channel. */
     val dynamicRangeDb: Double get() = abs(peakDb - rmsDb)
 }
+
+/** Loudness beyond the integrated figure. Times are where the loudest window starts. */
+data class LoudnessDetails(
+    /** Loudness range in LU; null when there is too little to spread. */
+    val range: Double?,
+    val maxMomentary: Double,
+    val maxMomentaryAtSec: Double,
+    /** Null for audio shorter than the 3 s window. */
+    val maxShortTerm: Double?,
+    val maxShortTermAtSec: Double,
+)
+
+data class StereoDetail(
+    /** Energy of L-R against L+R in dB; very low means both channels carry the same signal. */
+    val sideToMidDb: Double,
+    /** Audible seconds where the channels cancel more than they agree. */
+    val outOfPhaseSeconds: Int,
+    /** The same as [sideToMidDb] above 10 kHz only; null when the highs are too quiet to compare. */
+    val highSideToMidDb: Double? = null,
+) {
+    /** Two channels, one signal. */
+    val effectivelyMono: Boolean get() = sideToMidDb < -60.0
+}
+
+/** Quiet parts: before the first sound, after the last and long gaps between. */
+data class Silence(val leadingSec: Double, val trailingSec: Double, val gaps: Int, val gapsSec: Double)
+
+/** What the track sounds like musically; each part is absent when it was not heard clearly. */
+data class Music(
+    val bpm: Double?,
+    /** 0 is C, up in semitones. */
+    val pitchClass: Int?,
+    val minor: Boolean,
+)
 
 data class LevelStats(
     val peakDb: Double,
@@ -95,6 +144,10 @@ data class LevelStats(
     val timeline: Timeline? = null,
     /** How [effectiveBitDepth] was established from the decoded samples. */
     val bitDepthBasis: BitDepthBasis = BitDepthBasis.UNKNOWN,
+    val loudnessDetails: LoudnessDetails? = null,
+    val stereo: StereoDetail? = null,
+    val silence: Silence? = null,
+    val music: Music? = null,
 ) {
     val dynamicRangeDb: Double get() = abs(peakDb - rmsDb)
 }

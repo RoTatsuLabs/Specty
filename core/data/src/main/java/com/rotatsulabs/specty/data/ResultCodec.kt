@@ -4,10 +4,15 @@ import com.rotatsulabs.specty.audio.AnalysisVersion
 import com.rotatsulabs.specty.audio.AudioInfo
 import com.rotatsulabs.specty.audio.AuthenticityReport
 import com.rotatsulabs.specty.audio.BitDepthBasis
+import com.rotatsulabs.specty.audio.ChannelDetail
 import com.rotatsulabs.specty.audio.ChannelStats
 import com.rotatsulabs.specty.audio.DecodedFormat
 import com.rotatsulabs.specty.audio.HiRes
 import com.rotatsulabs.specty.audio.LevelStats
+import com.rotatsulabs.specty.audio.LoudnessDetails
+import com.rotatsulabs.specty.audio.Music
+import com.rotatsulabs.specty.audio.Silence
+import com.rotatsulabs.specty.audio.StereoDetail
 import com.rotatsulabs.specty.audio.Note
 import com.rotatsulabs.specty.audio.NoteKey
 import com.rotatsulabs.specty.audio.Spectrogram
@@ -85,6 +90,7 @@ object ResultCodec {
             out.writeInt(tags.size)
             tags.forEach { out.writeUTF(it.first); writeLong(out, it.second) }
             writeStr(out, profile)
+            writeStr(out, encoder)
         }
         with(r.levels) {
             out.writeDouble(peakDb); out.writeDouble(rmsDb)
@@ -92,7 +98,14 @@ object ResultCodec {
             out.writeDouble(truePeakDbtp); out.writeLong(clippedSamples); out.writeLong(framesPerChannel)
             out.writeInt(effectiveBitDepth ?: -1); out.writeUTF(bitDepthBasis.name)
             out.writeInt(channels.size)
-            channels.forEach { out.writeDouble(it.peakDb); out.writeDouble(it.rmsDb) }
+            channels.forEach { channel ->
+                out.writeDouble(channel.peakDb); out.writeDouble(channel.rmsDb)
+                out.writeBoolean(channel.detail != null)
+                channel.detail?.let {
+                    out.writeDouble(it.peakAtSec); out.writeDouble(it.truePeakDbtp); out.writeDouble(it.truePeakAtSec)
+                    out.writeLong(it.overs); out.writeInt(it.clippedRuns); out.writeDouble(it.dr ?: Double.NaN)
+                }
+            }
             out.writeDouble(drTt ?: Double.NaN)
             out.writeInt(dcOffsets.size); dcOffsets.forEach { out.writeDouble(it) }
             out.writeDouble(correlation ?: Double.NaN)
@@ -105,6 +118,24 @@ object ResultCodec {
                 t.peakDb.forEach { out.writeFloat(it) }
                 t.clips.forEach { out.writeInt(it) }
             }
+            out.writeBoolean(loudnessDetails != null)
+            loudnessDetails?.let {
+                out.writeDouble(it.range ?: Double.NaN)
+                out.writeDouble(it.maxMomentary); out.writeDouble(it.maxMomentaryAtSec)
+                out.writeDouble(it.maxShortTerm ?: Double.NaN); out.writeDouble(it.maxShortTermAtSec)
+            }
+            out.writeBoolean(stereo != null)
+            stereo?.let {
+                out.writeDouble(it.sideToMidDb); out.writeInt(it.outOfPhaseSeconds)
+                out.writeBoolean(it.highSideToMidDb != null); it.highSideToMidDb?.let(out::writeDouble)
+            }
+            out.writeBoolean(silence != null)
+            silence?.let {
+                out.writeDouble(it.leadingSec); out.writeDouble(it.trailingSec)
+                out.writeInt(it.gaps); out.writeDouble(it.gapsSec)
+            }
+            out.writeBoolean(music != null)
+            music?.let { out.writeDouble(it.bpm ?: Double.NaN); out.writeInt(it.pitchClass ?: -1); out.writeBoolean(it.minor) }
         }
         with(r.authenticity) {
             out.writeUTF(verdict.name); out.writeDouble(cutoffHz ?: Double.NaN)
@@ -139,13 +170,26 @@ object ResultCodec {
             bitrateBps = inp.readLong().takeIf { it >= 0 }, durationSec = inp.readDouble(), sizeBytes = inp.readLong(),
             tags = List(inp.readInt()) { inp.readUTF() to readLong(inp) },
             profile = readStr(inp),
+            encoder = readStr(inp),
         )
         val peak = inp.readDouble(); val rms = inp.readDouble()
         val lufs = inp.readBoolean().let { has -> inp.readDouble().takeIf { has } }
         val truePeak = inp.readDouble(); val clipped = inp.readLong(); val frames = inp.readLong()
         val effective = inp.readInt().takeIf { it >= 0 }
         val basis = BitDepthBasis.valueOf(inp.readUTF())
-        val channels = List(inp.readInt()) { ChannelStats(inp.readDouble(), inp.readDouble()) }
+        val channels = List(inp.readInt()) {
+            ChannelStats(
+                peakDb = inp.readDouble(), rmsDb = inp.readDouble(),
+                detail = if (inp.readBoolean()) {
+                    ChannelDetail(
+                        peakAtSec = inp.readDouble(), truePeakDbtp = inp.readDouble(), truePeakAtSec = inp.readDouble(),
+                        overs = inp.readLong(), clippedRuns = inp.readInt(), dr = inp.readDouble().takeUnless { it.isNaN() },
+                    )
+                } else {
+                    null
+                },
+            )
+        }
         val dr = inp.readDouble().takeUnless { it.isNaN() }
         val dc = List(inp.readInt()) { inp.readDouble() }
         val corr = inp.readDouble().takeUnless { it.isNaN() }
@@ -160,7 +204,26 @@ object ResultCodec {
         } else {
             null
         }
-        val levels = LevelStats(peak, rms, lufs, truePeak, clipped, frames, effective, channels, dr, dc, corr, balance, timeline, basis)
+        val loudnessDetails = if (inp.readBoolean()) {
+            LoudnessDetails(
+                range = inp.readDouble().takeUnless { it.isNaN() },
+                maxMomentary = inp.readDouble(), maxMomentaryAtSec = inp.readDouble(),
+                maxShortTerm = inp.readDouble().takeUnless { it.isNaN() }, maxShortTermAtSec = inp.readDouble(),
+            )
+        } else {
+            null
+        }
+        val stereo = if (inp.readBoolean()) StereoDetail(inp.readDouble(), inp.readInt(), if (inp.readBoolean()) inp.readDouble() else null) else null
+        val silence = if (inp.readBoolean()) Silence(inp.readDouble(), inp.readDouble(), inp.readInt(), inp.readDouble()) else null
+        val music = if (inp.readBoolean()) {
+            Music(inp.readDouble().takeUnless { it.isNaN() }, inp.readInt().takeIf { it >= 0 }, inp.readBoolean())
+        } else {
+            null
+        }
+        val levels = LevelStats(
+            peak, rms, lufs, truePeak, clipped, frames, effective, channels, dr, dc, corr, balance, timeline, basis,
+            loudnessDetails = loudnessDetails, stereo = stereo, silence = silence, music = music,
+        )
         val authenticity = AuthenticityReport(
             verdict = Verdict.valueOf(inp.readUTF()), cutoffHz = inp.readDouble().takeUnless { it.isNaN() },
             cliffDropDb = inp.readDouble(),

@@ -51,5 +51,11 @@ object OpenSource {
             R.string.lib_mornye_summary,
             R.string.lib_mornye_note,
         ),
+        Library(
+            "Mochy Music", "realidkroo and contributors", null, LicenseKind.Gpl3,
+            "https://github.com/realidkroo/Mochy-Music",
+            R.string.lib_mochy_summary,
+            R.string.lib_mochy_note,
+        ),
     )
 }

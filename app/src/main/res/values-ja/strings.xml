@@ -69,6 +69,8 @@
     <string name="lib_ffmpeg_note">Specty が解析するすべての音声ファイルの読み込みとデコードを担当します。FFmpeg ライブラリ(libavcodec、libavformat、libavutil など)を含み、こちらも LGPL です。ソースは上のリンクから入手できます。</string>
     <string name="lib_mornye_summary">音楽アプリ Mornye 由来の、アップサンプリングと 16 ビット音声のノイズフロアを調べる Hi-Res チェックです。</string>
     <string name="lib_mornye_note">Specty のサンプルホールド、補間、16 ビットノイズフロアの各チェックは、Mornye の Hi-Res 判定コードを Kotlin に移植したものです。LGPL のもとで使用し、Specty とは GPL で組み合わせています。作者の皆さんに感謝します。ソースは上のリンクから入手できます。</string>
+    <string name="lib_mochy_summary">ラウドネス、ピーク、ステレオ、無音の測定と、テンポとキーの判定。Mochy Music アプリ由来です。</string>
+    <string name="lib_mochy_note">Specty には Mochy Music の Kotlin コードとビート検出ネットワークの重みが含まれ、Specty 向けに変更して GPL の下で利用しています。作者の皆さんに感謝します。ソースは上のリンクから入手できます。</string>
 
     <string name="library_choose_folder">フォルダを選択</string>
 
@@ -93,6 +95,7 @@
         <item quantity="other">%1$d 組</item>
     </plurals>
     <string name="album_various">さまざまなアーティスト</string>
+    <string name="album_pattern">確認した %2$d 曲中 %1$d 曲が約 %3$s kHz で途切れています。共通の境界は、非可逆の音源かマスタリングなど、アルバムの作られ方を示します。</string>
     <string name="sort_title">タイトル</string>
     <string name="sort_artist">アーティスト</string>
     <string name="sort_length">長さ</string>
@@ -178,6 +181,7 @@
     <string name="stat_peak">ピーク</string>
     <string name="stat_clipping">クリッピング</string>
     <string name="stat_samples">サンプル</string>
+    <string name="stat_encoder">エンコーダー</string>
     <string name="stat_effective_depth">実効ビット深度</string>
     <string name="stat_none">なし</string>
     <string name="stat_loudest">最も大きい部分</string>
@@ -534,4 +538,37 @@
     <string name="library_export_csv">CSV に書き出す</string>
     <string name="library_export_done">CSV を保存しました</string>
     <string name="library_export_failed">CSV を保存できませんでした</string>
+    <string name="measure_loudness">ラウドネス詳細</string>
+    <string name="measure_range">ラウドネスレンジ</string>
+    <string name="measure_momentary">最大モーメンタリー</string>
+    <string name="measure_short_term">最大ショートターム</string>
+    <string name="measure_plr">ピーク対ラウドネス</string>
+    <string name="measure_gain">推奨ゲイン</string>
+    <string name="measure_gain_note">ReplayGain で −18 LUFS</string>
+    <string name="measure_at">%1$s 地点</string>
+    <string name="measure_true_peak">トゥルーピーク</string>
+    <string name="measure_peak_at">サンプルピーク位置</string>
+    <string name="measure_overs">サンプル間オーバー</string>
+    <string name="measure_clip_runs">クリップ区間</string>
+    <string name="measure_side_mid">サイド/ミッド比</string>
+    <string name="measure_side_mid_highs">10 kHz超のサイド/ミッド比</string>
+    <string name="measure_out_of_phase">逆相の時間</string>
+    <string name="measure_silence">無音</string>
+    <string name="measure_silence_start">冒頭</string>
+    <string name="measure_silence_end">末尾</string>
+    <string name="measure_gaps">途中の空白</string>
+    <string name="measure_gaps_total">空白の合計</string>
+    <string name="stereo_note_fake">左右が同じ信号です（疑似ステレオ）。</string>
+    <string name="measure_spectrum">スペクトル</string>
+    <string name="measure_average">平均</string>
+    <string name="measure_tone">帯域バランス</string>
+    <string name="measure_mastering">マスタリング評価</string>
+    <string name="measure_dynamics">ダイナミクス</string>
+    <string name="measure_headroom">ヘッドルーム</string>
+    <string name="measure_clipping">クリッピング</string>
+    <string name="measure_mastering_note">DR、トゥルーピーク、クリッピングから算出します。音楽の良し悪しではありません。</string>
+    <string name="measure_music">テンポとキー</string>
+    <string name="measure_key">キー</string>
+    <string name="measure_major">メジャー</string>
+    <string name="measure_minor">マイナー</string>
 </resources>

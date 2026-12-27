@@ -73,6 +73,8 @@
     <string name="lib_ffmpeg_note">Lee y decodifica todos los archivos de audio que Specty analiza. Incluye las bibliotecas de FFmpeg (libavcodec, libavformat, libavutil y otras), también bajo la LGPL. El código fuente está en el enlace de arriba.</string>
     <string name="lib_mornye_summary">Comprobaciones Hi-Res de aumento de frecuencia y del ruido de fondo del audio de 16 bits, de la app de música Mornye.</string>
     <string name="lib_mornye_note">Las comprobaciones de Specty de muestra retenida, interpolación y ruido de fondo de 16 bits son portes a Kotlin del código de evidencia Hi-Res de Mornye, usado bajo la LGPL y combinado con Specty bajo la GPL. Gracias a sus autores. El código fuente está en el enlace de arriba.</string>
+    <string name="lib_mochy_summary">Mediciones de sonoridad, pico, estéreo y silencio y el detector de tempo y tonalidad, de la app Mochy Music.</string>
+    <string name="lib_mochy_note">Specty incluye código Kotlin y los pesos de la red de ritmo de Mochy Music, adaptados a Specty, bajo la GPL. Gracias a sus autores. El código fuente está en el enlace de arriba.</string>
 
     <string name="library_choose_folder">Elegir carpeta</string>
 
@@ -103,6 +105,7 @@
         <item quantity="other">%1$d artistas</item>
     </plurals>
     <string name="album_various">Varios artistas</string>
+    <string name="album_pattern">%1$d de %2$d pistas comprobadas terminan cerca de %3$s kHz. Un límite común apunta a cómo se hizo el álbum: una fuente con pérdida o su masterización.</string>
     <string name="sort_title">Título</string>
     <string name="sort_artist">Artista</string>
     <string name="sort_length">Duración</string>
@@ -188,6 +191,7 @@
     <string name="stat_peak">Pico</string>
     <string name="stat_clipping">Recorte</string>
     <string name="stat_samples">Muestras</string>
+    <string name="stat_encoder">Codificador</string>
     <string name="stat_effective_depth">Profundidad efectiva</string>
     <string name="stat_none">Ninguno</string>
     <string name="stat_loudest">Parte más fuerte</string>
@@ -550,4 +554,37 @@
     <string name="library_export_csv">Exportar como CSV</string>
     <string name="library_export_done">CSV guardado</string>
     <string name="library_export_failed">No se pudo guardar el CSV</string>
+    <string name="measure_loudness">Detalle de sonoridad</string>
+    <string name="measure_range">Rango de sonoridad</string>
+    <string name="measure_momentary">Momentánea máxima</string>
+    <string name="measure_short_term">Corto plazo máximo</string>
+    <string name="measure_plr">Pico a sonoridad</string>
+    <string name="measure_gain">Ganancia sugerida</string>
+    <string name="measure_gain_note">ReplayGain a −18 LUFS</string>
+    <string name="measure_at">en %1$s</string>
+    <string name="measure_true_peak">Pico real</string>
+    <string name="measure_peak_at">Pico de muestra en</string>
+    <string name="measure_overs">Excesos entre muestras</string>
+    <string name="measure_clip_runs">Tramos recortados</string>
+    <string name="measure_side_mid">Lateral a central</string>
+    <string name="measure_side_mid_highs">Lateral a central sobre 10 kHz</string>
+    <string name="measure_out_of_phase">Fuera de fase</string>
+    <string name="measure_silence">Silencio</string>
+    <string name="measure_silence_start">Al inicio</string>
+    <string name="measure_silence_end">Al final</string>
+    <string name="measure_gaps">Pausas internas</string>
+    <string name="measure_gaps_total">Tiempo en pausas</string>
+    <string name="stereo_note_fake">Ambos canales llevan la misma señal: estéreo falso.</string>
+    <string name="measure_spectrum">Espectro</string>
+    <string name="measure_average">Promedio</string>
+    <string name="measure_tone">Balance tonal</string>
+    <string name="measure_mastering">Puntuación de masterización</string>
+    <string name="measure_dynamics">Dinámica</string>
+    <string name="measure_headroom">Margen</string>
+    <string name="measure_clipping">Recorte</string>
+    <string name="measure_mastering_note">Se calcula con el DR, el pico real y el recorte. No juzga la música.</string>
+    <string name="measure_music">Tempo y tonalidad</string>
+    <string name="measure_key">Tonalidad</string>
+    <string name="measure_major">mayor</string>
+    <string name="measure_minor">menor</string>
 </resources>

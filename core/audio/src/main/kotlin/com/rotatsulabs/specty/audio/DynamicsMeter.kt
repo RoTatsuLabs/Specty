@@ -53,20 +53,22 @@ class DynamicsMeter(private val channels: Int, sampleRate: Int) {
         blockFill = 0
     }
 
-    /** DR in dB (unrounded), or null when the signal is silent. */
-    fun dynamicRange(): Double? {
+    /** DR in dB (unrounded) averaged over channels, or null when the signal is silent. */
+    fun dynamicRange(): Double? = dynamicRanges().filterNotNull().takeIf { it.isNotEmpty() }?.average()
+
+    /** DR in dB (unrounded) of each channel; null for a silent one. */
+    fun dynamicRanges(): List<Double?> {
         // A trailing block under a second would skew the loudest-20% statistic, unless it is all we have.
         val partial = blockFill
         val partialUsable = partial > 0 && (rmsSquares[0].isEmpty() || partial >= blockFrames / 3)
-        val perChannel = ArrayList<Double>()
-        for (c in 0 until channels) {
+        return List(channels) { c ->
             val rms = ArrayList(rmsSquares[c])
             val peaks = ArrayList(peaksPerBlock[c])
             if (partialUsable) {
                 rms.add(2.0 * blockSquares[c] / partial)
                 peaks.add(blockPeaks[c])
             }
-            if (rms.isEmpty()) continue
+            if (rms.isEmpty()) return@List null
             rms.sortDescending()
             peaks.sortDescending()
             val take = max(1, ceil(rms.size * 0.2).toInt())
@@ -74,11 +76,8 @@ class DynamicsMeter(private val channels: Int, sampleRate: Int) {
             for (i in 0 until take) top += rms[i]
             val rms20 = sqrt(top / take)
             val p2 = if (peaks.size >= 2) peaks[1] else peaks[0]
-            if (rms20 <= 1e-9 || p2 <= 1e-9) continue
-            perChannel += 20.0 * log10(p2 / rms20)
+            if (rms20 <= 1e-9 || p2 <= 1e-9) null else 20.0 * log10(p2 / rms20)
         }
-        if (perChannel.isEmpty()) return null
-        return perChannel.average()
     }
 
     fun dcOffsets(): List<Double> = List(channels) { if (frames > 0) sums[it] / frames else 0.0 }

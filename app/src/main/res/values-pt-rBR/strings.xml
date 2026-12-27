@@ -73,6 +73,8 @@
     <string name="lib_ffmpeg_note">Lê e decodifica todos os arquivos de áudio que o Specty analisa. Inclui as bibliotecas do FFmpeg (libavcodec, libavformat, libavutil e outras), também sob a LGPL. O código-fonte está disponível no link acima.</string>
     <string name="lib_mornye_summary">Verificações Hi-Res de upsampling e do piso de ruído de áudio de 16 bits, do app de música Mornye.</string>
     <string name="lib_mornye_note">As verificações de sample-and-hold, interpolação e piso de ruído de 16 bits do Specty são portes em Kotlin do código de evidência Hi-Res do Mornye, usado sob a LGPL e combinado com o Specty sob a GPL. Obrigado aos autores. O código-fonte está disponível no link acima.</string>
+    <string name="lib_mochy_summary">Medições de loudness, pico, estéreo e silêncio e o detector de andamento e tom, do app Mochy Music.</string>
+    <string name="lib_mochy_note">O Specty inclui código Kotlin e os pesos da rede de batidas do Mochy Music, adaptados ao Specty, sob a GPL. Obrigado aos autores. O código-fonte está disponível no link acima.</string>
 
     <string name="library_choose_folder">Escolher pasta</string>
 
@@ -103,6 +105,7 @@
         <item quantity="other">%1$d artistas</item>
     </plurals>
     <string name="album_various">Vários artistas</string>
+    <string name="album_pattern">%1$d de %2$d faixas verificadas param perto de %3$s kHz. Um limite em comum aponta para como o álbum foi feito: uma fonte com perdas ou a masterização.</string>
     <string name="sort_title">Título</string>
     <string name="sort_artist">Artista</string>
     <string name="sort_length">Duração</string>
@@ -188,6 +191,7 @@
     <string name="stat_peak">Pico</string>
     <string name="stat_clipping">Clipping</string>
     <string name="stat_samples">Amostras</string>
+    <string name="stat_encoder">Codificador</string>
     <string name="stat_effective_depth">Profundidade efetiva</string>
     <string name="stat_none">Nenhum</string>
     <string name="stat_loudest">Trecho mais alto</string>
@@ -550,4 +554,37 @@
     <string name="library_export_csv">Exportar como CSV</string>
     <string name="library_export_done">CSV salvo</string>
     <string name="library_export_failed">Não foi possível salvar o CSV</string>
+    <string name="measure_loudness">Detalhes de loudness</string>
+    <string name="measure_range">Faixa de loudness</string>
+    <string name="measure_momentary">Momentâneo máximo</string>
+    <string name="measure_short_term">Curto prazo máximo</string>
+    <string name="measure_plr">Pico para loudness</string>
+    <string name="measure_gain">Ganho sugerido</string>
+    <string name="measure_gain_note">ReplayGain para −18 LUFS</string>
+    <string name="measure_at">em %1$s</string>
+    <string name="measure_true_peak">Pico real</string>
+    <string name="measure_peak_at">Pico de amostra em</string>
+    <string name="measure_overs">Excessos entre amostras</string>
+    <string name="measure_clip_runs">Trechos clipados</string>
+    <string name="measure_side_mid">Lateral para central</string>
+    <string name="measure_side_mid_highs">Lateral para central acima de 10 kHz</string>
+    <string name="measure_out_of_phase">Fora de fase</string>
+    <string name="measure_silence">Silêncio</string>
+    <string name="measure_silence_start">No início</string>
+    <string name="measure_silence_end">No fim</string>
+    <string name="measure_gaps">Pausas internas</string>
+    <string name="measure_gaps_total">Tempo em pausas</string>
+    <string name="stereo_note_fake">Os dois canais têm o mesmo sinal: estéreo falso.</string>
+    <string name="measure_spectrum">Espectro</string>
+    <string name="measure_average">Média</string>
+    <string name="measure_tone">Equilíbrio tonal</string>
+    <string name="measure_mastering">Nota de masterização</string>
+    <string name="measure_dynamics">Dinâmica</string>
+    <string name="measure_headroom">Margem</string>
+    <string name="measure_clipping">Clipping</string>
+    <string name="measure_mastering_note">Calculada a partir do DR, do pico real e do clipping. Não julga a música.</string>
+    <string name="measure_music">Andamento e tom</string>
+    <string name="measure_key">Tom</string>
+    <string name="measure_major">maior</string>
+    <string name="measure_minor">menor</string>
 </resources>

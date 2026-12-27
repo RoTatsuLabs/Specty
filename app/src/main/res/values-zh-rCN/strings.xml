@@ -69,6 +69,8 @@
     <string name="lib_ffmpeg_note">读取并解码 Specty 分析的每一个音频文件。其中包含 FFmpeg 库（libavcodec、libavformat、libavutil 等），同样遵循 LGPL。源代码可通过上方链接获取。</string>
     <string name="lib_mornye_summary">来自 Mornye 音乐应用的 Hi-Res 检测：升采样与 16 位噪声底。</string>
     <string name="lib_mornye_note">Specty 的采样保持、插值和 16 位噪声底检测，是 Mornye Hi-Res 证据代码的 Kotlin 移植版，依据 LGPL 使用，并依据 GPL 与 Specty 合并。感谢其作者。源代码可通过上方链接获取。</string>
+    <string name="lib_mochy_summary">响度、峰值、立体声和静音测量以及速度与调性识别，来自 Mochy Music 应用。</string>
+    <string name="lib_mochy_note">Specty 包含来自 Mochy Music 的 Kotlin 代码和节拍网络权重，已针对 Specty 修改，遵循 GPL。感谢其作者。源代码见上方链接。</string>
 
     <string name="library_choose_folder">选择文件夹</string>
 
@@ -93,6 +95,7 @@
         <item quantity="other">%1$d 位艺术家</item>
     </plurals>
     <string name="album_various">群星</string>
+    <string name="album_pattern">已检查的 %2$d 首中有 %1$d 首在约 %3$s kHz 处截止。相同的边界说明与专辑制作方式有关：有损音源或母带处理。</string>
     <string name="sort_title">标题</string>
     <string name="sort_artist">艺术家</string>
     <string name="sort_length">时长</string>
@@ -178,6 +181,7 @@
     <string name="stat_peak">峰值</string>
     <string name="stat_clipping">削波</string>
     <string name="stat_samples">采样数</string>
+    <string name="stat_encoder">编码器</string>
     <string name="stat_effective_depth">有效位深</string>
     <string name="stat_none">无</string>
     <string name="stat_loudest">最响的部分</string>
@@ -534,4 +538,37 @@
     <string name="library_export_csv">导出为 CSV</string>
     <string name="library_export_done">CSV 已保存</string>
     <string name="library_export_failed">无法保存 CSV</string>
+    <string name="measure_loudness">响度详情</string>
+    <string name="measure_range">响度范围</string>
+    <string name="measure_momentary">最大瞬时响度</string>
+    <string name="measure_short_term">最大短期响度</string>
+    <string name="measure_plr">峰值响度比</string>
+    <string name="measure_gain">建议增益</string>
+    <string name="measure_gain_note">ReplayGain 至 −18 LUFS</string>
+    <string name="measure_at">位于 %1$s</string>
+    <string name="measure_true_peak">真峰值</string>
+    <string name="measure_peak_at">采样峰值位置</string>
+    <string name="measure_overs">采样间过载</string>
+    <string name="measure_clip_runs">削波段数</string>
+    <string name="measure_side_mid">侧/中比</string>
+    <string name="measure_side_mid_highs">10 kHz 以上侧/中比</string>
+    <string name="measure_out_of_phase">反相时长</string>
+    <string name="measure_silence">静音</string>
+    <string name="measure_silence_start">开头</string>
+    <string name="measure_silence_end">结尾</string>
+    <string name="measure_gaps">中间空白</string>
+    <string name="measure_gaps_total">空白总时长</string>
+    <string name="stereo_note_fake">两个声道信号相同：假立体声。</string>
+    <string name="measure_spectrum">频谱</string>
+    <string name="measure_average">平均</string>
+    <string name="measure_tone">音调平衡</string>
+    <string name="measure_mastering">母带评分</string>
+    <string name="measure_dynamics">动态</string>
+    <string name="measure_headroom">余量</string>
+    <string name="measure_clipping">削波</string>
+    <string name="measure_mastering_note">依据 DR、真峰值和削波计算，不评价音乐本身。</string>
+    <string name="measure_music">速度与调性</string>
+    <string name="measure_key">调性</string>
+    <string name="measure_major">大调</string>
+    <string name="measure_minor">小调</string>
 </resources>

@@ -73,6 +73,8 @@
     <string name="lib_ffmpeg_note">Reads and decodes every audio file Specty analyses. It includes the FFmpeg libraries (libavcodec, libavformat, libavutil and others), also under the LGPL. The source is available from the link above.</string>
     <string name="lib_mornye_summary">Hi-Res checks for upsampling and for the noise floor of 16-bit audio, from the Mornye music app.</string>
     <string name="lib_mornye_note">Specty\'s sample-and-hold, interpolation and 16-bit noise floor checks are Kotlin ports of Mornye\'s Hi-Res evidence code, used under the LGPL and combined with Specty under the GPL. Thank you to its authors. The source is available from the link above.</string>
+    <string name="lib_mochy_summary">Loudness, peak, stereo and silence measurements and the tempo and key listener, from the Mochy Music app.</string>
+    <string name="lib_mochy_note">Specty includes Kotlin code and the beat network weights from Mochy Music, changed to fit Specty, under the GPL. Thank you to its authors. The source is available from the link above.</string>
 
     <string name="library_choose_folder">Choose folder</string>
 
@@ -100,6 +102,7 @@
         <item quantity="other">%1$d artists</item>
     </plurals>
     <string name="album_various">Various artists</string>
+    <string name="album_pattern">%1$d of %2$d checked tracks stop near %3$s kHz. A shared edge points at how this album was made: one lossy source, or its mastering.</string>
     <string name="sort_title">Title</string>
     <string name="sort_artist">Artist</string>
     <string name="sort_length">Length</string>
@@ -187,6 +190,7 @@
     <string name="stat_lufs" translatable="false">LUFS</string>
     <string name="stat_clipping">Clipping</string>
     <string name="stat_samples">Samples</string>
+    <string name="stat_encoder">Encoder</string>
     <string name="stat_effective_depth">Effective Depth</string>
     <string name="stat_none">None</string>
     <string name="stat_loudest">Loudest part</string>
@@ -554,4 +558,37 @@
     <string name="library_export_csv">Export as CSV</string>
     <string name="library_export_done">CSV saved</string>
     <string name="library_export_failed">Could not save the CSV</string>
+    <string name="measure_loudness">Loudness detail</string>
+    <string name="measure_range">Loudness range</string>
+    <string name="measure_momentary">Max momentary</string>
+    <string name="measure_short_term">Max short-term</string>
+    <string name="measure_plr">Peak to loudness</string>
+    <string name="measure_gain">Suggested gain</string>
+    <string name="measure_gain_note">ReplayGain to −18 LUFS</string>
+    <string name="measure_at">at %1$s</string>
+    <string name="measure_true_peak">True peak</string>
+    <string name="measure_peak_at">Sample peak at</string>
+    <string name="measure_overs">Inter-sample overs</string>
+    <string name="measure_clip_runs">Clipped stretches</string>
+    <string name="measure_side_mid">Side to mid</string>
+    <string name="measure_side_mid_highs">Side to mid above 10 kHz</string>
+    <string name="measure_out_of_phase">Out of phase</string>
+    <string name="measure_silence">Silence</string>
+    <string name="measure_silence_start">At the start</string>
+    <string name="measure_silence_end">At the end</string>
+    <string name="measure_gaps">Gaps inside</string>
+    <string name="measure_gaps_total">Gap time</string>
+    <string name="stereo_note_fake">Both channels carry the same signal: fake stereo.</string>
+    <string name="measure_spectrum">Spectrum</string>
+    <string name="measure_average">Average</string>
+    <string name="measure_tone">Tonal balance</string>
+    <string name="measure_mastering">Mastering score</string>
+    <string name="measure_dynamics">Dynamics</string>
+    <string name="measure_headroom">Headroom</string>
+    <string name="measure_clipping">Clipping</string>
+    <string name="measure_mastering_note">From the DR, the true peak and the clipping. It does not judge the music.</string>
+    <string name="measure_music">Tempo and key</string>
+    <string name="measure_key">Key</string>
+    <string name="measure_major">major</string>
+    <string name="measure_minor">minor</string>
 </resources>
