@@ -84,7 +84,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Radar
-import androidx.compose.material.icons.rounded.Label
+import androidx.compose.material.icons.automirrored.rounded.Label
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
@@ -382,7 +382,7 @@ fun SettingsScreen(
                     Reveal(2) {
                         SettingGroup(stringResource(R.string.settings_navigation)) {
                             NavPreview(navLabels, groupCorners(0, 2))
-                            SettingBlock(stringResource(R.string.settings_tab_titles), icon = Icons.Rounded.Label, corners = groupCorners(1, 2)) {
+                            SettingBlock(stringResource(R.string.settings_tab_titles), icon = Icons.AutoMirrored.Rounded.Label, corners = groupCorners(1, 2)) {
                                 ChoiceTiles(
                                     com.rotatsulabs.specty.ui.design.components.NavLabels.entries, navLabels, onNavLabels,
                                     { stringResource(when (it) { com.rotatsulabs.specty.ui.design.components.NavLabels.Always -> R.string.tab_titles_always; com.rotatsulabs.specty.ui.design.components.NavLabels.ActiveOnly -> R.string.tab_titles_active; com.rotatsulabs.specty.ui.design.components.NavLabels.Never -> R.string.tab_titles_never }) },
@@ -582,6 +582,8 @@ fun SettingsScreen(
 }
 
 /** Drags between off and three minutes; the value is only saved once the finger lifts. */
+// The state-based Slider that replaces this one is still settling in the material3 beta this app is on.
+@Suppress("DEPRECATION")
 @Composable
 private fun SkipShortSlider(seconds: Int, onChange: (Int) -> Unit) {
     var value by remember(seconds) { mutableFloatStateOf(seconds.toFloat()) }
@@ -718,7 +720,7 @@ private val SETTING_HITS = listOf(
     SettingHit(R.string.settings_show_result, R.string.settings_show_result_desc, Section.Appearance, Icons.Rounded.Verified),
     SettingHit(R.string.settings_show_format, R.string.settings_show_format_desc, Section.Appearance, Icons.Rounded.AudioFile),
     SettingHit(R.string.settings_show_folder, R.string.settings_show_folder_desc, Section.Appearance, Icons.Rounded.FolderOpen),
-    SettingHit(R.string.settings_tab_titles, R.string.settings_tab_titles_desc, Section.Appearance, Icons.Rounded.Label),
+    SettingHit(R.string.settings_tab_titles, R.string.settings_tab_titles_desc, Section.Appearance, Icons.AutoMirrored.Rounded.Label),
     SettingHit(R.string.settings_preset, R.string.settings_preset_desc, Section.Spectrogram, Icons.Rounded.GraphicEq),
     SettingHit(R.string.settings_window_size, R.string.settings_window_size_desc, Section.Spectrogram, Icons.Rounded.Straighten),
     SettingHit(R.string.settings_window_fn, null, Section.Spectrogram, Icons.Rounded.Functions),

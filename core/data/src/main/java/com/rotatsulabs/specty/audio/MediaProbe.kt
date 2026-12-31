@@ -54,7 +54,7 @@ object MediaProbe {
         if (media == null) {
             Trace.w("Probe") {
                 "FFprobe gave no media information: returnCode=${session.getReturnCode()} " +
-                    "failTrace=${session.getFailStackTrace()}\nOutput:\n${session.getOutput()?.takeLast(4000)}"
+                    "failTrace=${session.getFailStackTrace()}\nOutput:\n${session.getOutput().takeLast(4000)}"
             }
             throw AnalysisFailure(Failure(FailKey.NOT_AUDIO))
         }

@@ -649,7 +649,7 @@ internal fun Modifier.pressWatch(onPressed: (Boolean) -> Unit): Modifier = point
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         onPressed(true)
         try {
-            while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) Unit
+            while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) { }
         } finally {
             onPressed(false)
         }

@@ -78,7 +78,7 @@ object AudioDecoder {
                     } else {
                         Trace.w("FFmpeg") {
                             "Failed: returnCode=${finished.getReturnCode()} state=${finished.getState()} " +
-                                "failTrace=${finished.getFailStackTrace()}\nOutput:\n${finished.getOutput()?.takeLast(6000)}"
+                                "failTrace=${finished.getFailStackTrace()}\nOutput:\n${finished.getOutput().takeLast(6000)}"
                         }
                         val detail = finished.getFailStackTrace() ?: finished.getOutput().takeLast(300)
                         continuation.resumeWithException(AnalysisFailure(Failure(FailKey.DECODE_FAILED, detail)))

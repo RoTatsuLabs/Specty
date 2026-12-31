@@ -19,7 +19,7 @@ class MorphShape(private val from: ShapeSpec, private val to: ShapeSpec, private
         // Morph reuses mutable arrays, so each rendering thread gets its own instance. The Path stays local:
         // Outline.Generic retains it after this call and must not observe a later mutation.
         val path = Path()
-        morph.get().cubics(progress, size.width, size.height).into(path)
+        morph.get()!!.cubics(progress, size.width, size.height).into(path)
         return Outline.Generic(path)
     }
 }
