@@ -8,6 +8,7 @@ enum class LicenseKind(val title: String, val spdx: String, val asset: String, v
     Apache2("Apache License 2.0", "Apache-2.0", "licenses/Apache-2.0.txt", "https://www.apache.org/licenses/LICENSE-2.0"),
     Lgpl3("GNU Lesser General Public License v3.0", "LGPL-3.0", "licenses/LGPL-3.0.txt", "https://www.gnu.org/licenses/lgpl-3.0.html"),
     Gpl3("GNU General Public License v3.0", "GPL-3.0", "licenses/GPL-3.0.txt", "https://www.gnu.org/licenses/gpl-3.0.html"),
+    Mit("MIT License", "MIT", "licenses/MIT.txt", "https://opensource.org/license/mit"),
 }
 
 data class Library(
@@ -56,6 +57,12 @@ object OpenSource {
             "https://github.com/realidkroo/Mochy-Music",
             R.string.lib_mochy_summary,
             R.string.lib_mochy_note,
+        ),
+        Library(
+            "MaterialGlass", "Rikin Marfatia", null, LicenseKind.Mit,
+            "https://github.com/Rahkeen/MaterialGlass",
+            R.string.lib_materialglass_summary,
+            R.string.lib_materialglass_note,
         ),
     )
 }

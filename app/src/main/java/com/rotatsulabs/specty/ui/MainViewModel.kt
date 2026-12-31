@@ -130,6 +130,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             pureBlack = prefs.getBoolean(KEY_BLACK, false),
             seed = SeedPalette.entries.getOrElse(prefs.getInt(KEY_SEED, 0)) { SeedPalette.Violet },
             reduceMotion = prefs.getBoolean(KEY_REDUCE, false),
+            fluid = prefs.getBoolean(KEY_FLUID, false),
         ),
     )
     val appearance: StateFlow<Appearance> = _appearance.asStateFlow()
@@ -147,6 +148,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setSeed(seed: SeedPalette) {
         _appearance.value = _appearance.value.copy(seed = seed)
         prefs.edit().putInt(KEY_SEED, seed.ordinal).apply()
+    }
+
+    fun setFluid(enabled: Boolean) {
+        _appearance.value = _appearance.value.copy(fluid = enabled)
+        prefs.edit().putBoolean(KEY_FLUID, enabled).apply()
     }
 
     fun setReduceMotion(enabled: Boolean) {
@@ -520,6 +526,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         const val KEY_BLACK = "pure_black"
         const val KEY_SEED = "seed_palette"
         const val KEY_REDUCE = "reduce_motion"
+        const val KEY_FLUID = "fluid"
         const val KEY_DENSITY = "row_density"
         const val KEY_COVER_SHAPE = "cover_shape"
         const val KEY_SHOW_RESULT = "row_show_result"

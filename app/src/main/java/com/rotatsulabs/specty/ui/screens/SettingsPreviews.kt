@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,6 +59,9 @@ import com.rotatsulabs.specty.ui.spectrogram.SpectrogramPalette
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramRenderer
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramSample
 import com.rotatsulabs.specty.ui.spectyNavItems
+import com.rotatsulabs.specty.kit.FluidField
+import com.rotatsulabs.specty.kit.LocalFluid
+import com.rotatsulabs.specty.kit.LocalFluidField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -132,12 +136,31 @@ internal fun ListPreview(style: RowStyle, tracks: List<Track>, corners: Corners)
 /** The real floating bar, so it can be held, swiped and tapped here exactly as in the library. */
 @Composable
 internal fun NavPreview(labels: NavLabels, corners: Corners) {
-    var selected by remember { mutableIntStateOf(0) }
+    var tab by remember { mutableIntStateOf(0) }
+    var searching by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val items = spectyNavItems()
+    val fluid = LocalFluid.current
+    // Its own field: the real bar under Settings is not a neighbour of this one.
+    val field = remember { FluidField() }
     PreviewItem(corners) {
-        SpectyNavigationBar(
-            spectyNavItems(), selected, { selected = it }, Modifier.fillMaxWidth().padding(8.dp),
-            separated = 1, labels = labels, embedded = true,
-        )
+        CompositionLocalProvider(LocalFluidField provides field) {
+            SpectyNavigationBar(
+                // Search is the last item. It opens into its field as in the library, only with nothing to search.
+                items, if (searching) items.lastIndex else tab,
+                {
+                    searching = it == items.lastIndex
+                    if (!searching) {
+                        tab = it
+                        query = ""
+                    }
+                },
+                Modifier.fillMaxWidth().padding(8.dp),
+                separated = 1, searching = searching, query = query, onQuery = { query = it },
+                placeholder = stringResource(R.string.library_search), backTo = tab,
+                labels = labels, embedded = true, fluid = fluid,
+            )
+        }
     }
 }
 

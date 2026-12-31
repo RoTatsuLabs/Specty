@@ -67,7 +67,8 @@ import androidx.compose.ui.window.PopupProperties
  * the width first and the height easing after, and folds back into the control when dismissed. These are timed curves,
  * not springs, so the edge never passes its final size. Put it in the same box as the control, and hide the control while
  * [onCover] says so, so only one of the two is ever seen. With [leaving], dismissing drops it at once: the menu lives in
- * its own window and would otherwise fold back on top of the screen being opened.
+ * its own window and would otherwise fold back on top of the screen being opened. Under [LocalFluid] it drips out
+ * of the control instead, see [DropMenu].
  */
 @Composable
 fun Menu(
@@ -79,6 +80,10 @@ fun Menu(
     leaving: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (fluidSupported && LocalFluid.current) {
+        DropMenu(expanded, onDismiss, modifier, width, leaving, content)
+        return
+    }
     val reveal = remember { Animatable(0f) }
     var showing by remember { mutableStateOf(false) }
     var closing by remember { mutableStateOf(false) }

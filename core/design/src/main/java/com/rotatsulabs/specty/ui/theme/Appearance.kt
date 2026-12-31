@@ -19,6 +19,8 @@ data class Appearance(
     val seed: SeedPalette = SeedPalette.Violet,
     /** Fewer slides, and no stretch in the nav bar. */
     val reduceMotion: Boolean = false,
+    /** Controls that split, merge and drip. Only offered where the shader runs. */
+    val fluid: Boolean = false,
 )
 
 /** Height of the floating nav bar, so a tab's lists can end clear of it while still scrolling behind it. */

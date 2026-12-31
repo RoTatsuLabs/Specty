@@ -17,6 +17,7 @@ TL;DR: A rebuilt Material 3 Expressive interface, clearer verdicts, a stricter u
 - **Sample checks:** Specty spots upsampling by repeated or interpolated samples and by a 16-bit noise floor, with checks ported from Mornye.
 - **Open source licences:** a searchable page of every library, opened from About.
 - **Languages:** Spanish, Brazilian Portuguese, Russian, Japanese and Traditional Chinese.
+- **Fluid:** an optional look where buttons, the nav bar and the analysis dock stretch and merge, menus drip out of their buttons, and a cover shrinks into a drop on its way to a page (Android 13 and later).
 - **New settings:** Tab titles for the navigation bar and Reduce motion.
 
 ### Changes

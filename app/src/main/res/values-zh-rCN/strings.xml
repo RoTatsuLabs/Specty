@@ -71,6 +71,8 @@
     <string name="lib_mornye_note">Specty 的采样保持、插值和 16 位噪声底检测，是 Mornye Hi-Res 证据代码的 Kotlin 移植版，依据 LGPL 使用，并依据 GPL 与 Specty 合并。感谢其作者。源代码可通过上方链接获取。</string>
     <string name="lib_mochy_summary">响度、峰值、立体声和静音测量以及速度与调性识别，来自 Mochy Music 应用。</string>
     <string name="lib_mochy_note">Specty 包含来自 Mochy Music 的 Kotlin 代码和节拍网络权重，已针对 Specty 修改，遵循 GPL。感谢其作者。源代码见上方链接。</string>
+    <string name="lib_materialglass_summary">Jetpack Compose 的玻璃组件</string>
+    <string name="lib_materialglass_note">流体动效改编自该项目。版权所有 © 2026 Rikin Marfatia。</string>
 
     <string name="library_choose_folder">选择文件夹</string>
 
@@ -435,6 +437,8 @@
     <string name="settings_skip_seconds">%1$d 秒</string>
     <string name="settings_reduce_motion">减少动效</string>
     <string name="settings_reduce_motion_desc">减少滑动，导航栏不再拉伸。</string>
+    <string name="settings_fluid">流体</string>
+    <string name="settings_fluid_desc">按钮、导航栏和分析栏像流体一样拉伸融合，菜单从按钮中滴落展开。</string>
     <string name="settings_haptics">振动</string>
     <string name="settings_haptics_desc">在标签页间滑动或选择内容时轻触反馈。</string>
     <string name="settings_preview_title">示例曲目</string>

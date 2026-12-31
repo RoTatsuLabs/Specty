@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
             val localized = remember(revision, base) { if (inPlace) AppLanguage.localized(base) else base }
             val config = if (inPlace) localized.resources.configuration else LocalConfiguration.current
             LaunchedEffect(config.locales.toLanguageTags(), revision) { AppLanguage.lift() }
+            val fluidField = remember { com.rotatsulabs.specty.kit.FluidField() }
             val shown by animateFloatAsState(if (AppLanguage.veil) 0f else 1f, tween(200), label = "languageVeil")
             CompositionLocalProvider(
                 LocalContext provides localized,
@@ -100,6 +101,8 @@ class MainActivity : ComponentActivity() {
                 LocalThemeReveal provides reveal,
                 com.rotatsulabs.specty.ui.theme.LocalReducedMotion provides appearance.reduceMotion,
                 com.rotatsulabs.specty.ui.LocalRowStyle provides rowStyle,
+                com.rotatsulabs.specty.kit.LocalFluid provides (appearance.fluid && !appearance.reduceMotion),
+                com.rotatsulabs.specty.kit.LocalFluidField provides fluidField,
                 LocalHapticFeedback provides if (haptics) feedback else NoHaptics,
             ) {
                 ThemeRevealHost(reveal) {

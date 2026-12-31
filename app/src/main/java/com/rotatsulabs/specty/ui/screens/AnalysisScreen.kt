@@ -2,6 +2,7 @@ package com.rotatsulabs.specty.ui.screens
 
 import com.rotatsulabs.specty.ui.design.components.barCorners
 import com.rotatsulabs.specty.ui.design.components.HeaderAction
+import com.rotatsulabs.specty.ui.design.components.HeaderPair
 import com.rotatsulabs.specty.ui.components.isExplicit
 import com.rotatsulabs.specty.ui.components.withoutExplicitMark
 import com.rotatsulabs.specty.ui.design.SpectyShapes
@@ -94,8 +95,10 @@ fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, modifier: Modifier 
                 onBack = onBack,
                 actions = {
                     if (state is AnalysisState.Done) {
-                        HeaderAction(Icons.AutoMirrored.Rounded.CompareArrows, stringResource(R.string.compare_title), onCompare, corners = barCorners(0, 2))
-                        HeaderAction(Icons.Rounded.IosShare, stringResource(R.string.analysis_export), onExport, corners = barCorners(1, 2))
+                        HeaderPair(
+                            first = { HeaderAction(Icons.AutoMirrored.Rounded.CompareArrows, stringResource(R.string.compare_title), onCompare, corners = barCorners(0, 2)) },
+                            second = { HeaderAction(Icons.Rounded.IosShare, stringResource(R.string.analysis_export), onExport, corners = barCorners(1, 2)) },
+                        )
                     }
                 },
             )

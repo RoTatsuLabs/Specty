@@ -71,6 +71,8 @@
     <string name="lib_mornye_note">Pemeriksaan sample-and-hold, interpolasi, dan lantai derau 16-bit di Specty adalah port Kotlin dari kode bukti Hi-Res Mornye, dipakai di bawah LGPL dan digabungkan dengan Specty di bawah GPL. Terima kasih kepada para penulisnya. Kode sumbernya tersedia di tautan di atas.</string>
     <string name="lib_mochy_summary">Pengukuran loudness, peak, stereo, dan hening serta pendeteksi tempo dan nada dasar, dari aplikasi Mochy Music.</string>
     <string name="lib_mochy_note">Specty memuat kode Kotlin dan bobot jaringan beat dari Mochy Music, diubah agar cocok dengan Specty, di bawah GPL. Terima kasih kepada para penulisnya. Kode sumbernya tersedia di tautan di atas.</string>
+    <string name="lib_materialglass_summary">Komponen kaca untuk Jetpack Compose</string>
+    <string name="lib_materialglass_note">Gerakan fluidnya diadaptasi dari proyek ini. Hak cipta © 2026 Rikin Marfatia.</string>
 
     <string name="library_choose_folder">Pilih folder</string>
 
@@ -435,6 +437,8 @@
     <string name="settings_skip_seconds">%1$d dtk</string>
     <string name="settings_reduce_motion">Kurangi gerakan</string>
     <string name="settings_reduce_motion_desc">Lebih sedikit geseran, dan bilah navigasi tidak lagi melar.</string>
+    <string name="settings_fluid">Fluid</string>
+    <string name="settings_fluid_desc">Tombol, navbar, dan dock analisis meregang dan menyatu seperti fluida, dan menu menetes dari tombolnya.</string>
     <string name="settings_haptics">Getaran</string>
     <string name="settings_haptics_desc">Ketukan ringan saat menggeser antar tab atau memilih sesuatu.</string>
     <string name="settings_preview_title">Lagu contoh</string>

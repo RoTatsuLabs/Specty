@@ -269,7 +269,7 @@ To add a language:
 - [FFmpegKitNext](https://github.com/arthenica/ffmpeg-kit-next) (LGPL v3.0) decodes audio through FFmpeg. Specty uses the build from [RoTatsuLabs/ffmpeg-kit-next](https://github.com/RoTatsuLabs/ffmpeg-kit-next).
 - [Mornye](https://github.com/mornyeapp/Mornye) (LGPL v3.0) is the source of the Hi-Res evidence checks that Specty ports to Kotlin.
 - [Mochy Music](https://github.com/realidkroo/Mochy-Music) (GPL v3.0) is the source of the loudness, peak, stereo and silence measurements, and of the tempo and key listener with its beat network weights, ported and changed for Specty.
-- [MaterialGlass](https://github.com/Rahkeen/MaterialGlass) (MIT, Copyright © 2026 Rikin Marfatia) is the source of the fluid glass shader, adapted for Specty.
+- [MaterialGlass](https://github.com/Rahkeen/MaterialGlass) (MIT, Copyright © 2026 Rikin Marfatia) is the source of the fluid motion, adapted for Specty.
 - [TrueLossless](https://github.com/0n4sh0/truelossless) (MIT) was studied as a reference for spectral cutoff and bit-depth checks. Specty does not use its code.
 
 The About page in Specty lists every bundled library with its licence.

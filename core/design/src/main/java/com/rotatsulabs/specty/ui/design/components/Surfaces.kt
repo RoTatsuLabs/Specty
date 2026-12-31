@@ -58,7 +58,7 @@ fun MorphSurface(
     val container = if (animateColor) animateTone(color) else color
     Surface(modifier.graphicsLayer { val k = 1f - 0.04f * press; scaleX = k; scaleY = k }, shape = shape, color = container, contentColor = contentColor, border = border, shadowElevation = shadowElevation) {
         val click = if (onClick != null) {
-            Modifier.combinedClickable(interactionSource = source, indication = androidx.compose.material3.ripple(), enabled = enabled, role = role, onClick = onClick, onLongClick = onLongClick)
+            Modifier.combinedClickable(interactionSource = source, indication = null, enabled = enabled, role = role, onClick = onClick, onLongClick = onLongClick)
         } else {
             Modifier
         }

@@ -71,11 +71,15 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import com.rotatsulabs.specty.kit.FluidPiece
+import com.rotatsulabs.specty.kit.fluid
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.rotatsulabs.specty.ui.design.Spacing
 import com.rotatsulabs.specty.ui.design.animateTone
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -109,6 +113,19 @@ private val PillHeight = 64.dp
 private val SearchCorner = 22.dp
 private val StackedSlot = 84.dp
 
+// Motion after MaterialGlass (https://github.com/Rahkeen/MaterialGlass), MIT License.
+// Slower than MaterialGlass's own 700, so that the move can be seen.
+private val LeadSpring = spring<Float>(dampingRatio = 0.75f, stiffness = 160f)
+private val GrowSpring = spring<Float>(dampingRatio = 0.8f, stiffness = 200f)
+private val ShoveSpring = spring<Float>(dampingRatio = 0.45f, stiffness = 60f)
+private val TravelMerge = 60.dp
+private val PressReach = 28.dp
+private val PressedCorner = 16.dp
+private const val PressReleaseAt = 0.75f
+private const val SearchGrowth = 0.12f
+/** The main pill is several buttons wide, so it swells less for its size. */
+private const val MainGrowth = 0.04f
+
 private fun smoothstep(x: Float): Float {
     val t = x.coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
@@ -141,6 +158,8 @@ fun SpectyNavigationBar(
     embedded: Boolean = false,
     /** While pages are moving, where they are between destinations, so the highlight travels with them; else null. */
     follow: () -> Float? = { null },
+    /** The two pills and the highlight move as fluid. */
+    fluid: Boolean = false,
 ) {
     val split = items.size - separated
     val reduced = com.rotatsulabs.specty.ui.theme.LocalReducedMotion.current
@@ -182,7 +201,23 @@ fun SpectyNavigationBar(
         }
     }
     // 0 while the bar shows destinations, 1 once search has filled the row.
-    val open by animateFloatAsState(if (searching) 1f else 0f, spring(dampingRatio = 0.82f, stiffness = 380f), label = "navSearch")
+    // As fluid, the pills run past where they are going and settle back.
+    val bouncy = fluid && !reduced
+    val open by animateFloatAsState(
+        if (searching) 1f else 0f,
+        if (bouncy) spring(dampingRatio = 0.6f, stiffness = 220f) else spring(dampingRatio = 0.82f, stiffness = 380f),
+        label = "navSearch",
+    )
+    // Where the layout put the pills, for the fluid behind them: left of the first, then both widths.
+    var placed by remember { mutableStateOf(Triple(0, 0, 0)) }
+    var mainPressed by remember { mutableStateOf(false) }
+    var searchPressed by remember { mutableStateOf(false) }
+    val mainPress = rememberPressSquish(bouncy && mainPressed)
+    val searchPress = rememberPressSquish(bouncy && searchPressed && !searching)
+    val mainColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    val searchColor = androidx.compose.ui.graphics.lerp(
+        MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh, open.coerceIn(0f, 1f),
+    )
 
     val following by rememberUpdatedState(follow)
     LaunchedEffect(Unit) {
@@ -203,8 +238,11 @@ fun SpectyNavigationBar(
     LaunchedEffect(selected, dragging, settleTo) {
         if (!dragging && settleTo == null && slot.targetValue != selected.toFloat()) {
             // Back from search the highlight is simply there; travelling in from the search button only delays it.
-            if (slot.targetValue >= split && selected < split) slot.snapTo(selected.toFloat())
-            else slot.animateTo(selected.toFloat(), tween(400, easing = FluidEasing))
+            if (slot.targetValue >= split && selected < split) {
+                slot.snapTo(selected.toFloat())
+            } else {
+                slot.animateTo(selected.toFloat(), if (bouncy) LeadSpring else tween(400, easing = FluidEasing))
+            }
         }
     }
     LaunchedEffect(dragging) {
@@ -220,13 +258,14 @@ fun SpectyNavigationBar(
         } else {
             launch { wall.animateTo(0f, tween(200, easing = SettleEasing)) }
             settleTo?.let { target ->
-                slot.animateTo(target.toFloat(), spring(dampingRatio = 0.8f, stiffness = 520f))
+                slot.animateTo(target.toFloat(), if (bouncy) LeadSpring else spring(dampingRatio = 0.8f, stiffness = 520f))
                 settleTo = null
             }
         }
     }
 
     val indicatorColor = MaterialTheme.colorScheme.primary
+    val coveredColor = MaterialTheme.colorScheme.onPrimary
     val onIndicator = MaterialTheme.colorScheme.onPrimary
     val geo = remember { FloatArray(4) }
     // Draws the highlight in a pill's own coordinates. Every pill draws it and clips to itself, so it slips from one to the next.
@@ -261,7 +300,8 @@ fun SpectyNavigationBar(
                     val pad = 2.dp.toPx() * mag
                     drawRoundRect(Color.Black.copy(alpha = 0.09f * mag * fade), Offset(left - pad, cy - h / 2f - pad), Size(w + pad * 2f, h + pad * 2f), CornerRadius(minOf(w, h) / 2f + pad))
                 }
-                drawRoundRect(indicatorColor.copy(alpha = indicatorColor.alpha * fade), Offset(left, cy - h / 2f), Size(w, h), radius)
+                val colour = indicatorColor.copy(alpha = indicatorColor.alpha * fade)
+                drawRoundRect(colour, Offset(left, cy - h / 2f), Size(w, h), radius)
                 if (mag > 0.005f) {
                     drawRoundRect(onIndicator.copy(alpha = 0.14f * mag * fade), Offset(left, cy - h / 2f), Size(w, h), radius, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
                 }
@@ -398,20 +438,63 @@ fun SpectyNavigationBar(
     ) {
         // One layout for both states: the search pill is a circle at rest and stretches across the row as it opens,
         // while the main pill shrinks into a single button. Nothing is swapped; the same two pills move.
-        MorphRow(open, Modifier.fillMaxWidth()) {
+        MorphRow(
+            open,
+            Modifier.fillMaxWidth().fluid(fluid) {
+                // The pills reach for each other while they travel, the bar is pulled or one of them is pressed.
+                val p = open.coerceIn(0f, 1f)
+                val pressed = maxOf(mainPress.grow.value, searchPress.grow.value).coerceIn(0f, 1f)
+                val reach = (4f * p * (1f - p) * TravelMerge.toPx() + abs(wall.value) * 24.dp.toPx() + pressed * PressReach.toPx())
+                    .coerceAtMost(TravelMerge.toPx())
+                val (x, mainWidth, searchWidth) = placed
+                val h = size.height
+                val pull = wall.value
+                val resting = open < 0.01f
+                // The same stretch and nudge the pills' own layers apply.
+                val stretched = if (resting) abs(pull) * 22.dp.toPx() else 0f
+                val squash = if (resting) 1f - abs(pull) * 0.045f else 1f
+                val mainShift = if (resting) pull * 6.dp.toPx() else 0f
+                val mainLeft = x + mainShift - if (pull < 0f) stretched else 0f
+                val main = Rect(Offset(mainLeft, h * (1f - squash) / 2f), Size(mainWidth + stretched, h * squash))
+                val searchShift = if (open > 0.01f) 0f else if (pull > 0f) pull * 28.dp.toPx() else pull * 2.1.dp.toPx()
+                val searchLeft = x + mainWidth + Spacing.Sm.toPx() + searchShift
+                val search = Rect(Offset(searchLeft, 0f), Size(searchWidth.toFloat(), h))
+                val restCorner = androidx.compose.ui.unit.lerp(SearchCorner, PillHeight / 2, open.coerceIn(0f, 1f)).toPx()
+                val mainScale = scaleOf(mainPress, MainGrowth)
+                val searchScale = scaleOf(searchPress, SearchGrowth)
+                // Each pill gives up the room the other one grows into.
+                val mainGive = searchPress.shove.value * search.width * SearchGrowth / 2f
+                val searchGive = mainPress.shove.value * main.width * MainGrowth / 2f
+                val grownMain = main.scaled(mainScale).let { Rect(it.left, it.top, it.right - mainGive, it.bottom) }
+                val grownSearch = search.scaled(searchScale).let { Rect(it.left + searchGive, it.top, it.right, it.bottom) }
+                listOf(
+                    FluidPiece(grownMain, grownMain.height / 2f, mainColor, reach),
+                    FluidPiece(grownSearch, pressedCorner(restCorner, searchPress) * searchScale, searchColor, reach),
+                )
+            },
+            overshoot = if (bouncy) 0.05f else 0f,
+            onPlaced = { x, mainWidth, searchWidth -> placed = Triple(x, mainWidth, searchWidth) },
+        ) {
             NavPill(
-                modifier = Modifier.graphicsLayer {
+                modifier = Modifier.pressWatch { mainPressed = it }.graphicsLayer {
                     // Pulled past an end, the whole bar, icons and all, stretches that way from the opposite edge.
                     val pull = wall.value
+                    val scale = scaleOf(mainPress, MainGrowth)
+                    // Narrowed by the search button's press, from the side that faces it.
+                    val give = if (size.width > 0f) searchPress.shove.value * size.height * SearchGrowth / 2f else 0f
+                    scaleX = scale - if (size.width > 0f) give / size.width else 0f
+                    scaleY = scale
+                    translationX = -give / 2f
                     if (size.width > 0f && pull != 0f && open < 0.01f) {
                         val mag = abs(pull)
                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (pull < 0f) 1f else 0f, 0.5f)
-                        scaleX = 1f + mag * 22.dp.toPx() / size.width
-                        scaleY = 1f - mag * 0.045f
+                        scaleX = (1f + mag * 22.dp.toPx() / size.width) * scale
+                        scaleY = (1f - mag * 0.045f) * scale
                         translationX = pull * 6.dp.toPx()
                     }
                 },
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color = if (fluid) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest,
+                elevation = if (fluid) 0.dp else 6.dp,
                 indicator = drawIndicator, stretch = { wall.value },
             ) {
                 Box(Modifier.fillMaxHeight().clip(CircleShape), contentAlignment = Alignment.Center) {
@@ -430,6 +513,7 @@ fun SpectyNavigationBar(
                                 modifier = (if (labels == NavLabels.Always) Modifier.weight(1f, fill = false).width(StackedSlot) else Modifier)
                                     .onGloballyPositioned { if (abs(wall.value) < 0.002f) rects[i] = it.boundsInRoot() },
                                 stacked = labels == NavLabels.Always,
+                                coveredColor = coveredColor,
                             )
                         }
                     }
@@ -441,13 +525,23 @@ fun SpectyNavigationBar(
                 }
             }
             NavPill(
-                modifier = Modifier.graphicsLayer {
+                modifier = Modifier.pressWatch { searchPressed = it }.graphicsLayer {
+                    val scale = scaleOf(searchPress, SearchGrowth)
+                    val give = mainPress.shove.value * (placed.second * MainGrowth) / 2f
+                    scaleX = scale - if (size.width > 0f) give / size.width else 0f
+                    scaleY = scale
                     // The search button is carried along as the bar stretches toward it.
                     val pull = wall.value
-                    translationX = if (open > 0.01f) 0f else if (pull > 0f) pull * (22.dp.toPx() + 6.dp.toPx()) else pull * 6.dp.toPx() * 0.35f
+                    translationX = give / 2f +
+                        if (open > 0.01f) 0f else if (pull > 0f) pull * (22.dp.toPx() + 6.dp.toPx()) else pull * 6.dp.toPx() * 0.35f
                 },
                 // At rest search is a squircle button in the accent; opening, it relaxes into the pill the field lives in.
-                color = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh, open.coerceIn(0f, 1f)),
+                color = if (fluid) {
+                    Color.Transparent
+                } else {
+                    androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainerHigh, open.coerceIn(0f, 1f))
+                },
+                elevation = if (fluid) 0.dp else 6.dp,
                 shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(SearchCorner, PillHeight / 2, open.coerceIn(0f, 1f))),
                 indicator = drawIndicator, stretch = { wall.value },
             ) {
@@ -459,6 +553,7 @@ fun SpectyNavigationBar(
                                 coverage = { smoothstep(1f - (abs(slot.value - i) / 0.65f).coerceIn(0f, 1f)) }, magnify = { magnify.value },
                                 modifier = Modifier.onGloballyPositioned { if (abs(wall.value) < 0.002f) rects[i] = it.boundsInRoot() },
                                 restColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                coveredColor = coveredColor,
                             )
                         }
                     }
@@ -480,14 +575,21 @@ fun SpectyNavigationBar(
  * circle at progress 0. At 1 the second fills the row and the first has become a circle.
  */
 @Composable
-private fun MorphRow(progress: Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun MorphRow(
+    progress: Float,
+    modifier: Modifier = Modifier,
+    /** How far past open the pills may run. */
+    overshoot: Float = 0f,
+    onPlaced: (x: Int, mainWidth: Int, searchWidth: Int) -> Unit = { _, _, _ -> },
+    content: @Composable () -> Unit,
+) {
     // The main pill is measured at the width its destinations need; that width is kept while the search field opens.
     val natural = remember { IntArray(1) }
     Layout(content, modifier) { measurables, constraints ->
         val h = PillHeight.roundToPx()
         val gap = Spacing.Sm.roundToPx()
         val w = constraints.maxWidth
-        val p = progress.coerceIn(0f, 1f)
+        val p = progress.coerceIn(0f, 1f + overshoot)
         val a = if (p < 0.001f) {
             measurables[0].measure(Constraints(0, (w - h - gap).coerceAtLeast(0), h, h)).also { natural[0] = it.width }
         } else {
@@ -499,10 +601,65 @@ private fun MorphRow(progress: Float, modifier: Modifier = Modifier, content: @C
         val total = mainW + gap + searchW
         val x0 = (((w - total) / 2f) * (1f - p)).roundToInt()
         layout(w, h) {
+            onPlaced(x0, mainW, searchW)
             a.place(x0, 0)
             b.place(x0 + mainW + gap, 0)
         }
     }
+}
+
+/** A press: [grow] is the pressed piece itself, [shove] what it pushes, which follows later and bounces. */
+internal class PressSquish {
+    val grow = Animatable(0f)
+    val shove = Animatable(0f)
+}
+
+/**
+ * Follows [pressed] the way MaterialGlass does: a quick tap still gets most of the way in before it springs back.
+ */
+@Composable
+internal fun rememberPressSquish(pressed: Boolean): PressSquish {
+    val squish = remember { PressSquish() }
+    val down by rememberUpdatedState(pressed)
+    LaunchedEffect(squish) {
+        androidx.compose.runtime.snapshotFlow { down }.collectLatest { isDown ->
+            if (isDown) {
+                // In the effect's scope, so letting go does not cancel the way in.
+                this@LaunchedEffect.launch { squish.grow.animateTo(1f, GrowSpring) }
+                this@LaunchedEffect.launch { squish.shove.animateTo(1f, ShoveSpring) }
+            } else if (squish.grow.targetValue == 1f) {
+                androidx.compose.runtime.snapshotFlow { squish.grow.value }.first { it > PressReleaseAt }
+                this@LaunchedEffect.launch { squish.shove.animateTo(0f, ShoveSpring) }
+                squish.grow.animateTo(0f, GrowSpring)
+            }
+        }
+    }
+    return squish
+}
+
+private fun scaleOf(press: PressSquish, growth: Float): Float = 1f + press.grow.value.coerceAtLeast(0f) * growth
+
+/** A pressed piece tightens from its [rest] corner into a small rounded square. */
+private fun DrawScope.pressedCorner(rest: Float, press: PressSquish): Float =
+    lerp(rest, minOf(PressedCorner.toPx(), rest), press.grow.value.coerceIn(0f, 1f))
+
+/** Reports a finger resting on this element without taking the touch from it. */
+internal fun Modifier.pressWatch(onPressed: (Boolean) -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onPressed(true)
+        try {
+            while (awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }) Unit
+        } finally {
+            onPressed(false)
+        }
+    }
+}
+
+private fun Rect.scaled(by: Float): Rect {
+    val grownX = width * (by - 1f) / 2f
+    val grownY = height * (by - 1f) / 2f
+    return Rect(left - grownX, top - grownY, right + grownX, bottom + grownY)
 }
 
 /** A floating pill with its own shadow, and the selection highlight drawn inside it. */
@@ -512,6 +669,7 @@ private fun NavPill(
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
     indicator: (DrawScope.(Offset) -> Unit)? = null,
+    elevation: Dp = 6.dp,
     /** How far the pill is stretched, so its resting position is kept while it is. */
     stretch: () -> Float = { 0f },
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
@@ -519,7 +677,7 @@ private fun NavPill(
     var root by remember { mutableStateOf(Offset.Zero) }
     Box(
         modifier
-            .shadow(6.dp, shape, clip = false)
+            .shadow(elevation, shape, clip = false)
             .background(color, shape)
             .onGloballyPositioned { if (abs(stretch()) < 0.002f) root = it.positionInRoot() }
             .drawBehind { if (indicator != null) indicator(root) }
@@ -543,11 +701,12 @@ private fun NavDestination(
     stacked: Boolean = false,
     /** The icon's colour while the highlight is elsewhere. */
     restColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    /** The icon's colour with the highlight under it. */
+    coveredColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
-    val scheme = MaterialTheme.colorScheme
     val label by animateFloatAsState(if (showLabel) 1f else 0f, tween(330, easing = LabelEasing), label = "navLabel")
     // The icon takes the highlight's colour as the highlight passes under it, and swells with it while it is held.
-    val content = androidx.compose.ui.graphics.lerp(restColor, scheme.onPrimary, coverage())
+    val content = androidx.compose.ui.graphics.lerp(restColor, coveredColor, coverage())
     val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
     val icon = @Composable {
         Icon(if (active) item.selectedIcon else item.icon, contentDescription = null, tint = content, modifier = Modifier.requiredSize(24.dp))

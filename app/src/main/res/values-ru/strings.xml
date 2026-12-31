@@ -77,6 +77,8 @@
     <string name="lib_mornye_note">Проверки Specty на повтор отсчётов, интерполяцию и уровень шума 16 бит являются переносом на Kotlin кода Mornye для оценки Hi-Res. Он используется по лицензии LGPL и объединён со Specty под GPL. Спасибо его авторам. Исходный код доступен по ссылке выше.</string>
     <string name="lib_mochy_summary">Измерения громкости, пиков, стерео и тишины и определение темпа и тональности из приложения Mochy Music.</string>
     <string name="lib_mochy_note">Specty включает код Kotlin и веса сети ритма из Mochy Music, изменённые под Specty, по лицензии GPL. Спасибо авторам. Исходный код доступен по ссылке выше.</string>
+    <string name="lib_materialglass_summary">Стеклянные компоненты для Jetpack Compose</string>
+    <string name="lib_materialglass_note">Флюидная анимация адаптирована из этого проекта. Copyright © 2026 Rikin Marfatia.</string>
 
     <string name="library_choose_folder">Выбрать папку</string>
 
@@ -459,6 +461,8 @@
     <string name="settings_skip_seconds">%1$d с</string>
     <string name="settings_reduce_motion">Меньше анимации</string>
     <string name="settings_reduce_motion_desc">Меньше сдвигов, нижняя панель больше не растягивается.</string>
+    <string name="settings_fluid">Флюид</string>
+    <string name="settings_fluid_desc">Кнопки, панель навигации и панель анализа растягиваются и сливаются, как флюид, а меню стекают из своих кнопок.</string>
     <string name="settings_haptics">Вибрация</string>
     <string name="settings_haptics_desc">Лёгкий отклик при перелистывании вкладок и выборе.</string>
     <string name="settings_preview_title">Пример трека</string>

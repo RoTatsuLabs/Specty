@@ -3,6 +3,7 @@ package com.rotatsulabs.specty.ui.screens
 import android.net.Uri
 import com.rotatsulabs.specty.ui.design.components.barCorners
 import com.rotatsulabs.specty.ui.design.components.HeaderAction
+import com.rotatsulabs.specty.ui.design.components.HeaderPair
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import com.rotatsulabs.specty.ui.KitFromMaterial
 import com.rotatsulabs.specty.kit.MenuLabel
@@ -451,27 +452,29 @@ private fun Header(
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            sortButton(Corners(24.dp, 8.dp, 8.dp, 24.dp))
-            Box {
-                HeaderAction(
-                    Icons.Rounded.MoreVert, stringResource(R.string.library_more), { leaving = false; menu = true },
-                    Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, barCorners(1, 2),
-                )
-                KitFromMaterial {
-                    Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }, leaving = leaving) {
-                        MenuItem(stringResource(R.string.library_analyse), null, { menu = false; onPickFile() }, icon = Icons.Rounded.FolderOpen)
-                        if (onCheckAll != null) {
-                            MenuItem(stringResource(R.string.library_check_all), null, { menu = false; onCheckAll() }, icon = Icons.Rounded.DoneAll)
+        HeaderPair(
+            first = { sortButton(Corners(24.dp, 8.dp, 8.dp, 24.dp)) },
+            second = {
+                Box {
+                    HeaderAction(
+                        Icons.Rounded.MoreVert, stringResource(R.string.library_more), { leaving = false; menu = true },
+                        Modifier.graphicsLayer { alpha = if (covered) 0f else 1f }, barCorners(1, 2),
+                    )
+                    KitFromMaterial {
+                        Menu(expanded = menu, onDismiss = { menu = false }, onCover = { covered = it }, leaving = leaving) {
+                            MenuItem(stringResource(R.string.library_analyse), null, { menu = false; onPickFile() }, icon = Icons.Rounded.FolderOpen)
+                            if (onCheckAll != null) {
+                                MenuItem(stringResource(R.string.library_check_all), null, { menu = false; onCheckAll() }, icon = Icons.Rounded.DoneAll)
+                            }
+                            if (canRescan) {
+                                MenuItem(stringResource(R.string.library_menu_rescan), null, { menu = false; onRescan() }, icon = Icons.Rounded.Refresh)
+                            }
+                            MenuItem(stringResource(R.string.settings_title), null, { leaving = true; menu = false; onSettings() }, icon = Icons.Rounded.Settings)
                         }
-                        if (canRescan) {
-                            MenuItem(stringResource(R.string.library_menu_rescan), null, { menu = false; onRescan() }, icon = Icons.Rounded.Refresh)
-                        }
-                        MenuItem(stringResource(R.string.settings_title), null, { leaving = true; menu = false; onSettings() }, icon = Icons.Rounded.Settings)
                     }
                 }
-            }
-        }
+            },
+        )
     }
 }
 

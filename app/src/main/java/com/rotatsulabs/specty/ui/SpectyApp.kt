@@ -15,6 +15,11 @@ import com.rotatsulabs.specty.R
 import com.rotatsulabs.specty.ui.design.components.SpectyNavigationBar
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -246,99 +251,114 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
         },
     )
 
-    Box(Modifier.fillMaxSize()) {
-        Surface(Modifier.fillMaxSize().underlay(depth), color = MaterialTheme.colorScheme.surface) {
-            Box(Modifier.fillMaxSize()) {
-                val barDp = with(LocalDensity.current) { barHeightPx.toDp() }
-                // The tab content runs under the floating bar, so nothing blocks the space around the pills.
-                androidx.compose.runtime.CompositionLocalProvider(com.rotatsulabs.specty.ui.theme.LocalNavBarInset provides barDp) {
-                Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.navigationBars)) {
-                    LibraryScreen(
-                        state = library,
-                        onLoad = viewModel::loadLibrary,
-                        onOpen = openTrack,
-                        onOpenCollection = { id, bounds, cover ->
-                            // With a cover flying in, the page fades in around it instead of stretching out of the row.
-                            val first = com.rotatsulabs.specty.ui.screens.findCollection(library.tracks, id)?.items?.firstOrNull()
-                            if (first != null) pageFlight.begin(first.uri, cover)
-                            pagesRaw = (pages + id).joinToString("\n")
-                        },
-                        flight = flight,
-                        onPickFile = onPickFile,
-                        onPickFolder = onPickFolder,
-                        onOpenSettings = { settingsSection = null; showSettings = true },
-                        dockVisible = dockVisible,
-                        searching = tab == Tabs.SEARCH,
-                        pager = pager,
-                        pageFlight = pageFlight,
-                        query = query,
-                        verdicts = verdicts,
-                        keyFor = keyFor,
-                        batch = batch,
-                        onScanAll = viewModel::scanLibrary,
-                        onCompare = { a, b -> viewModel.compareTracks(a.uri, b.uri) },
-                        onCancelScan = viewModel::cancelScan,
-                        onDismissScan = viewModel::dismissScanSummary,
-                    )
-                }
-                }
-                val navItems = com.rotatsulabs.specty.ui.spectyNavItems()
-                SpectyNavigationBar(
-                    navItems, tab, { swiping = false; if (it <= Tabs.ARTISTS && it != listTab) scrollingForBar = true; tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
-                    separated = 1,
-                    searching = tab == Tabs.SEARCH,
-                    query = query,
-                    onQuery = { query = it },
-                    placeholder = stringResource(R.string.library_search),
-                    focusRequester = searchFocus,
-                    backTo = lastTab,
-                    labels = navLabels,
-                    follow = { if (swiping && tab != Tabs.SEARCH) pager.currentPage + pager.currentPageOffsetFraction else null },
-                )
-            }
-        }
+    val fluid = com.rotatsulabs.specty.kit.LocalFluid.current
 
-        // An album or artist grows out of the row or tile that was tapped, the way a result does from a track.
-        OverlayScreen(visible = pages.isNotEmpty(), gesture = pageBack, depth = depth, id = "pages", readout = pagePose) {
-            PaneSurface(AdaptiveMath.LIBRARY_MAX.dp) {
-                // Moving between pages (an album to its artist and back) slides the new page in over the old one.
-                androidx.compose.animation.AnimatedContent(
-                    targetState = pageHeld.id to pages.size,
-                    contentKey = { it.first },
-                    transitionSpec = {
-                        com.rotatsulabs.specty.kit.Fluid.pages(targetState.second >= initialState.second)
-                    },
-                    label = "pageSwap",
-                ) { (id, _) ->
-                    com.rotatsulabs.specty.ui.screens.findCollection(library.tracks, id)?.let { page ->
-                        com.rotatsulabs.specty.ui.screens.CollectionScreen(
-                            collection = page,
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
+            Surface(Modifier.fillMaxSize().underlay(depth), color = MaterialTheme.colorScheme.surface) {
+                Box(Modifier.fillMaxSize()) {
+                    val barDp = with(LocalDensity.current) { barHeightPx.toDp() }
+                    // The tab content runs under the floating bar, so nothing blocks the space around the pills.
+                    androidx.compose.runtime.CompositionLocalProvider(com.rotatsulabs.specty.ui.theme.LocalNavBarInset provides barDp) {
+                    Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.navigationBars)) {
+                        LibraryScreen(
+                            state = library,
+                            onLoad = viewModel::loadLibrary,
+                            onOpen = openTrack,
+                            onOpenCollection = { id, bounds, cover ->
+                                // With a cover flying in, the page fades in around it instead of stretching out of the row.
+                                val first = com.rotatsulabs.specty.ui.screens.findCollection(library.tracks, id)?.items?.firstOrNull()
+                                if (first != null) pageFlight.begin(first.uri, cover)
+                                pagesRaw = (pages + id).joinToString("\n")
+                            },
+                            flight = flight,
+                            onPickFile = onPickFile,
+                            onPickFolder = onPickFolder,
+                            onOpenSettings = { settingsSection = null; showSettings = true },
+                            dockVisible = dockVisible,
+                            searching = tab == Tabs.SEARCH,
+                            pager = pager,
+                            pageFlight = pageFlight,
+                            query = query,
                             verdicts = verdicts,
                             keyFor = keyFor,
-                            onBack = { pagesRaw = pages.dropLast(1).joinToString("\n") },
-                            onOpenTrack = openTrack,
-                            onOpenCollection = { next -> pagesRaw = (pages + next).joinToString("\n") },
-                            dockVisible = dockVisible,
-                            flight = flight,
-                            heroFlight = pageFlight,
-                            modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+                            batch = batch,
+                            onScanAll = viewModel::scanLibrary,
+                            onCompare = { a, b -> viewModel.compareTracks(a.uri, b.uri) },
+                            onCancelScan = viewModel::cancelScan,
+                            onDismissScan = viewModel::dismissScanSummary,
                         )
+                    }
+                    }
+                    val navItems = com.rotatsulabs.specty.ui.spectyNavItems()
+                    SpectyNavigationBar(
+                        navItems, tab, { swiping = false; if (it <= Tabs.ARTISTS && it != listTab) scrollingForBar = true; tab = it }, Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height },
+                        separated = 1,
+                        searching = tab == Tabs.SEARCH,
+                        query = query,
+                        onQuery = { query = it },
+                        placeholder = stringResource(R.string.library_search),
+                        focusRequester = searchFocus,
+                        backTo = lastTab,
+                        labels = navLabels,
+                        follow = { if (swiping && tab != Tabs.SEARCH) pager.currentPage + pager.currentPageOffsetFraction else null },
+                        fluid = fluid,
+                    )
+                }
+            }
+
+            // An album or artist grows out of the row or tile that was tapped, the way a result does from a track.
+            OverlayScreen(visible = pages.isNotEmpty(), gesture = pageBack, depth = depth, id = "pages", readout = pagePose) {
+                PaneSurface(AdaptiveMath.LIBRARY_MAX.dp) {
+                    // Moving between pages (an album to its artist and back) slides the new page in over the old one.
+                    androidx.compose.animation.AnimatedContent(
+                        targetState = pageHeld.id to pages.size,
+                        contentKey = { it.first },
+                        transitionSpec = {
+                            com.rotatsulabs.specty.kit.Fluid.pages(targetState.second >= initialState.second)
+                        },
+                        label = "pageSwap",
+                    ) { (id, _) ->
+                        com.rotatsulabs.specty.ui.screens.findCollection(library.tracks, id)?.let { page ->
+                            com.rotatsulabs.specty.ui.screens.CollectionScreen(
+                                collection = page,
+                                verdicts = verdicts,
+                                keyFor = keyFor,
+                                onBack = { pagesRaw = pages.dropLast(1).joinToString("\n") },
+                                onOpenTrack = openTrack,
+                                onOpenCollection = { next -> pagesRaw = (pages + next).joinToString("\n") },
+                                dockVisible = dockVisible,
+                                flight = flight,
+                                heroFlight = pageFlight,
+                                modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+                            )
+                        }
                     }
                 }
             }
         }
 
+        // As fluid the dock drips out of the bar by itself; sliding and fading it as well would clip the drop.
+        val drips = fluid && !reducedMotion
         AnimatedVisibility(
             visible = dockVisible,
             modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically(Motion.spatial()) { it } + fadeIn(Motion.effects()) + scaleIn(Motion.spatial(), initialScale = 0.92f),
-            exit = slideOutVertically(Motion.spatial()) { it } + fadeOut(Motion.effects()) + scaleOut(Motion.spatial(), targetScale = 0.92f),
+            enter = if (drips) EnterTransition.None else slideInVertically(Motion.spatial()) { it } + fadeIn(Motion.effects()) + scaleIn(Motion.spatial(), initialScale = 0.92f),
+            exit = if (drips) ExitTransition.None else slideOutVertically(Motion.spatial()) { it } + fadeOut(Motion.effects()) + scaleOut(Motion.spatial(), targetScale = 0.92f),
         ) {
+            val out by transition.animateFloat(
+                transitionSpec = {
+                    if (targetState == EnterExitState.Visible) spring(dampingRatio = 0.75f, stiffness = 160f) else spring(dampingRatio = 1f, stiffness = 250f)
+                },
+                label = "dockDrip",
+            ) { if (it == EnterExitState.Visible) 1f else 0f }
             AnalysisDock(
                 state = dockHeld.state,
                 onOpen = { flight.clear(); viewModel.openResult() },
                 onDismiss = viewModel::closeAnalysis,
                 queued = queued,
+                fluid = fluid,
+                reveal = { if (drips) out else 1f },
                 modifier = Modifier
                     .widthIn(max = 640.dp)
                     .padding(bottom = with(LocalDensity.current) { barHeightPx.toDp() })
@@ -368,6 +388,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                     onSeed = viewModel::setSeed,
                     onPureBlack = viewModel::setPureBlack,
                     onReduceMotion = viewModel::setReduceMotion,
+                    onFluid = viewModel::setFluid,
                     rowStyle = rowStyle,
                     onDensity = viewModel::setDensity,
                     onCoverShape = viewModel::setCoverShape,

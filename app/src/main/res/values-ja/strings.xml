@@ -71,6 +71,8 @@
     <string name="lib_mornye_note">Specty のサンプルホールド、補間、16 ビットノイズフロアの各チェックは、Mornye の Hi-Res 判定コードを Kotlin に移植したものです。LGPL のもとで使用し、Specty とは GPL で組み合わせています。作者の皆さんに感謝します。ソースは上のリンクから入手できます。</string>
     <string name="lib_mochy_summary">ラウドネス、ピーク、ステレオ、無音の測定と、テンポとキーの判定。Mochy Music アプリ由来です。</string>
     <string name="lib_mochy_note">Specty には Mochy Music の Kotlin コードとビート検出ネットワークの重みが含まれ、Specty 向けに変更して GPL の下で利用しています。作者の皆さんに感謝します。ソースは上のリンクから入手できます。</string>
+    <string name="lib_materialglass_summary">Jetpack Compose 向けのガラスコンポーネント</string>
+    <string name="lib_materialglass_note">流体の動きはこのプロジェクトをもとにしています。Copyright © 2026 Rikin Marfatia</string>
 
     <string name="library_choose_folder">フォルダを選択</string>
 
@@ -435,6 +437,8 @@
     <string name="settings_skip_seconds">%1$d 秒</string>
     <string name="settings_reduce_motion">視覚効果を減らす</string>
     <string name="settings_reduce_motion_desc">スライドを減らし、ナビゲーションバーが伸びなくなります。</string>
+    <string name="settings_fluid">フルイド</string>
+    <string name="settings_fluid_desc">ボタン、ナビゲーションバー、解析ドックが流体のように伸びて融合し、メニューはボタンから滴り落ちます。</string>
     <string name="settings_haptics">バイブレーション</string>
     <string name="settings_haptics_desc">タブをスライドしたり項目を選んだりするときに軽く振動します。</string>
     <string name="settings_preview_title">サンプル曲</string>

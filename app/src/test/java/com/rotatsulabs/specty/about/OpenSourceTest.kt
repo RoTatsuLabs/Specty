@@ -39,19 +39,22 @@ class OpenSourceTest {
 
     @Test
     fun onlyCreditsWithANoteAreWrittenByHand() {
-        assertEquals(listOf("FFmpegKitNext", "Mornye"), OpenSource.libraries.map { it.name })
+        assertEquals(listOf("FFmpegKitNext", "Mornye", "Mochy Music", "MaterialGlass"), OpenSource.libraries.map { it.name })
     }
 
     @Test
     fun theLicenceTextsAreBundled() {
         for (kind in LicenseKind.entries) {
             val file = File(root(), "app/src/main/assets/" + kind.asset)
-            assertTrue(kind.asset, file.length() > 5_000)
+            // The MIT text is short by nature; the others are pages long.
+            assertTrue(kind.asset, file.length() > if (kind == LicenseKind.Mit) 1_000 else 5_000)
         }
         val apache = File(root(), "app/src/main/assets/" + LicenseKind.Apache2.asset).readText()
         assertTrue(apache.contains("Apache License") && apache.contains("Version 2.0"))
         val lgpl = File(root(), "app/src/main/assets/" + LicenseKind.Lgpl3.asset).readText()
         assertTrue(lgpl.contains("GNU LESSER GENERAL PUBLIC LICENSE"))
+        val mit = File(root(), "app/src/main/assets/" + LicenseKind.Mit.asset).readText()
+        assertTrue(mit.contains("MIT License") && mit.contains("Rikin Marfatia"))
         val gpl = File(root(), "app/src/main/assets/" + LicenseKind.Gpl3.asset).readText()
         assertEquals(File(root(), "LICENSE").readText(), gpl)
     }

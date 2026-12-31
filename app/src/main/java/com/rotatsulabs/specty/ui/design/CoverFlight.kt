@@ -36,12 +36,18 @@ import androidx.compose.ui.unit.IntSize
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
+import androidx.graphics.shapes.circle
 import androidx.graphics.shapes.rectangle
 import androidx.graphics.shapes.toPath
 import com.rotatsulabs.specty.data.CoverArt
+import com.rotatsulabs.specty.kit.LocalFluid
+import com.rotatsulabs.specty.kit.fluidSupported
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.PI
+import kotlin.math.hypot
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * The outline of a cover: the cookie, or a rounded rectangle. The radius is in dp so the same spec describes the same
@@ -140,6 +146,8 @@ fun Modifier.coverTarget(flight: CoverFlight?, uri: Uri, shape: CoverSpec, sizeP
 @Composable
 fun CoverFlightLayer(flight: CoverFlight, open: Boolean, currentUri: Uri?, pose: OverlayPose? = null, modifier: Modifier = Modifier) {
     var wasOpen by remember { mutableStateOf(false) }
+    // The drop needs longer in the air than the plain flight, or its shrinking is over before it is seen.
+    val fluid = LocalFluid.current && fluidSupported
     LaunchedEffect(open) {
         val uri = flight.uri
         val source = flight.source
@@ -159,7 +167,7 @@ fun CoverFlightLayer(flight: CoverFlight, open: Boolean, currentUri: Uri?, pose:
             }
             flight.flying = true
             flight.waiting = false
-            flight.progress.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 300f))
+            flight.progress.animateTo(1f, if (fluid) spring(dampingRatio = 0.75f, stiffness = 140f) else spring(dampingRatio = 0.62f, stiffness = 300f))
             flight.flying = false
         } else if (wasOpen) {
             wasOpen = false
@@ -172,17 +180,17 @@ fun CoverFlightLayer(flight: CoverFlight, open: Boolean, currentUri: Uri?, pose:
             flight.anchor = pose?.map(from) ?: from
             flight.flying = true
             flight.progress.snapTo(1f)
-            flight.progress.animateTo(0f, spring(dampingRatio = 0.72f, stiffness = 380f))
+            flight.progress.animateTo(0f, if (fluid) spring(dampingRatio = 0.8f, stiffness = 170f) else spring(dampingRatio = 0.72f, stiffness = 380f))
             flight.flying = false
             flight.anchor = null
         }
     }
     val uri = flight.uri
-    if (flight.flying && uri != null) TravellingCover(flight, uri, modifier)
+    if (flight.flying && uri != null) TravellingCover(flight, uri, fluid, modifier)
 }
 
 @Composable
-private fun TravellingCover(flight: CoverFlight, uri: Uri, modifier: Modifier) {
+private fun TravellingCover(flight: CoverFlight, uri: Uri, fluid: Boolean, modifier: Modifier) {
     val source = flight.source ?: return
     val from = source.bounds ?: return
     val context = LocalContext.current.applicationContext
@@ -191,13 +199,18 @@ private fun TravellingCover(flight: CoverFlight, uri: Uri, modifier: Modifier) {
     val bitmap by produceState<Bitmap?>(CoverArt.peekBest(uri, flight.targetPx), uri) {
         value = CoverArt.load(context, uri, flight.targetPx) ?: value
     }
-    // The outline morphs from the list cover's shape to the page cover's, built once for this flight.
-    val morph = remember(uri, source, flight.targetShape) {
+    // The outline morphs from the list cover's shape to the page cover's, built once for this flight. As fluid it
+    // goes by way of a round drop.
+    val morphs = remember(uri, source, flight.targetShape, fluid) {
         val to = flight.target ?: from
-        Morph(
-            source.shape.polygon(minOf(from.width, from.height), density),
-            flight.targetShape.polygon(minOf(to.width, to.height), density),
-        )
+        val start = source.shape.polygon(minOf(from.width, from.height), density)
+        val end = flight.targetShape.polygon(minOf(to.width, to.height), density)
+        if (fluid) {
+            val drop = RoundedPolygon.circle(numVertices = 8).normalized()
+            listOf(Morph(start, drop), Morph(drop, end))
+        } else {
+            listOf(Morph(start, end))
+        }
     }
     val path = remember { Path() }
     val matrix = remember { Matrix() }
@@ -205,22 +218,75 @@ private fun TravellingCover(flight: CoverFlight, uri: Uri, modifier: Modifier) {
         val to = flight.anchor ?: flight.target ?: from
         val p = flight.progress.value
         // The position and size follow the spring, overshoot included; the outline stays within its two shapes.
-        val left = from.left + (to.left - from.left) * p
-        val top = from.top + (to.top - from.top) * p
-        val width = (from.width + (to.width - from.width) * p).coerceAtLeast(1f)
-        val height = (from.height + (to.height - from.height) * p).coerceAtLeast(1f)
+        fun boxAt(at: Float) = Rect(
+            from.left + (to.left - from.left) * at,
+            from.top + (to.top - from.top) * at,
+            from.right + (to.right - from.right) * at,
+            from.bottom + (to.bottom - from.bottom) * at,
+        )
+        val t = p.coerceIn(0f, 1f)
+        // How much of a drop the cover is: none at either end, all of it half way.
+        val melt = if (fluid) sin(t * PI.toFloat()) else 0f
+        val full = boxAt(p)
+        val width = (full.width * (1f - Shrink * melt)).coerceAtLeast(1f)
+        val height = (full.height * (1f - Shrink * melt)).coerceAtLeast(1f)
+        var left = full.center.x - width / 2f
+        var top = full.center.y - height / 2f
+        var right = left + width
+        var bottom = top + height
         path.rewind()
-        morph.toPath(p.coerceIn(0f, 1f), path)
+        if (morphs.size == 1) {
+            morphs[0].toPath(t, path)
+        } else if (t < 0.5f) {
+            // Round early and stay round through the middle.
+            morphs[0].toPath((t * 2.8f).coerceAtMost(1f), path)
+        } else {
+            morphs[1].toPath(((t - 0.5f) * 2.8f - 0.4f).coerceIn(0f, 1f), path)
+        }
         matrix.setScale(width, height)
         matrix.postTranslate(left, top)
         path.transform(matrix)
+        if (melt > 0.02f) {
+            // What is left behind on the way: a smaller drop toward where the cover came from, still joined to it.
+            val behind = if (flight.progress.targetValue > 0.5f) t - Lag * melt else t + Lag * melt
+            val tail = boxAt(behind.coerceIn(0f, 1f)).center
+            val radius = minOf(width, height) * 0.24f * melt
+            val head = full.center
+            val dx = tail.x - head.x
+            val dy = tail.y - head.y
+            val length = hypot(dx, dy)
+            if (length > 1f) {
+                // Unit vector across the line between the two, for the neck's sides.
+                val nx = -dy / length
+                val ny = dx / length
+                val wide = minOf(width, height) * 0.34f
+                val waist = radius * 0.55f
+                val midX = head.x + dx / 2f
+                val midY = head.y + dy / 2f
+                val neck = Path().apply {
+                    moveTo(head.x + nx * wide, head.y + ny * wide)
+                    quadTo(midX + nx * waist, midY + ny * waist, tail.x + nx * radius, tail.y + ny * radius)
+                    lineTo(tail.x - nx * radius, tail.y - ny * radius)
+                    quadTo(midX - nx * waist, midY - ny * waist, head.x - nx * wide, head.y - ny * wide)
+                    close()
+                }
+                path.op(neck, Path.Op.UNION)
+                path.op(Path().apply { addCircle(tail.x, tail.y, radius, Path.Direction.CW) }, Path.Op.UNION)
+                // The picture covers the tail too.
+                left = minOf(left, tail.x - radius)
+                top = minOf(top, tail.y - radius)
+                right = maxOf(right, tail.x + radius)
+                bottom = maxOf(bottom, tail.y + radius)
+            }
+        }
+        val drawn = androidx.compose.ui.geometry.Size(right - left, bottom - top)
         clipPath(path.asComposePath()) {
             val image = bitmap
             if (image == null) {
-                drawRect(tertiary, androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Size(width, height))
+                drawRect(tertiary, androidx.compose.ui.geometry.Offset(left, top), drawn)
             } else {
                 // Fill the box the way a cropped image does: the largest centred part with the box's proportions.
-                val box = width / height
+                val box = drawn.width / drawn.height
                 val whole = image.width.toFloat() / image.height
                 val cropW = if (whole > box) image.height * box else image.width.toFloat()
                 val cropH = if (whole > box) image.height.toFloat() else image.width / box
@@ -229,10 +295,15 @@ private fun TravellingCover(flight: CoverFlight, uri: Uri, modifier: Modifier) {
                     srcOffset = IntOffset(((image.width - cropW) / 2f).roundToInt(), ((image.height - cropH) / 2f).roundToInt()),
                     srcSize = IntSize(cropW.roundToInt(), cropH.roundToInt()),
                     dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
-                    dstSize = IntSize(width.roundToInt(), height.roundToInt()),
+                    dstSize = IntSize(drawn.width.roundToInt(), drawn.height.roundToInt()),
                     filterQuality = FilterQuality.Medium,
                 )
             }
         }
     }
 }
+
+/** How much smaller the cover gets as a drop, at its smallest. */
+private const val Shrink = 0.45f
+/** How far behind, as a share of the way, the drop it leaves is. */
+private const val Lag = 0.3f
