@@ -114,7 +114,7 @@ class AudioAnalyzer(
                         "Judged at ${ms()} ms: verdict=${authenticity.verdict} confidence=${authenticity.confidence} cutoff=${authenticity.cutoffHz} " +
                             "cliffDrop=${authenticity.cliffDropDb} emptyAbove=${authenticity.emptyAboveHz} shape=${authenticity.shape} " +
                             "sections=${authenticity.sectionsAgreeing}/${authenticity.sectionsJudged} " +
-                            "segmentCutoffs=${authenticity.segmentCutoffs.contentToString()} hiRes=${authenticity.hiRes} " +
+                            "segmentCutoffs=${authenticity.segmentCutoffs.contentToString()} " +
                             "encoder=${authenticity.encoderGuess} upsample=$upsample checksum=$checksum notes=${authenticity.notes}"
                     }
                     AnalysisResult(uri, info.copy(encoder = FlacIntegrity.encoder(context, uri, info)), levels, authenticity, out.spectrogram, decoded)

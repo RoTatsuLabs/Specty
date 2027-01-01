@@ -421,15 +421,10 @@ class AuthenticityRegressionTest {
     }
 
     @Test
-    fun aHighSampleRateIsNotHiResWithoutResolutionToMatch() {
+    fun aHighSampleRateIsHiResWhateverTheFloor() {
         val wide = spectrum(96_000) { base(it) }
-        val real = assessWith(wide, info(sampleRate = 96_000), null)
-        assertEquals(Verdict.HI_RES, real.verdict)
-        val floorAtCd = assessWith(wide, info(sampleRate = 96_000), lsbVar)
-        assertEquals(Verdict.GENUINE, floorAtCd.verdict)
-        assertTrue(floorAtCd.note, floorAtCd.note.contains("not confirmed as Hi-Res"))
-        val padded = AuthenticityAnalyzer.assess(info(sampleRate = 96_000), AuthSpectra(96_000, AnalysisVersion.AUTH_FFT, wide, same(wide)), 16)
-        assertEquals(Verdict.GENUINE, padded.verdict)
+        assertEquals(Verdict.HI_RES, assessWith(wide, info(sampleRate = 96_000), null).verdict)
+        assertEquals(Verdict.HI_RES, assessWith(wide, info(sampleRate = 96_000), lsbVar).verdict)
     }
 
     @Test

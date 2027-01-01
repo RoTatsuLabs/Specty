@@ -5,8 +5,8 @@ enum class NoteKey {
     // Verdict notes.
     ATMOS, LOSSY_CODEC_EDGE, LOSSY_CODEC, NO_DECODER, NO_SIGNAL, FAINT_TOP, FULL_BAND, ROLLOFF,
     HARD_CUTOFF, UPSAMPLED, SHARP_CUTOFF, BAND_LIMITED, BITS_PADDED, SECTIONS_DISAGREE, TOO_LITTLE_CLEAR, FEW_SECTIONS,
-    UPSAMPLE_HOLD, UPSAMPLE_LINE, FLOOR_AT_16BIT, FLOOR_BELOW_16BIT, ROLLOFF_LOW, UPSAMPLE_POSSIBLE, RATE_UNCONFIRMED,
-    TOP_AT_PEAKS, RISING_NOISE, SIXTEEN_BIT_FILE, CONTENT_REACHES,
+    UPSAMPLE_HOLD, UPSAMPLE_LINE, FLOOR_AT_16BIT, FLOOR_BELOW_16BIT, ROLLOFF_LOW, UPSAMPLE_POSSIBLE,
+    TOP_AT_PEAKS, RISING_NOISE, CONTENT_REACHES,
     CHECKSUM_OK, CHECKSUM_MISMATCH, WRONG_EXTENSION,
 
     // Compare highlights.
@@ -55,9 +55,6 @@ object Notes {
             NoteKey.UPSAMPLE_POSSIBLE ->
                 "The spectrum ends near ${a[0]} kHz, where a source sampled at ${a[2]} or ${a[3]} kHz would end inside this ${a[1]} kHz file. " +
                     "Nothing else confirms resampling, so this is a lead, not a finding."
-            NoteKey.RATE_UNCONFIRMED ->
-                "The sample rate is above 48 kHz, but the samples carry no more than CD-level detail, " +
-                    "so the file is not confirmed as Hi-Res."
             NoteKey.TOP_AT_PEAKS ->
                 "The average spectrum shows little above 24 kHz, but the loudest moments carry content there, " +
                     "so the file is not cut off at the limit of a 44.1 or 48 kHz source."
@@ -69,7 +66,6 @@ object Notes {
                 "The audio does not match the checksum stored in the file. It was damaged, cut or edited after it was encoded."
             NoteKey.WRONG_EXTENSION -> "The file name ends in .${a[0]}, but it holds ${a[1]} audio."
             NoteKey.CONTENT_REACHES -> "Content reaches about ${a[0]} kHz. Nothing points to a lossy or upsampled source."
-            NoteKey.SIXTEEN_BIT_FILE -> "The file stores 16-bit samples, so it is not Hi-Res whatever its sample rate."
             NoteKey.BITS_PADDED -> "Only the top ${a[0]} bits carry data, so this looks like ${a[0]}-bit audio stored as ${a[1]}-bit."
             NoteKey.SECTIONS_DISAGREE ->
                 "Sections of this track disagree about the top of the spectrum (${a[0]} of ${a[1]} match the average), " +

@@ -1,13 +1,12 @@
 package com.rotatsulabs.specty.audio
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
 class ChecksumVerdictTest {
     private val clean = AuthenticityReport(
-        Verdict.HI_RES, null, 0.0, listOf(Note(NoteKey.FULL_BAND)), confidence = 70, hiRes = HiRes.VERIFIED,
+        Verdict.HI_RES, null, 0.0, listOf(Note(NoteKey.FULL_BAND)), confidence = 70,
     )
 
     @Test
@@ -17,7 +16,6 @@ class ChecksumVerdictTest {
         assertEquals(listOf(NoteKey.CHECKSUM_MISMATCH), r.notes.map { it.key })
         assertEquals(100, r.confidence)
         assertEquals(Evidence.STRONG, r.evidence)
-        assertNull(r.hiRes)
     }
 
     @Test

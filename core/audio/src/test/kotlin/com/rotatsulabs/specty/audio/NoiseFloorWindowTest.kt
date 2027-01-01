@@ -48,9 +48,7 @@ class NoiseFloorWindowTest {
     }
 
     @Test
-    fun aFullBandFileKeepsHiResExceptWhenItsFloorIsThatOfSixteenBitAudio() {
-        assertEquals(Verdict.GENUINE, assess(0.0).verdict)
-        assertEquals(Verdict.GENUINE, assess(5.0).verdict)
-        for (db in listOf(10.0, 15.0, 20.0)) assertEquals("+$db dB", Verdict.HI_RES, assess(db).verdict)
+    fun aFullBandFileIsHiResWhateverItsNoiseFloor() {
+        for (db in listOf(0.0, 5.0, 10.0, 15.0, 20.0)) assertEquals("+$db dB", Verdict.HI_RES, assess(db).verdict)
     }
 }

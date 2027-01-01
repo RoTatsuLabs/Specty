@@ -6,8 +6,8 @@ package com.rotatsulabs.specty.audio
  * measurement. Both are part of every cache key and of the cache header, so older results are dropped, not reused.
  */
 object AnalysisVersion {
-    const val SCHEMA = 12
-    const val ALGORITHM = 9
+    const val SCHEMA = 13
+    const val ALGORITHM = 10
 
     /** The authenticity verdict is always judged on this transform, whatever size the spectrogram is drawn at. */
     const val AUTH_FFT = 4096

@@ -1,8 +1,6 @@
 package com.rotatsulabs.specty.audio
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
 
@@ -29,57 +27,14 @@ class HiResTest {
     }
 
     @Test
-    fun fullBandContentOverADeepFloorIsVerified() {
-        val r = assess(floorDb = -10.0)
-        assertEquals(Verdict.HI_RES, r.verdict)
-        assertEquals(HiRes.VERIFIED, r.hiRes)
+    fun theSampleRateAloneDecidesWhatCountsAsHiRes() {
+        for (floor in listOf(-10.0, 5.0, null)) assertEquals("floor $floor", Verdict.HI_RES, assess(floorDb = floor).verdict)
+        assertEquals(Verdict.HI_RES, assess(bits = 16, effectiveBits = 16, floorDb = 8.0).verdict)
+        assertEquals(Verdict.GENUINE, assess(rate = 48_000).verdict)
     }
 
     @Test
-    fun aSixteenBitFloorBesideFullBandContentIsUnconfirmed() {
-        val r = assess(floorDb = 5.0)
-        assertEquals(Verdict.GENUINE, r.verdict)
-        assertEquals(HiRes.UNCONFIRMED, r.hiRes)
-    }
-
-    @Test
-    fun aFloorOfTenDecibelsOrMoreIsAnalogNoiseAndStaysVerified() {
-        for (db in listOf(10.0, 15.0, 20.0)) assertEquals("+$db dB", HiRes.VERIFIED, assess(floorDb = db).hiRes)
-    }
-
-    @Test
-    fun sixteenBitSamplesAreNotHiResWhateverTheRate() {
-        val r = assess(bits = 16, effectiveBits = 16, floorDb = 8.0)
-        assertEquals(Verdict.GENUINE, r.verdict)
-        assertEquals(HiRes.NOT_HI_RES, r.hiRes)
-        assertTrue(r.notes.any { it.key == NoteKey.SIXTEEN_BIT_FILE })
-    }
-
-    @Test
-    fun sixteenBitDataInAWiderFileIsNotHiRes() {
-        assertEquals(HiRes.NOT_HI_RES, assess(bits = 24, effectiveBits = 16, floorDb = -10.0).hiRes)
-    }
-
-    @Test
-    fun filesOfFortyEightKilohertzOrLessHaveNoHiResState() {
-        assertNull(assess(rate = 48_000).hiRes)
-        assertNull(assess(rate = 44_100).hiRes)
-    }
-
-    @Test
-    fun anEdgeWithNothingAboveItIsDecidedByTheFloor() {
-        val deep = assess(edgeHz = 30_000.0, floorDb = -10.0)
-        assertEquals(HiRes.VERIFIED, deep.hiRes)
-        assertTrue(deep.notes.any { it.key == NoteKey.FLOOR_BELOW_16BIT })
-        val cd = assess(edgeHz = 30_000.0, floorDb = 3.0)
-        assertEquals(HiRes.NOT_HI_RES, cd.hiRes)
-        assertEquals(HiRes.UNCONFIRMED, assess(edgeHz = 30_000.0, floorDb = 15.0).hiRes)
-        assertEquals(HiRes.UNCONFIRMED, assess(edgeHz = 30_000.0, floorDb = null).hiRes)
-    }
-
-    @Test
-    fun anUpsampledCdRateSourceIsNotHiResAndAnUpsampledNinetySixIsVerified() {
-        assertEquals(HiRes.NOT_HI_RES, assess(edgeHz = 21_400.0, floorDb = 3.0).hiRes)
-        assertEquals(HiRes.VERIFIED, assess(rate = 192_000, edgeHz = 46_300.0, floorDb = -10.0).hiRes)
+    fun anUpsampledCdRateSourceIsNotHiRes() {
+        assertEquals(Verdict.UPSAMPLED, assess(edgeHz = 21_400.0, floorDb = 3.0).verdict)
     }
 }

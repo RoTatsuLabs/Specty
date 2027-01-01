@@ -15,8 +15,7 @@ class ReassureTest {
         vararg notes: Note,
         cutoff: Double? = null,
         emptyAbove: Double? = null,
-        hiRes: HiRes? = null,
-    ) = AuthenticityReport(verdict, cutoff, 40.0, notes.toList(), confidence = 60, emptyAboveHz = emptyAbove, hiRes = hiRes)
+    ) = AuthenticityReport(verdict, cutoff, 40.0, notes.toList(), confidence = 60, emptyAboveHz = emptyAbove)
 
     @Test
     fun aSharpEdgeNothingElseBacksIsLosslessWithAPlainNote() {
@@ -62,12 +61,9 @@ class ReassureTest {
     }
 
     @Test
-    fun aVerifiedHiResKeepsItsLabelAndAnUnconfirmedOneDoesNot() {
-        val verified = AuthenticityAnalyzer.reassure(report(Verdict.ROLLOFF, emptyAbove = 30_000.0, hiRes = HiRes.VERIFIED), info(96_000))
-        assertEquals(Verdict.HI_RES, verified.verdict)
-        val unconfirmed = AuthenticityAnalyzer.reassure(report(Verdict.ROLLOFF, emptyAbove = 30_000.0, hiRes = HiRes.UNCONFIRMED), info(96_000))
-        assertEquals(Verdict.GENUINE, unconfirmed.verdict)
-        assertEquals(HiRes.UNCONFIRMED, unconfirmed.hiRes)
+    fun anythingWithNothingAgainstItAboveFortyEightKilohertzIsHiRes() {
+        val r = AuthenticityAnalyzer.reassure(report(Verdict.ROLLOFF, emptyAbove = 30_000.0), info(96_000))
+        assertEquals(Verdict.HI_RES, r.verdict)
     }
 
     @Test

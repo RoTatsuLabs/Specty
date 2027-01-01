@@ -14,6 +14,7 @@ TL;DR: A rebuilt Material 3 Expressive interface, clearer verdicts, a stricter u
 - **Roll-off verdict:** a gradual high-frequency fade is no longer blamed on a lossy source.
 - **Evidence labels:** Strong, Moderate or Limited, shown in the app, Compare and exports.
 - **Library insights:** totals for your library and a duplicate finder with a one-tap Compare against the best copy.
+- **Hi-Res:** any lossless file above 48 kHz is Hi-Res unless Specty finds it was made from a lossy or upsampled source.
 - **Sample checks:** Specty spots upsampling by repeated or interpolated samples and by a 16-bit noise floor, with checks ported from Mornye.
 - **Open source licences:** a searchable page of every library, opened from About.
 - **Languages:** Spanish, Brazilian Portuguese, Russian, Japanese and Traditional Chinese.

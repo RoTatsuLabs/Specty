@@ -499,10 +499,8 @@
     <string name="settings_search_clear">清除搜尋</string>
     <string name="note_rolloff_low">頻帶的終點比多數現代母帶更低。有損編碼、磁帶和早期轉錄都可能造成這種情況，所以原因尚不確定。</string>
     <string name="note_upsample_possible">頻譜在約 %1$s kHz 處結束，%3$s 或 %4$s kHz 的音源放進這個 %2$s kHz 的檔案中恰好會在此結束。沒有其他跡象證實重新取樣，所以這只是線索，不是結論。</string>
-    <string name="note_rate_unconfirmed">取樣率高於 48 kHz，但取樣中的細節並未超過 CD 水準，因此無法確認該檔案為 Hi-Res。</string>
     <string name="note_top_at_peaks">平均頻譜在 24 kHz 以上幾乎沒有內容，但最響的片段中存在該頻段的內容，因此該檔案並未在 44.1 或 48 kHz 來源的上限處被截斷。</string>
     <string name="note_rising_noise">24 kHz 以上的頻譜向頻帶頂端上升。這是噪聲整形（如由 DSD 轉換的 PCM），並非音樂，因此不計為內容。</string>
-    <string name="note_sixteen_bit_file">該檔案儲存的是 16 位元取樣，因此無論取樣率多高，都不是 Hi-Res。</string>
     <string name="note_content_reaches">內容延伸至約 %1$s kHz。沒有跡象顯示來源是有損音訊或經過升頻取樣。</string>
     <string name="note_checksum_ok">音訊與檔案中儲存的校驗碼一致，表示它完好無損。</string>
     <string name="note_checksum_mismatch">音訊與檔案中儲存的校驗碼不一致。它在編碼後被損毀、截斷或編輯過。</string>
