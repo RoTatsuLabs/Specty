@@ -5,6 +5,17 @@ on:
     # 00:00 in Jakarta, every day.
     - cron: '0 17 * * *'
   workflow_dispatch:
+    inputs:
+      push_to_telegram:
+        description: Send the APKs to Telegram
+        type: boolean
+        required: false
+        default: false
+      telegram_caption:
+        description: Optional Telegram caption (HTML)
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -54,7 +65,7 @@ jobs:
         abi: [universal, arm64-v8a, armeabi-v7a, x86_64]
     env:
       SPECTY_PACKAGES_USER: ${{ github.actor }}
-      SPECTY_PACKAGES_TOKEN: ${{ secrets.SPECTY_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      SPECTY_PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.SPECTY_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -141,3 +152,43 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 1
+
+  telegram:
+    name: Send to Telegram
+    needs: [check, build]
+    if: github.event_name == 'schedule' || inputs.push_to_telegram
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download the APKs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: Specty_*-nightly_*
+          merge-multiple: true
+          path: artifacts
+
+      # MTProto, because the Bot API stops at 50 MB.
+      - name: Install Telethon
+        run: |
+          python3 -m venv "$RUNNER_TEMP/telegram"
+          "$RUNNER_TEMP/telegram/bin/pip" install --quiet telethon==1.46.0 cryptg==0.6.1
+
+      - name: Send the APKs
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          APP_NAME: Specty
+          BUILD_CHANNEL: Nightly
+          RELEASE_TAG: ''
+          TELEGRAM_CAPTION: ${{ inputs.telegram_caption }}
+        run: |
+          export COMMIT_SUBJECT="$(git log -1 --format=%s)"
+          "$RUNNER_TEMP/telegram/bin/python" .github/scripts/send-telegram.py

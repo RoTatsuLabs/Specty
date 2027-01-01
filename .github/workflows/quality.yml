@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 30
     env:
       SPECTY_PACKAGES_USER: ${{ github.actor }}
-      SPECTY_PACKAGES_TOKEN: ${{ secrets.SPECTY_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+      SPECTY_PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.SPECTY_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
