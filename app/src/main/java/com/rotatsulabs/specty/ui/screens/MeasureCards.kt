@@ -1,5 +1,6 @@
 package com.rotatsulabs.specty.ui.screens
 
+import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.rounded.CloudQueue
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Grade
 import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.runtime.Composable
@@ -28,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,15 +43,21 @@ import com.rotatsulabs.specty.audio.LevelStats
 import com.rotatsulabs.specty.audio.Spectrogram
 import com.rotatsulabs.specty.audio.StereoDetail
 import com.rotatsulabs.specty.audio.Tone
+import com.rotatsulabs.specty.data.CoverArt
 import com.rotatsulabs.specty.kit.Kit
 import com.rotatsulabs.specty.kit.Text
 import com.rotatsulabs.specty.ui.components.Fmt
 import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The level ReplayGain 2.0 brings every track to. */
-private const val REFERENCE_LUFS = -18.0
+/** The app's reference level: the one Apple Music's Sound Check brings tracks to. */
+private const val REFERENCE_LUFS = -16.0
+
+/** A cover with a side below this looks soft when shown large. */
+private const val SMALL_COVER_PX = 500
 
 private val NOTES = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
@@ -255,5 +265,52 @@ internal fun LoudnessCard(levels: LevelStats) {
     Card {
         CardHeader(Icons.Rounded.Speed, stringResource(R.string.measure_loudness))
         ReadingGrid(readings)
+    }
+}
+
+/** How far each service would turn the track down or up to reach its own level. */
+@Composable
+internal fun StreamingCard(levels: LevelStats) {
+    val lufs = levels.lufs ?: return
+    // Spotify lifts a quiet track only as far as 1 dB below full scale; the other two are shown as turning down only.
+    val wanted = -14.0 - lufs
+    val room = max(0.0, -1.0 - levels.truePeakDbtp)
+    val spotify = min(wanted, room)
+    val limited = if (wanted > room + 0.05) stringResource(R.string.measure_streaming_limited) else null
+    Card {
+        CardHeader(Icons.Rounded.CloudQueue, stringResource(R.string.measure_streaming))
+        ReadingGrid(
+            listOf(
+                Reading("Apple Music", "${signed(min(0.0, REFERENCE_LUFS - lufs))} dB", "\u221216 LUFS"),
+                Reading("Spotify", "${signed(spotify)} dB", limited ?: "\u221214 LUFS"),
+                Reading("YouTube", "${signed(min(0.0, wanted))} dB", "\u221214 LUFS"),
+            ),
+        )
+        Caption(stringResource(R.string.measure_streaming_note))
+    }
+}
+
+/** The picture inside the file's tags, and whether it is large enough to look sharp. */
+@Composable
+internal fun CoverCard(uri: Uri) {
+    val context = LocalContext.current.applicationContext
+    // A one-item list once the file has been read, so "still reading" and "no cover" stay apart.
+    val read by produceState<List<CoverArt.Embedded?>?>(null, uri) { value = listOf(CoverArt.inspect(context, uri)) }
+    val result = read ?: return
+    val art = result.first()
+    Card {
+        CardHeader(Icons.Rounded.Image, stringResource(R.string.measure_cover))
+        if (art == null) {
+            Caption(stringResource(R.string.measure_cover_none))
+        } else {
+            ReadingGrid(
+                listOf(
+                    Reading(stringResource(R.string.measure_cover_resolution), "${art.width} \u00D7 ${art.height}"),
+                    Reading(stringResource(R.string.measure_cover_format), art.mime?.substringAfter('/')?.uppercase(Locale.US) ?: stringResource(R.string.stat_na)),
+                    Reading(stringResource(R.string.stat_size), Fmt.size(art.bytes.toLong())),
+                ),
+            )
+            if (min(art.width, art.height) < SMALL_COVER_PX) Caption(stringResource(R.string.measure_cover_small))
+        }
     }
 }

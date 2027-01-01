@@ -546,7 +546,15 @@
     <string name="measure_short_term">最大ショートターム</string>
     <string name="measure_plr">ピーク対ラウドネス</string>
     <string name="measure_gain">推奨ゲイン</string>
-    <string name="measure_gain_note">ReplayGain で −18 LUFS</string>
+    <string name="measure_gain_note">Apple Music の −16 LUFS まで</string>
+    <string name="measure_streaming">ストリーミングでの音量</string>
+    <string name="measure_streaming_note">ノーマライズ有効時の音量変化の目安です。ファイルは変更されません。</string>
+    <string name="measure_streaming_limited">ピークにより制限</string>
+    <string name="measure_cover">カバーアート</string>
+    <string name="measure_cover_resolution">解像度</string>
+    <string name="measure_cover_format">形式</string>
+    <string name="measure_cover_small">小さいカバーです。500 px 未満は大きく表示するとぼやけることがあります。</string>
+    <string name="measure_cover_none">このファイルに埋め込みカバーはありません。</string>
     <string name="measure_at">%1$s 地点</string>
     <string name="measure_true_peak">トゥルーピーク</string>
     <string name="measure_peak_at">サンプルピーク位置</string>

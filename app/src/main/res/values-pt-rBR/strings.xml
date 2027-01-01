@@ -562,7 +562,15 @@
     <string name="measure_short_term">Curto prazo máximo</string>
     <string name="measure_plr">Pico para loudness</string>
     <string name="measure_gain">Ganho sugerido</string>
-    <string name="measure_gain_note">ReplayGain para −18 LUFS</string>
+    <string name="measure_gain_note">Para Apple Music, −16 LUFS</string>
+    <string name="measure_streaming">Loudness no streaming</string>
+    <string name="measure_streaming_note">Mudança de volume estimada com a normalização ativada. O arquivo não é alterado.</string>
+    <string name="measure_streaming_limited">limitado pelos picos</string>
+    <string name="measure_cover">Capa</string>
+    <string name="measure_cover_resolution">Resolução</string>
+    <string name="measure_cover_format">Formato</string>
+    <string name="measure_cover_small">Capa pequena: abaixo de 500 px pode ficar borrada em tamanho grande.</string>
+    <string name="measure_cover_none">Nenhuma capa incorporada neste arquivo.</string>
     <string name="measure_at">em %1$s</string>
     <string name="measure_true_peak">Pico real</string>
     <string name="measure_peak_at">Pico de amostra em</string>

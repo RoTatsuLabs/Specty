@@ -546,7 +546,15 @@
     <string name="measure_short_term">Short-term tertinggi</string>
     <string name="measure_plr">Peak ke loudness</string>
     <string name="measure_gain">Saran gain</string>
-    <string name="measure_gain_note">ReplayGain ke −18 LUFS</string>
+    <string name="measure_gain_note">Ke Apple Music, −16 LUFS</string>
+    <string name="measure_streaming">Loudness di streaming</string>
+    <string name="measure_streaming_note">Perkiraan perubahan volume saat normalisasi aktif. File Anda tidak diubah.</string>
+    <string name="measure_streaming_limited">ditahan oleh peak</string>
+    <string name="measure_cover">Cover art</string>
+    <string name="measure_cover_resolution">Resolusi</string>
+    <string name="measure_cover_format">Format</string>
+    <string name="measure_cover_small">Cover kecil: di bawah 500 px bisa terlihat buram saat ditampilkan besar.</string>
+    <string name="measure_cover_none">Tidak ada cover tertanam di file ini.</string>
     <string name="measure_at">di %1$s</string>
     <string name="measure_true_peak">True peak</string>
     <string name="measure_peak_at">Sample peak di</string>

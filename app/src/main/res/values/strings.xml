@@ -566,7 +566,15 @@
     <string name="measure_short_term">Max short-term</string>
     <string name="measure_plr">Peak to loudness</string>
     <string name="measure_gain">Suggested gain</string>
-    <string name="measure_gain_note">ReplayGain to −18 LUFS</string>
+    <string name="measure_gain_note">To Apple Music, −16 LUFS</string>
+    <string name="measure_streaming">Loudness on streaming</string>
+    <string name="measure_streaming_note">Estimated volume change with normalisation on. Your file is not changed.</string>
+    <string name="measure_streaming_limited">held back by peaks</string>
+    <string name="measure_cover">Cover art</string>
+    <string name="measure_cover_resolution">Resolution</string>
+    <string name="measure_cover_format">Format</string>
+    <string name="measure_cover_small">Small cover: under 500 px can look blurry when shown large.</string>
+    <string name="measure_cover_none">No embedded cover found in this file.</string>
     <string name="measure_at">at %1$s</string>
     <string name="measure_true_peak">True peak</string>
     <string name="measure_peak_at">Sample peak at</string>

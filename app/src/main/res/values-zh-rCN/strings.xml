@@ -546,7 +546,15 @@
     <string name="measure_short_term">最大短期响度</string>
     <string name="measure_plr">峰值响度比</string>
     <string name="measure_gain">建议增益</string>
-    <string name="measure_gain_note">ReplayGain 至 −18 LUFS</string>
+    <string name="measure_gain_note">至 Apple Music 的 −16 LUFS</string>
+    <string name="measure_streaming">流媒体响度</string>
+    <string name="measure_streaming_note">开启响度标准化时的预计音量变化。不会修改文件。</string>
+    <string name="measure_streaming_limited">受峰值限制</string>
+    <string name="measure_cover">封面</string>
+    <string name="measure_cover_resolution">分辨率</string>
+    <string name="measure_cover_format">格式</string>
+    <string name="measure_cover_small">封面较小：低于 500 px 放大显示时可能模糊。</string>
+    <string name="measure_cover_none">此文件没有内嵌封面。</string>
     <string name="measure_at">位于 %1$s</string>
     <string name="measure_true_peak">真峰值</string>
     <string name="measure_peak_at">采样峰值位置</string>

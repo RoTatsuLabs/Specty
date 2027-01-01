@@ -66,6 +66,25 @@ object CoverArt {
         }
     }
 
+    /** The picture stored inside a file's tags, as it is: pixels, format and weight. */
+    class Embedded(val width: Int, val height: Int, val mime: String?, val bytes: Int)
+
+    /** Measures the embedded picture without decoding it. Null when the file carries none that Android can read. */
+    suspend fun inspect(context: Context, uri: Uri): Embedded? = withContext(io) {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            val bytes = retriever.embeddedPicture ?: return@withContext null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) null else Embedded(bounds.outWidth, bounds.outHeight, bounds.outMimeType, bytes.size)
+        } catch (_: Exception) {
+            null
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
     private const val RETRY_MS = 15_000L
 
     private fun fromThumbnail(context: Context, uri: Uri, sizePx: Int): Bitmap? =

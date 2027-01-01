@@ -570,7 +570,15 @@
     <string name="measure_short_term">Макс. кратковременная</string>
     <string name="measure_plr">Пик к громкости</string>
     <string name="measure_gain">Рекомендуемое усиление</string>
-    <string name="measure_gain_note">ReplayGain до −18 LUFS</string>
+    <string name="measure_gain_note">До Apple Music, −16 LUFS</string>
+    <string name="measure_streaming">Громкость в стримингах</string>
+    <string name="measure_streaming_note">Оценка изменения громкости при включённой нормализации. Файл не меняется.</string>
+    <string name="measure_streaming_limited">ограничено пиками</string>
+    <string name="measure_cover">Обложка</string>
+    <string name="measure_cover_resolution">Разрешение</string>
+    <string name="measure_cover_format">Формат</string>
+    <string name="measure_cover_small">Маленькая обложка: меньше 500 px может выглядеть размытой в крупном размере.</string>
+    <string name="measure_cover_none">В файле нет встроенной обложки.</string>
     <string name="measure_at">на %1$s</string>
     <string name="measure_true_peak">Истинный пик</string>
     <string name="measure_peak_at">Пик сэмпла на</string>
