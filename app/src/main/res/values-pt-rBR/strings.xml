@@ -598,4 +598,21 @@
     <string name="measure_key">Tom</string>
     <string name="measure_major">maior</string>
     <string name="measure_minor">menor</string>
+    <string name="spots_title">Pontos com problema</string>
+    <string name="spots_clipping">Clipping</string>
+    <string name="spots_gaps">Trechos em silêncio</string>
+    <string name="spots_note">Toque em um tempo para ir até ele no espectrograma.</string>
+    <string name="spots_more">Mais %1$d não exibidos</string>
+    <string name="replaygain_tagged">Na tag</string>
+    <string name="replaygain_measured">Medido</string>
+    <string name="replaygain_album">Tag do álbum</string>
+    <string name="replaygain_none">Nenhuma</string>
+    <string name="replaygain_untagged">Este arquivo não tem tag ReplayGain. Players que a usam vão tocá-lo como está.</string>
+    <string name="replaygain_matches">A tag confere com o que foi medido.</string>
+    <string name="replaygain_off">A tag difere %1$s dB do que foi medido. Pode estar errada ou ser de outra master.</string>
+    <string name="bitrate_title">Bitrate ao longo da faixa</string>
+    <string name="bitrate_average">Média</string>
+    <string name="bitrate_range">Faixa de variação</string>
+    <string name="bitrate_description">Bitrate ao longo da faixa, de %1$d a %2$d kbps, média de %3$d kbps</string>
+    <string name="copies_title">Também na sua biblioteca</string>
 </resources>

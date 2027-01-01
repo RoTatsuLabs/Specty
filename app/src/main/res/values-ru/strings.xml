@@ -606,4 +606,21 @@
     <string name="measure_key">Тональность</string>
     <string name="measure_major">мажор</string>
     <string name="measure_minor">минор</string>
+    <string name="spots_title">Проблемные места</string>
+    <string name="spots_clipping">Клиппинг</string>
+    <string name="spots_gaps">Паузы тишины</string>
+    <string name="spots_note">Нажмите на время, чтобы перейти к нему на спектрограмме.</string>
+    <string name="spots_more">Ещё не показано: %1$d</string>
+    <string name="replaygain_tagged">В теге</string>
+    <string name="replaygain_measured">Измерено</string>
+    <string name="replaygain_album">Тег альбома</string>
+    <string name="replaygain_none">Нет</string>
+    <string name="replaygain_untagged">В файле нет тега ReplayGain. Плееры, которые его используют, воспроизведут файл как есть.</string>
+    <string name="replaygain_matches">Тег совпадает с измеренным значением.</string>
+    <string name="replaygain_off">Тег отличается от измеренного на %1$s дБ. Возможно, он ошибочен или сделан с другого мастера.</string>
+    <string name="bitrate_title">Битрейт по ходу трека</string>
+    <string name="bitrate_average">Средний</string>
+    <string name="bitrate_range">Диапазон</string>
+    <string name="bitrate_description">Битрейт по ходу трека: от %1$d до %2$d кбит/с, в среднем %3$d кбит/с</string>
+    <string name="copies_title">Также в вашей библиотеке</string>
 </resources>

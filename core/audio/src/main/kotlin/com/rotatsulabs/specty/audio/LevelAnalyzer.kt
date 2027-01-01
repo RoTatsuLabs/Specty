@@ -43,6 +43,20 @@ object LevelAnalyzer {
         val slicePeaks = DoubleArray(TIMELINE_POINTS)
         val sliceClips = IntArray(TIMELINE_POINTS)
         var clipped = 0L
+        // Clipped samples closer together than this belong to one place, whichever channel they are in.
+        val joinFrames = pcm.sampleRate / 5L
+        val clipFrom = LongArray(MAX_SPOTS)
+        val clipTo = LongArray(MAX_SPOTS)
+        var clipPlaces = 0
+        fun markClip(from: Long, to: Long) {
+            if (clipPlaces > 0 && from - clipTo[clipPlaces - 1] <= joinFrames) {
+                clipTo[clipPlaces - 1] = maxOf(clipTo[clipPlaces - 1], to)
+            } else if (clipPlaces < MAX_SPOTS) {
+                clipFrom[clipPlaces] = from
+                clipTo[clipPlaces] = to
+                clipPlaces++
+            }
+        }
         val trailingZeros = LongArray(25)
         var nonZero = 0L
         val gridSeen = java.util.BitSet(GRID_LEVELS + 1)
@@ -113,9 +127,11 @@ object LevelAnalyzer {
                             clippedRuns[c]++
                             clipped += MIN_CLIP_RUN
                             sliceClips[slice] += MIN_CLIP_RUN
+                            markClip(frames + f - (MIN_CLIP_RUN - 1), frames + f)
                         } else if (runs[c] > MIN_CLIP_RUN) {
                             clipped++
                             sliceClips[slice]++
+                            markClip(frames + f, frames + f)
                         }
                     } else {
                         runs[c] = 0
@@ -204,6 +220,7 @@ object LevelAnalyzer {
             stereo = sound.stereo(),
             silence = sound.silence(),
             music = heardMusic,
+            clipSpots = List(clipPlaces) { Spot(clipFrom[it] / rate, (clipTo[it] - clipFrom[it] + 1) / rate) },
         )
     }
 

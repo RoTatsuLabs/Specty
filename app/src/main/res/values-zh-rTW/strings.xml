@@ -582,4 +582,21 @@
     <string name="measure_key">調性</string>
     <string name="measure_major">大調</string>
     <string name="measure_minor">小調</string>
+    <string name="spots_title">問題位置</string>
+    <string name="spots_clipping">削波</string>
+    <string name="spots_gaps">靜音間隙</string>
+    <string name="spots_note">點一下時間即可在頻譜圖中跳到該處。</string>
+    <string name="spots_more">另有 %1$d 處未顯示</string>
+    <string name="replaygain_tagged">標籤值</string>
+    <string name="replaygain_measured">實測值</string>
+    <string name="replaygain_album">專輯標籤</string>
+    <string name="replaygain_none">無</string>
+    <string name="replaygain_untagged">此檔案沒有 ReplayGain 標籤。使用該標籤的播放器會照原樣播放。</string>
+    <string name="replaygain_matches">標籤與實測值一致。</string>
+    <string name="replaygain_off">標籤與實測值相差 %1$s dB，可能有誤或來自其他母帶。</string>
+    <string name="bitrate_title">全曲位元率</string>
+    <string name="bitrate_average">平均</string>
+    <string name="bitrate_range">範圍</string>
+    <string name="bitrate_description">全曲位元率：%1$d 至 %2$d kbps，平均 %3$d kbps</string>
+    <string name="copies_title">音樂庫中的其他版本</string>
 </resources>

@@ -370,7 +370,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
         OverlayScreen(visible = analysisOpen, gesture = analysisBack, depth = depth, id = "analysis", readout = analysisPose) {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface, contentColor = MaterialTheme.colorScheme.onSurface) {
                 Box(Modifier.navigationBarsPadding()) {
-                    AnalysisScreen(held.state, onBack = viewModel::closeAnalysis, onFullscreen = { viewerView = it }, onExport = { showExport = true }, onCompare = onPickCompare, flight = flight, links = links)
+                    AnalysisScreen(held.state, onBack = viewModel::closeAnalysis, onFullscreen = { viewerView = it }, onExport = { showExport = true }, onCompare = onPickCompare, flight = flight, links = links, tracks = library.tracks, onCompareWith = { other -> held.state.let { if (it is AnalysisState.Done) viewModel.compareTracks(it.result.uri, other) } })
                 }
             }
         }

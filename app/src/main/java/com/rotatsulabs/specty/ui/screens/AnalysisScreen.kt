@@ -75,11 +75,14 @@ import com.rotatsulabs.specty.ui.components.Reveal
 import com.rotatsulabs.specty.ui.design.CoverFlight
 import com.rotatsulabs.specty.ui.design.coverTarget
 import kotlin.math.roundToInt
+import androidx.compose.runtime.remember
+import com.rotatsulabs.specty.data.Track
+import android.net.Uri
 import com.rotatsulabs.specty.ui.spectrogram.SpectrogramCard
 import com.rotatsulabs.specty.ui.design.Spacing
 
 @Composable
-fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, modifier: Modifier = Modifier, onFullscreen: (Int) -> Unit = {}, onExport: () -> Unit = {}, onCompare: () -> Unit = {}, flight: CoverFlight? = null, links: TagLinks = TagLinks.None) {
+fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, modifier: Modifier = Modifier, onFullscreen: (Int) -> Unit = {}, onExport: () -> Unit = {}, onCompare: () -> Unit = {}, flight: CoverFlight? = null, links: TagLinks = TagLinks.None, tracks: List<Track> = emptyList(), onCompareWith: (Uri) -> Unit = {}) {
     val title = when (state) {
         is AnalysisState.Running -> state.title
         is AnalysisState.Failed -> state.title
@@ -109,7 +112,7 @@ fun AnalysisScreen(state: AnalysisState, onBack: () -> Unit, modifier: Modifier 
                 when (state) {
                     is AnalysisState.Running -> RunningContent(state)
                     is AnalysisState.Failed -> FailedContent(failureText(state.failure, state.detail), onBack)
-                    is AnalysisState.Done -> ResultContent(state.result, onFullscreen, flight, links)
+                    is AnalysisState.Done -> ResultContent(state.result, onFullscreen, flight, links, tracks, onCompareWith)
                     is AnalysisState.Limited -> LimitedContent(state.info, state.report)
                     AnalysisState.Idle -> Unit
                 }
@@ -191,9 +194,11 @@ private enum class ResultSection(val labelRes: Int, val icon: ImageVector) {
 }
 
 @Composable
-private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, flight: CoverFlight?, links: TagLinks) {
+private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, flight: CoverFlight?, links: TagLinks, tracks: List<Track>, onCompareWith: (Uri) -> Unit) {
     val wide = rememberIsWide()
     var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ResultSection.Overview) }
+    // A place picked in the Levels tab, waiting for the spectrogram's player to take it.
+    var jumpTo by remember(result.uri) { mutableStateOf<Double?>(null) }
     // Who the file is and the verdict come first; the detail sits behind a switcher so nothing is a long scroll.
     val summary: @Composable () -> Unit = {
         Hero(result, flight, links)
@@ -223,6 +228,7 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
                         MasteringCard(result.levels, result.info.durationSec)
                         MusicCard(result.levels)
                         CoverCard(result.uri)
+                        OtherCopiesCard(result, tracks, onCompareWith)
                         FileCard(result.info, result.decoded, samples = result.levels.framesPerChannel)
                     }
                     ResultSection.Levels -> {
@@ -230,7 +236,13 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
                         LoudnessCard(result.levels)
                         StreamingCard(result.levels)
                         SilenceCard(result.levels)
+                        SpotsCard(result.levels) { at ->
+                            jumpTo = at
+                            section = ResultSection.Spectrogram
+                        }
                         TimelineCard(result.levels)
+                        BitrateCard(result.uri, result.info)
+                        ReplayGainCard(result.info.tags, result.levels.lufs)
                         // Without a Channels tab, a DC offset still has to show somewhere.
                         if (channels < 2) StereoCard(result.levels)
                     }
@@ -241,12 +253,19 @@ private fun ResultContent(result: AnalysisResult, onFullscreen: (Int) -> Unit, f
                         StereoCard(result.levels)
                     }
                     ResultSection.Spectrogram -> {
+                        val playback = rememberPlayback(result.uri)
+                        androidx.compose.runtime.LaunchedEffect(jumpTo) {
+                            val at = jumpTo ?: return@LaunchedEffect
+                            val length = result.spectrogram.durationSec
+                            if (length > 0) playback.seekTo((at / length).toFloat(), (length * 1000).toLong())
+                            jumpTo = null
+                        }
                         SpectrogramCard(
                             result.spectrogram,
                             title = result.info.title.withoutExplicitMark(),
                             onFullscreen = onFullscreen,
                             cutoffHz = result.authenticity.cutoffHz,
-                            playback = rememberPlayback(result.uri),
+                            playback = playback,
                             coverUri = result.uri,
                         )
                         SpectrumCard(result.spectrogram, result.authenticity.cutoffHz)

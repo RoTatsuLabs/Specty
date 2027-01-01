@@ -582,4 +582,21 @@
     <string name="measure_key">调性</string>
     <string name="measure_major">大调</string>
     <string name="measure_minor">小调</string>
+    <string name="spots_title">问题位置</string>
+    <string name="spots_clipping">削波</string>
+    <string name="spots_gaps">静音间隙</string>
+    <string name="spots_note">点按时间即可在频谱图中跳到该处。</string>
+    <string name="spots_more">另有 %1$d 处未显示</string>
+    <string name="replaygain_tagged">标签值</string>
+    <string name="replaygain_measured">实测值</string>
+    <string name="replaygain_album">专辑标签</string>
+    <string name="replaygain_none">无</string>
+    <string name="replaygain_untagged">此文件没有 ReplayGain 标签。使用该标签的播放器会按原样播放。</string>
+    <string name="replaygain_matches">标签与实测值一致。</string>
+    <string name="replaygain_off">标签与实测值相差 %1$s dB，可能有误或来自其他母带。</string>
+    <string name="bitrate_title">全曲比特率</string>
+    <string name="bitrate_average">平均</string>
+    <string name="bitrate_range">范围</string>
+    <string name="bitrate_description">全曲比特率：%1$d 至 %2$d kbps，平均 %3$d kbps</string>
+    <string name="copies_title">音乐库中的其他版本</string>
 </resources>

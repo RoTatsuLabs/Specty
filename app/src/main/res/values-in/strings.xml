@@ -582,4 +582,21 @@
     <string name="measure_key">Nada dasar</string>
     <string name="measure_major">mayor</string>
     <string name="measure_minor">minor</string>
+    <string name="spots_title">Titik masalah</string>
+    <string name="spots_clipping">Clipping</string>
+    <string name="spots_gaps">Jeda hening</string>
+    <string name="spots_note">Ketuk waktu untuk melompat ke sana di spektrogram.</string>
+    <string name="spots_more">%1$d lagi tidak ditampilkan</string>
+    <string name="replaygain_tagged">Di tag</string>
+    <string name="replaygain_measured">Terukur</string>
+    <string name="replaygain_album">Tag album</string>
+    <string name="replaygain_none">Tidak ada</string>
+    <string name="replaygain_untagged">File ini tidak punya tag ReplayGain. Pemutar yang memakainya akan memutar file apa adanya.</string>
+    <string name="replaygain_matches">Tag sesuai dengan hasil ukur.</string>
+    <string name="replaygain_off">Tag berbeda %1$s dB dari hasil ukur. Mungkin salah atau dibuat dari master lain.</string>
+    <string name="bitrate_title">Bitrate sepanjang lagu</string>
+    <string name="bitrate_average">Rata-rata</string>
+    <string name="bitrate_range">Rentang</string>
+    <string name="bitrate_description">Bitrate sepanjang lagu, dari %1$d sampai %2$d kbps, rata-rata %3$d kbps</string>
+    <string name="copies_title">Juga ada di pustaka</string>
 </resources>

@@ -11,6 +11,7 @@ import com.rotatsulabs.specty.audio.LevelStats
 import com.rotatsulabs.specty.audio.LoudnessDetails
 import com.rotatsulabs.specty.audio.Music
 import com.rotatsulabs.specty.audio.Silence
+import com.rotatsulabs.specty.audio.Spot
 import com.rotatsulabs.specty.audio.StereoDetail
 import com.rotatsulabs.specty.audio.Note
 import com.rotatsulabs.specty.audio.NoteKey
@@ -132,7 +133,9 @@ object ResultCodec {
             silence?.let {
                 out.writeDouble(it.leadingSec); out.writeDouble(it.trailingSec)
                 out.writeInt(it.gaps); out.writeDouble(it.gapsSec)
+                writeSpots(out, it.gapSpots)
             }
+            writeSpots(out, clipSpots)
             out.writeBoolean(music != null)
             music?.let { out.writeDouble(it.bpm ?: Double.NaN); out.writeInt(it.pitchClass ?: -1); out.writeBoolean(it.minor) }
         }
@@ -212,7 +215,8 @@ object ResultCodec {
             null
         }
         val stereo = if (inp.readBoolean()) StereoDetail(inp.readDouble(), inp.readInt(), if (inp.readBoolean()) inp.readDouble() else null) else null
-        val silence = if (inp.readBoolean()) Silence(inp.readDouble(), inp.readDouble(), inp.readInt(), inp.readDouble()) else null
+        val silence = if (inp.readBoolean()) Silence(inp.readDouble(), inp.readDouble(), inp.readInt(), inp.readDouble(), readSpots(inp)) else null
+        val clipSpots = readSpots(inp)
         val music = if (inp.readBoolean()) {
             Music(inp.readDouble().takeUnless { it.isNaN() }, inp.readInt().takeIf { it >= 0 }, inp.readBoolean())
         } else {
@@ -220,7 +224,7 @@ object ResultCodec {
         }
         val levels = LevelStats(
             peak, rms, lufs, truePeak, clipped, frames, effective, channels, dr, dc, corr, balance, timeline, basis,
-            loudnessDetails = loudnessDetails, stereo = stereo, silence = silence, music = music,
+            loudnessDetails = loudnessDetails, stereo = stereo, silence = silence, music = music, clipSpots = clipSpots,
         )
         val authenticity = AuthenticityReport(
             verdict = Verdict.valueOf(inp.readUTF()), cutoffHz = inp.readDouble().takeUnless { it.isNaN() },
@@ -259,4 +263,11 @@ object ResultCodec {
     }
 
     private fun readStr(inp: DataInputStream): String? = inp.readBoolean().let { has -> inp.readUTF().takeIf { has } }
+
+    private fun writeSpots(out: java.io.DataOutput, spots: List<Spot>) {
+        out.writeInt(spots.size)
+        spots.forEach { out.writeDouble(it.atSec); out.writeDouble(it.lengthSec) }
+    }
+
+    private fun readSpots(inp: java.io.DataInput): List<Spot> = List(inp.readInt()) { Spot(inp.readDouble(), inp.readDouble()) }
 }

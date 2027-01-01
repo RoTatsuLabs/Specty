@@ -88,6 +88,15 @@ object MediaProbe {
         )
     }
 
+    /** Kbit/s over the length of the track, from every audio packet's size, or null when it cannot be read. */
+    fun bitrate(context: Context, uri: Uri, durationSec: Double): FloatArray? = runCatching {
+        val saf = FFmpegKitConfig.getSafParameterForRead(context, uri)
+        val session = FFprobeKit.executeWithArguments(
+            arrayOf("-v", "error", "-select_streams", "a:0", "-show_entries", "packet=pts_time,size", "-of", "csv=p=0", saf),
+        )
+        BitrateTimeline.kbps(session.getOutput().lineSequence(), durationSec)
+    }.onFailure { Trace.w("Probe", it) { "Cannot read the packets of $uri" } }.getOrNull()
+
     private const val ATMOS_PROFILE = "Dolby Digital Plus + Dolby Atmos"
 
     /** E-AC-3 in MP4 carries Atmos as a flag FFprobe does not report, so read the `dec3` box directly. */

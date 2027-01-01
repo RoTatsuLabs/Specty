@@ -602,4 +602,21 @@
     <string name="measure_key">Key</string>
     <string name="measure_major">major</string>
     <string name="measure_minor">minor</string>
+    <string name="spots_title">Problem spots</string>
+    <string name="spots_clipping">Clipping</string>
+    <string name="spots_gaps">Silent gaps</string>
+    <string name="spots_note">Tap a time to go there in the spectrogram.</string>
+    <string name="spots_more">%1$d more not shown</string>
+    <string name="replaygain_tagged">In the tag</string>
+    <string name="replaygain_measured">Measured</string>
+    <string name="replaygain_album">Album tag</string>
+    <string name="replaygain_none">None</string>
+    <string name="replaygain_untagged">This file has no ReplayGain tag. Players that use one will play it as it is.</string>
+    <string name="replaygain_matches">The tag matches what was measured.</string>
+    <string name="replaygain_off">The tag is %1$s dB away from what was measured. It may be wrong or made from another master.</string>
+    <string name="bitrate_title">Bitrate over time</string>
+    <string name="bitrate_average">Average</string>
+    <string name="bitrate_range">Range</string>
+    <string name="bitrate_description">Bitrate over the track, from %1$d to %2$d kbps, average %3$d kbps</string>
+    <string name="copies_title">Also in your library</string>
 </resources>

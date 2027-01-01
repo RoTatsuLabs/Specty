@@ -6,7 +6,7 @@ package com.rotatsulabs.specty.audio
  * measurement. Both are part of every cache key and of the cache header, so older results are dropped, not reused.
  */
 object AnalysisVersion {
-    const val SCHEMA = 13
+    const val SCHEMA = 14
     const val ALGORITHM = 11
 
     /** The authenticity verdict is always judged on this transform, whatever size the spectrogram is drawn at. */

@@ -35,6 +35,7 @@ class SoundMeter(private val channels: Int, private val sampleRate: Int) {
     private var lastLoud = -1L
     private var gaps = 0
     private var gapFrames = 0L
+    private val gapSpots = ArrayList<Spot>()
 
     fun process(samples: FloatArray, n: Int) {
         for (f in 0 until n) {
@@ -84,7 +85,9 @@ class SoundMeter(private val channels: Int, private val sampleRate: Int) {
         if (windowPeak > SILENCE_LEVEL) {
             if (quietWindows.toLong() * window >= sampleRate * 3L / 2) {
                 gaps++
-                gapFrames += quietWindows.toLong() * window
+                val length = quietWindows.toLong() * window
+                gapFrames += length
+                if (gapSpots.size < MAX_SPOTS) gapSpots += Spot((frames - window - length).toDouble() / sampleRate, length.toDouble() / sampleRate)
             }
             quietWindows = 0
         } else if (firstLoud >= 0) {
@@ -141,6 +144,7 @@ class SoundMeter(private val channels: Int, private val sampleRate: Int) {
             trailingSec = (frames - 1 - lastLoud) / rate,
             gaps = gaps,
             gapsSec = gapFrames / rate,
+            gapSpots = gapSpots,
         )
     }
 

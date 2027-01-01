@@ -80,6 +80,9 @@ Use it to check a supposedly lossless FLAC, compare two recordings or explore yo
 - Dynamic range and clipping detection.
 - Per-channel analysis and stereo statistics.
 - Tempo and key detection.
+- Bitrate over the length of a compressed track.
+- ReplayGain tags checked against the measured loudness.
+- Times of clipping and silent gaps, linked to the spectrogram.
 
 ### Music library
 
@@ -89,6 +92,7 @@ Use it to check a supposedly lossless FLAC, compare two recordings or explore yo
 - Saved results to avoid repeated analysis.
 - Analysis queue for multiple tracks.
 - Comparison of duplicates against the best copy.
+- Other copies of a song listed on its result, ready to compare.
 
 ### Reports
 
@@ -112,7 +116,7 @@ The full list of changes is in the [changelog](CHANGELOG.md).
 | Verdict | What it means |
 | --- | --- |
 | **Lossless** | No sign of a lossy origin. |
-| **Hi-Res Lossless** | No sign of a lossy origin, and the high resolution is verified. |
+| **Hi-Res Lossless** | Lossless, above 48 kHz, with no sign of a lossy origin or upsampling. |
 | **Lossy source** | Likely transcoded from a lossy source. |
 | **Possibly lossy** | May come from a lossy source. |
 | **Upsampled** | Likely upsampled from a lower resolution. |

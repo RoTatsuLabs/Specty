@@ -113,8 +113,13 @@ data class StereoDetail(
     val effectivelyMono: Boolean get() = sideToMidDb < -60.0
 }
 
+const val MAX_SPOTS = 50
+
+/** A stretch of the track worth jumping to. */
+data class Spot(val atSec: Double, val lengthSec: Double)
+
 /** Quiet parts: before the first sound, after the last and long gaps between. */
-data class Silence(val leadingSec: Double, val trailingSec: Double, val gaps: Int, val gapsSec: Double)
+data class Silence(val leadingSec: Double, val trailingSec: Double, val gaps: Int, val gapsSec: Double, val gapSpots: List<Spot> = emptyList())
 
 /** What the track sounds like musically; each part is absent when it was not heard clearly. */
 data class Music(
@@ -148,6 +153,8 @@ data class LevelStats(
     val stereo: StereoDetail? = null,
     val silence: Silence? = null,
     val music: Music? = null,
+    /** Where samples sit pinned at full scale; the first [MAX_SPOTS] places. */
+    val clipSpots: List<Spot> = emptyList(),
 ) {
     val dynamicRangeDb: Double get() = abs(peakDb - rmsDb)
 }

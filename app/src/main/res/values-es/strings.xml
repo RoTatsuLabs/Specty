@@ -598,4 +598,21 @@
     <string name="measure_key">Tonalidad</string>
     <string name="measure_major">mayor</string>
     <string name="measure_minor">menor</string>
+    <string name="spots_title">Puntos con problemas</string>
+    <string name="spots_clipping">Saturación</string>
+    <string name="spots_gaps">Silencios</string>
+    <string name="spots_note">Toca un tiempo para ir allí en el espectrograma.</string>
+    <string name="spots_more">%1$d más sin mostrar</string>
+    <string name="replaygain_tagged">En la etiqueta</string>
+    <string name="replaygain_measured">Medido</string>
+    <string name="replaygain_album">Etiqueta de álbum</string>
+    <string name="replaygain_none">Ninguna</string>
+    <string name="replaygain_untagged">Este archivo no tiene etiqueta ReplayGain. Los reproductores que la usan lo reproducirán tal cual.</string>
+    <string name="replaygain_matches">La etiqueta coincide con lo medido.</string>
+    <string name="replaygain_off">La etiqueta difiere en %1$s dB de lo medido. Puede ser errónea o de otro máster.</string>
+    <string name="bitrate_title">Bitrate a lo largo de la pista</string>
+    <string name="bitrate_average">Promedio</string>
+    <string name="bitrate_range">Intervalo</string>
+    <string name="bitrate_description">Bitrate de la pista, de %1$d a %2$d kbps, promedio %3$d kbps</string>
+    <string name="copies_title">También en tu biblioteca</string>
 </resources>
