@@ -323,6 +323,7 @@
     <string name="view_channel">Can. %1$s</string>
     <string name="note_upsample_hold">Cada amostra se repete %1$s vezes, a marca de uma fonte de %2$s kHz esticada até esta taxa por sample-and-hold. Este é um áudio com upsampling.</string>
     <string name="note_upsample_line">As amostras entre cada %1$sª ficam sobre linhas retas, a marca de uma fonte de %2$s kHz esticada até esta taxa por interpolação linear. Este é um áudio com upsampling.</string>
+    <string name="note_upsample_stretch">As amostras seguem o padrão exato de uma fonte de %1$s kHz esticada para %2$s kHz repetindo amostras ou traçando linhas entre elas. É áudio com upsampling.</string>
     <string name="note_floor_at_16bit">Os trechos mais silenciosos ficam no nível de ruído de áudio de 16 bits, o que combina com uma fonte em resolução de CD.</string>
     <string name="note_floor_below_16bit">Os trechos mais silenciosos são mais baixos que o ruído de 16 bits, então o arquivo tem mais que resolução de CD.</string>
     <plurals name="note_few_sections">

@@ -35,6 +35,14 @@ object AuthSpectrumAnalyzer {
 
     private const val PEAK_SHARE = 0.01
 
+    /** The peak-hold reads every frame of a long file, up to this many; about seven minutes at 192 kHz. */
+    private const val MAX_PEAK_FRAMES = 40_000
+
+    /** Peak-hold levels are counted in steps of a quarter of a decibel, from [PEAK_FROM_DB] upwards. */
+    private const val PEAK_FROM_DB = -200.0
+    private const val PEAK_STEP_DB = 0.25
+    private const val PEAK_STEPS = 880
+
     fun compute(pcm: PcmFile, onProgress: (Float) -> Unit = {}): AuthSpectra {
         val fftSize = AnalysisVersion.AUTH_FFT
         val channels = pcm.channels
@@ -57,10 +65,20 @@ object AuthSpectrumAnalyzer {
         val allSum = DoubleArray(bins)
         val sectionSum = Array(sectionCount) { DoubleArray(bins) }
         val sectionActive = IntArray(sectionCount)
-        val keep = maxOf(1, columns / 100)
-        val top = FloatArray(bins * keep) { Float.NEGATIVE_INFINITY }
-        val topMin = FloatArray(bins) { Float.NEGATIVE_INFINITY }
-        val topAt = IntArray(bins)
+        val everyFrame = if (total <= fftSize) 1L else (total - fftSize) / (fftSize / 2) + 1
+        // The averages read at most MAX_COLUMNS frames; a longer file gets its own, denser pass for the peaks.
+        val peakColumns = min(MAX_PEAK_FRAMES.toLong(), everyFrame).toInt()
+        val separatePeakPass = peakColumns > columns
+        val levelCounts = IntArray(bins * PEAK_STEPS)
+        var peakCount = 0
+        fun countPeaks(levels: DoubleArray) {
+            for (k in 0 until bins) {
+                val step = ((levels[k] - PEAK_FROM_DB) / PEAK_STEP_DB).toInt().coerceIn(0, PEAK_STEPS - 1)
+                levelCounts[k * PEAK_STEPS + step]++
+            }
+            peakCount++
+        }
+        val passes = columns + if (separatePeakPass) peakColumns else 0
 
         // Noise floor of the quietest frames (see NoiseFloor): median band power per frame, in raw |X|^2 units.
         val windowPower = window.sumOf { it * it }
@@ -71,8 +89,7 @@ object AuthSpectrumAnalyzer {
         val floorBand = DoubleArray(maxOf(0, floorHigh - floorLow + 1))
         val floorFrames = ArrayList<DoubleArray>()
 
-        for (col in 0 until columns) {
-            val start = if (columns == 1) 0L else Math.round(col.toDouble() * (total - fftSize) / (columns - 1))
+        fun transformAt(start: Long) {
             pcm.readFrames(start, fftSize, buffer)
             mixPower.fill(0.0)
             for (c in 0 until channels) {
@@ -86,6 +103,11 @@ object AuthSpectrumAnalyzer {
                     mixPower[k] += magnitude * magnitude
                 }
             }
+        }
+
+        for (col in 0 until columns) {
+            val start = if (columns == 1) 0L else Math.round(col.toDouble() * (total - fftSize) / (columns - 1))
+            transformAt(start)
             var framePower = 0.0
             for (k in 0 until bins) {
                 val power = mixPower[k] / channels
@@ -109,18 +131,8 @@ object AuthSpectrumAnalyzer {
                 }
             }
             if (toDb(framePower) > ACTIVE_FRAME_DB) {
-                for (k in 0 until bins) {
-                    activeSum[k] += db[k]
-                    val v = db[k].toFloat()
-                    if (v > topMin[k]) {
-                        val base = k * keep
-                        top[base + topAt[k]] = v
-                        var low = 0
-                        for (j in 1 until keep) if (top[base + j] < top[base + low]) low = j
-                        topAt[k] = low
-                        topMin[k] = top[base + low]
-                    }
-                }
+                for (k in 0 until bins) activeSum[k] += db[k]
+                if (!separatePeakPass) countPeaks(db)
                 activeCount++
                 if (sectionCount > 0) {
                     val section = (col.toLong() * sectionCount / columns).toInt()
@@ -128,7 +140,21 @@ object AuthSpectrumAnalyzer {
                     sectionActive[section]++
                 }
             }
-            if (col % 16 == 0) onProgress(col.toFloat() / columns)
+            if (col % 16 == 0) onProgress(col.toFloat() / passes)
+        }
+
+        if (separatePeakPass) {
+            for (col in 0 until peakColumns) {
+                transformAt(Math.round(col.toDouble() * (total - fftSize) / (peakColumns - 1)))
+                var framePower = 0.0
+                for (k in 0 until bins) {
+                    val power = mixPower[k] / channels
+                    framePower += power
+                    db[k] = toDb(power)
+                }
+                if (toDb(framePower) > ACTIVE_FRAME_DB) countPeaks(db)
+                if (col % 16 == 0) onProgress((columns + col).toFloat() / passes)
+            }
         }
 
         val whole = FloatArray(bins)
@@ -144,14 +170,15 @@ object AuthSpectrumAnalyzer {
                 FloatArray(bins) { k -> (sectionSum[s][k] / sectionActive[s]).toFloat() }
             }
         }
-        val peak = if (activeCount > 0) {
-            val rank = Math.round(activeCount * PEAK_SHARE).toInt().coerceIn(1, keep)
+        val peak = if (peakCount > 0) {
+            val rank = Math.round(peakCount * PEAK_SHARE).toInt().coerceAtLeast(1)
             val levels = FloatArray(bins) { k ->
-                val kept = top.copyOfRange(k * keep, (k + 1) * keep)
-                kept.sortDescending()
-                kept[rank - 1]
+                var step = PEAK_STEPS - 1
+                var above = levelCounts[k * PEAK_STEPS + step]
+                while (above < rank && step > 0) above += levelCounts[k * PEAK_STEPS + --step]
+                (PEAK_FROM_DB + (step + 0.5) * PEAK_STEP_DB).toFloat()
             }
-            PeakHold(levels, activeCount, rank)
+            PeakHold(levels, peakCount, rank)
         } else {
             null
         }

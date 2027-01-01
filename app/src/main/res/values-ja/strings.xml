@@ -313,6 +313,7 @@
     <string name="view_channel">Ch %1$s</string>
     <string name="note_upsample_hold">すべてのサンプルが %1$s 回ずつ繰り返されています。%2$s kHz の音源をサンプルホールドでこのレートに引き伸ばした痕跡で、アップサンプリングされた音声です。</string>
     <string name="note_upsample_line">%1$s サンプルごとの間のサンプルが直線上に並んでいます。%2$s kHz の音源を線形補間でこのレートに引き伸ばした痕跡で、アップサンプリングされた音声です。</string>
+    <string name="note_upsample_stretch">サンプルは、%1$s kHz の音源を繰り返しまたは直線補間で %2$s kHz に引き伸ばしたときの形と完全に一致します。アップサンプリングされた音声です。</string>
     <string name="note_floor_at_16bit">最も静かな部分が 16 ビット音声のノイズレベルにあり、CD 解像度の音源と考えられます。</string>
     <string name="note_floor_below_16bit">最も静かな部分が 16 ビットのノイズより小さく、このファイルは CD 解像度を超える情報を持っています。</string>
     <plurals name="note_few_sections">

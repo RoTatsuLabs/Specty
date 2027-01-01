@@ -313,6 +313,7 @@
     <string name="view_channel">声道 %1$s</string>
     <string name="note_upsample_hold">每个采样点都重复了 %1$s 次，这是 %2$s kHz 音源经采样保持拉伸到该采样率的特征。这是升采样音频。</string>
     <string name="note_upsample_line">每隔 %1$s 个采样点之间的采样落在直线上，这是 %2$s kHz 音源经线性插值拉伸到该采样率的特征。这是升采样音频。</string>
+    <string name="note_upsample_stretch">采样点完全符合将 %1$s kHz 音源通过重复采样或直线插值拉伸到 %2$s kHz 的特征。这是升采样音频。</string>
     <string name="note_floor_at_16bit">最安静的部分处于 16 位音频的噪声水平，符合 CD 分辨率的音源。</string>
     <string name="note_floor_below_16bit">最安静的部分比 16 位噪声更低，说明该文件的分辨率高于 CD。</string>
     <plurals name="note_few_sections">

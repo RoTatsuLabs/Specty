@@ -127,22 +127,15 @@ The full list of changes is in the [changelog](CHANGELOG.md).
 
 Specty treats a lossless file as Hi-Res when its sample rate is above 48 kHz, following Apple's definition. The JAS Hi-Res Audio standard is stricter and asks for at least 24-bit at 96 kHz.
 
-A high sample rate alone is not proof, so Specty assigns one of three states:
-
-| Status | Meaning |
-| --- | --- |
-| **Verified** | Real content above 24 kHz without a 16-bit noise floor, or a noise floor below 16-bit. |
-| **Unconfirmed** | Nothing contradicts it and nothing proves it, such as a 16-bit noise floor beside real high-frequency content. |
-| **Not Hi-Res** | Upsampled from a CD-rate source, a lossy or possibly lossy source, 16-bit data (including padded 24-bit files), or a 16-bit floor with nothing above 24 kHz. |
+A high sample rate alone is not enough: the file must also be lossless and show no sign of a lossy origin or of upsampling. A damaged file is never Hi-Res. Bit depth and noise floor do not decide it.
 
 <details>
 <summary><strong>Limitations</strong></summary>
 
 - A spectrogram does not show bit depth, and padding can become undetectable after gain changes or dithering.
 - Finding no sign of a transcode does not prove where a file came from.
-- Sample-level upsampling detection covers integer ratios from 44.1 and 48 kHz.
-- High-quality resampling and ratios such as 44.1 to 96 kHz rely on a spectral edge at the original Nyquist frequency, which a 16-bit dither floor can hide.
-- The peak-hold spectrum uses at most 1,200 frames per track, so short-lived content can be missed in long files.
+- Sample-level upsampling detection covers repeated samples and linear interpolation from 44.1 and 48 kHz. Band-limited resampling leaves no such pattern and relies on a spectral edge at the original Nyquist frequency, which a 16-bit dither floor can hide.
+- The peak-hold spectrum reads at most 40,000 frames per track (about seven minutes at 192 kHz), so very short content can be missed in longer files.
 - Thresholds were tuned on a synthetic corpus (`tools/hires-corpus`), not on real recordings.
 
 </details>

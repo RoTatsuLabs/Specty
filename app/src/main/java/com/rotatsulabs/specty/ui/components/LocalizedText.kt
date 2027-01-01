@@ -65,6 +65,7 @@ fun noteText(n: Note): String {
         }
         NoteKey.UPSAMPLE_HOLD -> stringResource(R.string.note_upsample_hold, a[0], a[1])
         NoteKey.UPSAMPLE_LINE -> stringResource(R.string.note_upsample_line, a[0], a[1])
+        NoteKey.UPSAMPLE_STRETCH -> stringResource(R.string.note_upsample_stretch, a[0], a[1])
         NoteKey.FLOOR_AT_16BIT -> stringResource(R.string.note_floor_at_16bit)
         NoteKey.FLOOR_BELOW_16BIT -> stringResource(R.string.note_floor_below_16bit)
         NoteKey.ROLLOFF_LOW -> stringResource(R.string.note_rolloff_low)

@@ -20,6 +20,7 @@ TL;DR: A rebuilt Material 3 Expressive interface, clearer verdicts, a stricter u
 - **Languages:** Spanish, Brazilian Portuguese, Russian, Japanese and Traditional Chinese.
 - **Loudness on streaming:** how much Apple Music, Spotify and YouTube would turn a track down or up, on the Levels tab. Suggested gain now follows Apple Music (−16 LUFS).
 - **Cover art:** the embedded picture's resolution, format and size on the Overview tab, with a note when it is small.
+- **Upsampling across rate families:** sample repetition and linear interpolation are now caught from 44.1 to 96 kHz and similar ratios, and the peak spectrum reads every part of a long file.
 - **Fluid:** an optional look where buttons, the nav bar and the analysis dock stretch and merge, menus drip out of their buttons, and a cover shrinks into a drop on its way to a page (Android 13 and later).
 - **New settings:** Tab titles for the navigation bar and Reduce motion.
 

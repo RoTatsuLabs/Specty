@@ -5,7 +5,7 @@ enum class NoteKey {
     // Verdict notes.
     ATMOS, LOSSY_CODEC_EDGE, LOSSY_CODEC, NO_DECODER, NO_SIGNAL, FAINT_TOP, FULL_BAND, ROLLOFF,
     HARD_CUTOFF, UPSAMPLED, SHARP_CUTOFF, BAND_LIMITED, BITS_PADDED, SECTIONS_DISAGREE, TOO_LITTLE_CLEAR, FEW_SECTIONS,
-    UPSAMPLE_HOLD, UPSAMPLE_LINE, FLOOR_AT_16BIT, FLOOR_BELOW_16BIT, ROLLOFF_LOW, UPSAMPLE_POSSIBLE,
+    UPSAMPLE_HOLD, UPSAMPLE_LINE, UPSAMPLE_STRETCH, FLOOR_AT_16BIT, FLOOR_BELOW_16BIT, ROLLOFF_LOW, UPSAMPLE_POSSIBLE,
     TOP_AT_PEAKS, RISING_NOISE, CONTENT_REACHES,
     CHECKSUM_OK, CHECKSUM_MISMATCH, WRONG_EXTENSION,
 
@@ -80,6 +80,9 @@ object Notes {
             NoteKey.UPSAMPLE_LINE ->
                 "The samples between every ${a[0]}th one lie on straight lines, the mark of a ${a[1]} kHz source stretched to this rate " +
                     "by linear interpolation. This is upsampled audio."
+            NoteKey.UPSAMPLE_STRETCH ->
+                "The samples follow the exact pattern of a ${a[0]} kHz source stretched to ${a[1]} kHz by repeating or drawing lines " +
+                    "between samples. This is upsampled audio."
             NoteKey.FLOOR_AT_16BIT ->
                 "The quietest passages sit at the noise level of 16-bit audio, which fits a CD-resolution source."
             NoteKey.FLOOR_BELOW_16BIT ->

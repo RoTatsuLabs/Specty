@@ -322,6 +322,7 @@
     <string name="view_channel">Ch %1$s</string>
     <string name="note_upsample_hold">Every sample is repeated %1$s times, the mark of a %2$s kHz source stretched to this rate by sample-and-hold. This is upsampled audio.</string>
     <string name="note_upsample_line">The samples between every %1$sth one lie on straight lines, the mark of a %2$s kHz source stretched to this rate by linear interpolation. This is upsampled audio.</string>
+    <string name="note_upsample_stretch">The samples follow the exact pattern of a %1$s kHz source stretched to %2$s kHz by repeating or drawing lines between samples. This is upsampled audio.</string>
     <string name="note_floor_at_16bit">The quietest passages sit at the noise level of 16-bit audio, which fits a CD-resolution source.</string>
     <string name="note_floor_below_16bit">The quietest passages are quieter than 16-bit noise, so the file holds more than CD resolution.</string>
     <plurals name="note_few_sections">

@@ -323,6 +323,7 @@
     <string name="view_channel">Can. %1$s</string>
     <string name="note_upsample_hold">Cada muestra se repite %1$s veces, la marca de una fuente de %2$s kHz estirada a esta frecuencia por muestra retenida. Es audio con frecuencia aumentada.</string>
     <string name="note_upsample_line">Las muestras entre cada %1$s.ª quedan sobre líneas rectas, la marca de una fuente de %2$s kHz estirada a esta frecuencia por interpolación lineal. Es audio con frecuencia aumentada.</string>
+    <string name="note_upsample_stretch">Las muestras siguen el patrón exacto de una fuente de %1$s kHz estirada a %2$s kHz repitiendo muestras o trazando líneas entre ellas. Es audio sobremuestreado.</string>
     <string name="note_floor_at_16bit">Los pasajes más silenciosos están al nivel de ruido del audio de 16 bits, lo que encaja con una fuente de resolución de CD.</string>
     <string name="note_floor_below_16bit">Los pasajes más silenciosos están por debajo del ruido de 16 bits, así que el archivo contiene más que resolución de CD.</string>
     <plurals name="note_few_sections">

@@ -163,7 +163,10 @@ object AuthenticityAnalyzer {
             val sourceKhz = fmt(upsample.sourceHz / 1000.0)
             return reported.copy(
                 verdict = Verdict.UPSAMPLED, confidence = 97, encoderGuess = null,
-                notes = listOf(Note(key, upsample.ratio, sourceKhz)) + reported.notes.filter { it.key == NoteKey.BITS_PADDED },
+                notes = listOf(
+                    if (upsample.ratio > 0) Note(key, upsample.ratio, sourceKhz)
+                    else Note(NoteKey.UPSAMPLE_STRETCH, sourceKhz, fmt(info.sampleRate / 1000.0)),
+                ) + reported.notes.filter { it.key == NoteKey.BITS_PADDED },
             )
         }
         val report = withTopContent(reported, info, spectra)

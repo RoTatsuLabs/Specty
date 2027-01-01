@@ -64,12 +64,36 @@ class UpsampleEvidenceTest {
         }
     }
 
+    private fun stretched(src: IntArray, from: Int, to: Int, linear: Boolean) = FloatArray(((src.size - 2).toLong() * to / from).toInt()) {
+        val at = it.toDouble() * from / to
+        val i = at.toInt()
+        val f = at - i
+        val value = if (linear) Math.round(src[i] * (1 - f) + src[i + 1] * f).toDouble() else src[i].toDouble()
+        (value / 32768.0).toFloat()
+    }
+
+    @Test
+    fun crossFamilyRatiosAreCaughtToo() {
+        val cases = listOf(
+            Triple(44_100, 96_000, false), Triple(44_100, 96_000, true),
+            Triple(48_000, 88_200, false), Triple(44_100, 192_000, true),
+        )
+        for ((from, to, linear) in cases) {
+            pcm(stretched(source(200_000, 7), from, to, linear), to).use { p ->
+                val f = UpsampleEvidence.scan(p)
+                val kind = if (linear) UpsampleEvidence.Kind.LINEAR_INTERPOLATION else UpsampleEvidence.Kind.SAMPLE_HOLD
+                assertEquals("$from to $to", kind, f?.kind)
+                assertEquals("$from to $to", from, f?.sourceHz)
+            }
+        }
+    }
+
     @Test
     fun aNativeRecordingShowsNothing() {
         val rnd = Random(4)
         var x = 0.0
         val native = FloatArray(200_000) { x = 0.9 * x + rnd.nextGaussian() * 0.05; x.toFloat().coerceIn(-1f, 1f) }
-        pcm(native, 96_000).use { assertNull(UpsampleEvidence.scan(it)) }
+        for (rate in listOf(88_200, 96_000, 192_000)) pcm(native, rate).use { assertNull(UpsampleEvidence.scan(it)) }
     }
 
     @Test

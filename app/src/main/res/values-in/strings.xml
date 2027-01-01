@@ -313,6 +313,7 @@
     <string name="view_channel">Kn %1$s</string>
     <string name="note_upsample_hold">Setiap sampel diulang %1$s kali, tanda sumber %2$s kHz yang diregangkan ke laju ini dengan sample-and-hold. Ini audio hasil upsample.</string>
     <string name="note_upsample_line">Sampel di antara setiap sampel ke-%1$s berada pada garis lurus, tanda sumber %2$s kHz yang diregangkan ke laju ini dengan interpolasi linear. Ini audio hasil upsample.</string>
+    <string name="note_upsample_stretch">Sampel mengikuti pola persis sumber %1$s kHz yang direntangkan ke %2$s kHz dengan mengulang sampel atau menarik garis di antaranya. Ini audio hasil upsampling.</string>
     <string name="note_floor_at_16bit">Bagian paling sunyi berada pada tingkat derau audio 16-bit, yang sesuai dengan sumber beresolusi CD.</string>
     <string name="note_floor_below_16bit">Bagian paling sunyi lebih sunyi daripada derau 16-bit, sehingga file ini menyimpan resolusi lebih dari CD.</string>
     <plurals name="note_few_sections">
