@@ -127,9 +127,9 @@ jobs:
 
       - name: Prepare signing
         env:
-          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE || secrets.SPECTY_BASE64 }}
-          SIGNING_ALIAS: ${{ secrets.SIGNING_ALIAS || secrets.SPECTY_ALIAS }}
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD || secrets.SPECTY_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.SPECTY_BASE64 }}
+          SIGNING_ALIAS: ${{ secrets.SPECTY_ALIAS }}
+          SIGNING_PASSWORD: ${{ secrets.SPECTY_PASSWORD }}
         run: bash .github/scripts/prepare-signing.sh
 
       - name: Build and package
@@ -139,8 +139,8 @@ jobs:
           APK_VERSION: ${{ steps.version.outputs.apk_version }}
           APP: ${{ env.APP_NAME }}
           OUT_DIR: ${{ github.workspace }}/dist
-          SIGNING_ALIAS: ${{ secrets.SIGNING_ALIAS || secrets.SPECTY_ALIAS }}
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD || secrets.SPECTY_PASSWORD }}
+          SIGNING_ALIAS: ${{ secrets.SPECTY_ALIAS }}
+          SIGNING_PASSWORD: ${{ secrets.SPECTY_PASSWORD }}
         run: bash .github/scripts/build-variants.sh
 
       # Uses the [<version>] changelog section, or [Unreleased] when the version is not written down yet.
