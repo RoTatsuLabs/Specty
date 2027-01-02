@@ -57,6 +57,7 @@ jobs:
     outputs:
       source_sha: ${{ steps.source.outputs.sha }}
       version: ${{ steps.version.outputs.apk_version }}
+      previous_tag: ${{ steps.previous.outputs.tag }}
     steps:
       # The branch picked in the run dialog is the one that gets released.
       - name: Checkout
@@ -241,6 +242,9 @@ jobs:
     if: inputs.push_to_telegram
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Write access only moves refs/telegram/release, which remembers the last commit that was sent.
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -262,6 +266,9 @@ jobs:
 
       - name: Send the APKs
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Used only until the first send has set the ref.
+          SINCE_FALLBACK: ${{ needs.build.outputs.previous_tag }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -273,3 +280,10 @@ jobs:
         run: |
           export COMMIT_SUBJECT="$(git log -1 --format=%s)"
           "$RUNNER_TEMP/telegram/bin/python" .github/scripts/send-telegram.py
+
+      - name: Remember what was sent
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/telegram/release" -f sha="$GITHUB_SHA" -F force=true > /dev/null 2>&1 \
+            || gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/telegram/release -f sha="$GITHUB_SHA" > /dev/null

@@ -9,6 +9,8 @@ from pathlib import Path
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 
+import telegram_changelog
+
 SECRETS = ("TELEGRAM_API_ID", "TELEGRAM_API_HASH", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
 CAPTION_LIMIT = 1024
 
@@ -17,18 +19,26 @@ def caption(count: int) -> str:
     env = os.environ
     repo = env.get("GITHUB_REPOSITORY", "")
     sha = env.get("GITHUB_SHA", "")
-    lines = [f"<b>{html.escape(env.get('APP_NAME', 'Specty'))} {html.escape(env.get('BUILD_CHANNEL', 'Build'))}</b>"]
+    top = [f"<b>{html.escape(env.get('APP_NAME', 'Specty'))} {html.escape(env.get('BUILD_CHANNEL', 'Build'))}</b>"]
     custom = env.get("TELEGRAM_CAPTION", "").strip()
     if custom:
-        lines.append(custom)
-    else:
-        if env.get("COMMIT_SUBJECT"):
-            lines.append(f"<blockquote>{html.escape(env['COMMIT_SUBJECT'])}</blockquote>")
-        lines.append(f'Commit: <a href="https://github.com/{repo}/commit/{sha}"><code>{sha[:7]}</code></a>')
-        lines.append(f"Files: {count} APK")
+        top.append(custom)
+    bottom = [f'Commit: <a href="https://github.com/{repo}/commit/{sha}"><code>{sha[:7]}</code></a>', f"Files: {count} APK"]
     if env.get("RELEASE_TAG"):
-        lines.append(f'<a href="https://github.com/{repo}/releases/tag/{env["RELEASE_TAG"]}">Release notes</a>')
-    return "\n".join(lines)[:CAPTION_LIMIT]
+        bottom.append(f'<a href="https://github.com/{repo}/releases/tag/{env["RELEASE_TAG"]}">Release notes</a>')
+
+    base, found = None, []
+    try:
+        base, found = telegram_changelog.changes(sha)
+    except Exception as error:  # the APKs still go out when the list cannot be read
+        print(f"::warning::Cannot read the changes: {error}")
+    if base:
+        link = f"https://github.com/{repo}/compare/{base[:12]}...{sha[:12]}"
+        room = CAPTION_LIMIT - len("\n".join(top + bottom)) - 4
+        middle = ["", telegram_changelog.render(found, room, link), ""]
+    else:
+        middle = [f"<blockquote>{html.escape(env['COMMIT_SUBJECT'])}</blockquote>"] if env.get("COMMIT_SUBJECT") else []
+    return "\n".join(top + middle + bottom)
 
 
 async def main() -> None:
