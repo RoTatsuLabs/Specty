@@ -32,6 +32,9 @@ object Fmt {
 
     fun size(bytes: Long): String {
         if (bytes <= 0) return DASH
+        // Below a megabyte, "0.0 MB" says nothing: a small cover is a few dozen KB.
+        if (bytes < 1024) return "$bytes B"
+        if (bytes < 1024 * 1024) return String.format(Locale.US, "%.1f KB", bytes / 1024.0)
         val mb = bytes / (1024.0 * 1024.0)
         return if (mb >= 1024) String.format(Locale.US, "%.2f GB", mb / 1024.0) else String.format(Locale.US, "%.1f MB", mb)
     }

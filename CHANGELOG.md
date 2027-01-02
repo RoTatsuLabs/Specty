@@ -44,6 +44,7 @@ TL;DR: A rebuilt Material 3 Expressive interface, clearer verdicts, a stricter u
 
 ### Fixes
 
+- **Small sizes:** Sizes under 1 MB show in KB, so a small cover no longer reads 0.0 MB.
 - **Repeat decoding:** tapping an already analysed track decoded it again. It now opens the saved result.
 - **Rapid taps:** tapping a second track during an analysis could restart the work. It now waits its turn.
 
