@@ -35,7 +35,7 @@ def caption(count: int) -> str:
     if base:
         link = f"https://github.com/{repo}/compare/{base[:12]}...{sha[:12]}"
         room = CAPTION_LIMIT - len("\n".join(top + bottom)) - 4
-        middle = ["", telegram_changelog.render(found, room, link), ""]
+        middle = [telegram_changelog.render(found, room, link)]
     else:
         middle = [f"<blockquote>{html.escape(env['COMMIT_SUBJECT'])}</blockquote>"] if env.get("COMMIT_SUBJECT") else []
     return "\n".join(top + middle + bottom)

@@ -11,7 +11,7 @@ import re
 import urllib.error
 import urllib.request
 
-SECTIONS = (("New", ("feat",)), ("Fixes", ("fix", "perf")))
+SHOWN = ("feat", "fix", "perf")
 SUBJECT = re.compile(r"^(\w+)(?:\([^)]*\))?!?:\s*(.+)$")
 
 
@@ -57,40 +57,27 @@ def changes(head: str, fetch=api):
     return base, [s for s in new if s not in sent]
 
 
-def grouped(found: list) -> list:
-    """(heading, [text]) for the commits a person using the app would notice, newest first."""
-    parsed = [m.groups() for m in (SUBJECT.match(s) for s in reversed(found)) if m]
-    out = []
-    for heading, kinds in SECTIONS:
-        texts = list(dict.fromkeys(text for kind, text in parsed if kind in kinds))
-        if texts:
-            out.append((heading, texts))
-    return out
+def listed(found: list) -> list:
+    """The subjects a person using the app would notice, as written, newest first."""
+    lines = [s for s in reversed(found) if (m := SUBJECT.match(s)) and m.group(1) in SHOWN]
+    return list(dict.fromkeys(lines))
 
 
 def render(found: list, room: int, link: str) -> str:
-    """The grouped list as Telegram HTML in at most [room] characters, ending in a link when not all of it fits."""
-    groups = grouped(found)
-    if not groups:
-        return "No user-facing changes in this build."
-    lines = []
-    for heading, texts in groups:
-        if lines:
-            lines.append(("", False))
-        lines.append((f"<b>{heading}</b>", False))
-        lines += [(f"\u2022 {html.escape(text)}", True) for text in texts]
-    whole = "\n".join(line for line, _ in lines)
-    if len(whole) <= room:
-        return whole
-    total = sum(1 for _, item in lines if item)
-    kept = list(lines)
-    while kept:
-        kept.pop()
-        while kept and not kept[-1][1]:
-            kept.pop()
-        hidden = total - sum(1 for _, item in kept if item)
-        tail = f'\u2026and {hidden} more, <a href="{link}">see all</a>'
-        text = "\n".join([line for line, _ in kept] + [tail])
+    """The list as a Telegram quote in at most [room] characters, ending in a link when not all of it fits."""
+
+    def quote(lines: list) -> str:
+        return "<blockquote>" + "\n".join(html.escape(line) for line in lines) + "</blockquote>"
+
+    lines = listed(found)
+    if not lines:
+        return quote(["No user-facing changes in this build."])
+    text = quote(lines)
+    if len(text) <= room:
+        return text
+    for kept in range(len(lines) - 1, 0, -1):
+        tail = f'\u2026and {len(lines) - kept} more, <a href="{link}">see all</a>'
+        text = quote(lines[:kept]) + "\n" + tail
         if len(text) <= room:
             return text
     return f'<a href="{link}">See the list of changes</a>'
