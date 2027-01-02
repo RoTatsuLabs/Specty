@@ -25,6 +25,7 @@ TL;DR: A rebuilt Material 3 Expressive interface, clearer verdicts, a stricter u
 - **ReplayGain check:** the gain in a file's tags next to the gain its samples call for.
 - **Bitrate over time:** how the bitrate moves through a compressed track, on the Levels tab.
 - **Other copies:** the Overview tab lists the same song elsewhere in your library, ready to compare.
+- **Album and artist pages:** the cover's colours wash across the top, and a short screen gets a smaller cover so the name stays in view.
 - **Fluid:** an optional look where buttons, the nav bar and the analysis dock stretch and merge, menus drip out of their buttons, and a cover shrinks into a drop on its way to a page (Android 13 and later).
 - **New settings:** Tab titles for the navigation bar and Reduce motion.
 

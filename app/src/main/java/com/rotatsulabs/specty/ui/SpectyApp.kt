@@ -268,7 +268,7 @@ fun SpectyApp(viewModel: MainViewModel, onPickFile: () -> Unit, onPickFolder: ()
                             onOpenCollection = { id, bounds, cover ->
                                 // With a cover flying in, the page fades in around it instead of stretching out of the row.
                                 val first = com.rotatsulabs.specty.ui.screens.findCollection(library.tracks, id)?.items?.firstOrNull()
-                                if (first != null) pageFlight.begin(first.uri, cover)
+                                if (first != null) pageFlight.begin(cover?.uri ?: first.uri, cover)
                                 pagesRaw = (pages + id).joinToString("\n")
                             },
                             flight = flight,

@@ -77,6 +77,10 @@ import com.rotatsulabs.specty.data.Track
 import com.rotatsulabs.specty.ui.components.CoverImage
 import com.rotatsulabs.specty.ui.components.Fmt
 import com.rotatsulabs.specty.ui.design.CoverFlight
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import android.net.Uri
 import com.rotatsulabs.specty.ui.design.CoverSource
 import com.rotatsulabs.specty.ui.design.Corners
 import com.rotatsulabs.specty.ui.design.coverTarget
@@ -127,7 +131,14 @@ private fun Modifier.reportBounds(onBounds: (androidx.compose.ui.geometry.Rect) 
 
 /** The cover of a collection, or its initial on a tone picked from the name, so two without art still look apart. */
 @Composable
-private fun CollectionArt(collection: LibraryCollection<Track>, shape: Shape, sizePx: Int, initial: TextStyle, modifier: Modifier = Modifier) {
+private fun CollectionArt(
+    collection: LibraryCollection<Track>,
+    shape: Shape,
+    sizePx: Int,
+    initial: TextStyle,
+    modifier: Modifier = Modifier,
+    uri: Uri = collection.items.first().uri,
+) {
     val scheme = MaterialTheme.colorScheme
     val tones = listOf(
         scheme.primaryContainer to scheme.onPrimaryContainer,
@@ -135,7 +146,7 @@ private fun CollectionArt(collection: LibraryCollection<Track>, shape: Shape, si
         scheme.tertiaryContainer to scheme.onTertiaryContainer,
     )
     val (container, content) = tones[Math.floorMod(collection.id.hashCode(), tones.size)]
-    CoverImage(uri = collection.items.first().uri, shape = shape, modifier = modifier, sizePx = sizePx) {
+    CoverImage(uri = uri, shape = shape, modifier = modifier, sizePx = sizePx) {
         Box(Modifier.fillMaxSize().clip(shape).background(container), contentAlignment = Alignment.Center) {
             val name = collection.key
             if (name == null) {
@@ -203,7 +214,7 @@ internal fun AlbumCard(
     MorphSurface(
         modifier.reportBounds { bounds = it }, corners = Corners(24.dp), color = Color.Transparent,
         contentColor = scheme.onSurface,
-        onClick = { onClick(bounds, CoverSource(coverBounds, spec, 360)) },
+        onClick = { onClick(bounds, CoverSource(coverBounds, spec, 360, c.items.first().uri)) },
     ) {
         Column(Modifier.fillMaxWidth().padding(6.dp)) {
             val uri = c.items.first().uri
@@ -241,7 +252,7 @@ internal fun ArtistRow(
     val scheme = MaterialTheme.colorScheme
     MorphSurface(
         modifier.fillMaxWidth().reportBounds { bounds = it }, corners = corners, color = scheme.surfaceContainerLow,
-        onClick = { onClick(bounds, CoverSource(coverBounds, com.rotatsulabs.specty.ui.design.CoverSpec.Circle, 192)) },
+        onClick = { onClick(bounds, CoverSource(coverBounds, com.rotatsulabs.specty.ui.design.CoverSpec.Circle, 192, c.items.first().uri)) },
     ) {
         Row(
             Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -386,19 +397,25 @@ private fun CollectionHero(
     } else {
         com.rotatsulabs.specty.ui.heroCoverSpec(com.rotatsulabs.specty.ui.LocalRowStyle.current)
     }
-    val lead = collection.items.first().uri
+    // The picture that was tapped, when it is one of this page's; the list sorts tracks its own way.
+    val tapped = heroFlight?.uri
+    val lead = tapped?.takeIf { uri -> collection.items.any { it.uri == uri } } ?: collection.items.first().uri
+    // A short screen (a phone on its side) keeps room for the name and the tracks.
+    val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height
+    val short = with(androidx.compose.ui.platform.LocalDensity.current) { window.toDp() } < 500.dp
     // The text waits for the cover to land, then fades in under it.
     val settled by animateFloatAsState(
         if (heroFlight?.pending(lead) == true) 0f else 1f,
         androidx.compose.animation.core.tween(260), label = "heroText",
     )
     Column(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(top = 64.dp, start = 24.dp, end = 24.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().coverWash(lead, settled, scheme.surface).statusBarsPadding().padding(top = 64.dp, start = 24.dp, end = 24.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CollectionArt(
             collection, spec.toShape(), 768, MaterialTheme.typography.displayLarge,
-            Modifier.size(if (artistPage) 176.dp else 232.dp).coverTarget(heroFlight, lead, spec, 768),
+            Modifier.size(if (short) 132.dp else if (artistPage) 176.dp else 232.dp).coverTarget(heroFlight, lead, spec, 768),
+            uri = lead,
         )
         Column(
             Modifier.padding(top = 20.dp).graphicsLayer { alpha = settled },
@@ -430,6 +447,36 @@ private fun CollectionHero(
                 style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+/**
+ * The cover's colours washed across the top of its page. The picture is shrunk to a few pixels and stretched back, so
+ * only soft areas of colour remain, fading into [surface].
+ */
+@Composable
+private fun Modifier.coverWash(uri: Uri, strength: Float, surface: Color): Modifier {
+    val context = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val wash by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, uri) {
+        val art = com.rotatsulabs.specty.data.CoverArt.load(context, uri, 180)
+        value = art?.let {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                val half = android.graphics.Bitmap.createScaledBitmap(it, 48, 48, true)
+                android.graphics.Bitmap.createScaledBitmap(half, 12, 12, true).asImageBitmap()
+            }
+        }
+    }
+    val image = wash ?: return this
+    return clipToBounds().drawBehind {
+        val side = maxOf(size.width, size.height).toInt()
+        drawImage(
+            image,
+            dstOffset = androidx.compose.ui.unit.IntOffset((size.width.toInt() - side) / 2, (size.height.toInt() - side) / 2),
+            dstSize = androidx.compose.ui.unit.IntSize(side, side),
+            alpha = 0.4f * strength,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+        )
+        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0.25f to Color.Transparent, 1f to surface))
     }
 }
 

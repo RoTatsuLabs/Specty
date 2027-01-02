@@ -45,9 +45,11 @@ import com.rotatsulabs.specty.kit.fluidSupported
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * The outline of a cover: the cookie, or a rounded rectangle. The radius is in dp so the same spec describes the same
@@ -73,7 +75,13 @@ class CoverSpec private constructor(val cookie: Boolean, val radiusDp: Float) {
 }
 
 /** Where a tapped cover sits, what shape it has and which bitmap size the list already has cached. */
-class CoverSource(val bounds: Rect?, val shape: CoverSpec, val sizePx: Int)
+class CoverSource(
+    val bounds: Rect?,
+    val shape: CoverSpec,
+    val sizePx: Int,
+    /** The picture the tapped cover shows, where that may not be the one the page would pick. */
+    val uri: Uri? = null,
+)
 
 /**
  * The cover that travels between a list and a page. The list records the tapped cover, the page's own cover reports
@@ -94,6 +102,8 @@ class CoverFlight {
         internal set
 
     internal var source: CoverSource? = null
+    /** True when there is no picture to carry, so the covers stay put both ways. */
+    internal var grounded = false
     internal var target: Rect? by mutableStateOf(null)
 
     /** Where the page's cover stood when it began to leave, which the flight home starts from. */
@@ -106,6 +116,7 @@ class CoverFlight {
         this.source = source?.takeIf { it.bounds != null }
         this.uri = uri
         target = null
+        grounded = false
         waiting = this.source != null
     }
 
@@ -148,6 +159,7 @@ fun CoverFlightLayer(flight: CoverFlight, open: Boolean, currentUri: Uri?, pose:
     var wasOpen by remember { mutableStateOf(false) }
     // The drop needs longer in the air than the plain flight, or its shrinking is over before it is seen.
     val fluid = LocalFluid.current && fluidSupported
+    val context = LocalContext.current.applicationContext
     LaunchedEffect(open) {
         val uri = flight.uri
         val source = flight.source
@@ -165,14 +177,21 @@ fun CoverFlightLayer(flight: CoverFlight, open: Boolean, currentUri: Uri?, pose:
                 flight.waiting = false
                 return@LaunchedEffect
             }
+            // A file without a picture would travel as a blank disc, losing the letter or icon its cover shows.
+            if (CoverArt.load(context, uri, flight.targetPx) == null) {
+                flight.grounded = true
+                flight.waiting = false
+                return@LaunchedEffect
+            }
             flight.flying = true
             flight.waiting = false
-            flight.progress.animateTo(1f, if (fluid) spring(dampingRatio = 0.75f, stiffness = 140f) else spring(dampingRatio = 0.62f, stiffness = 300f))
+            // No bounce: the cover eases into its place and stops there.
+            flight.progress.animateTo(1f, spring(dampingRatio = 1f, stiffness = if (fluid) 190f else 320f, visibilityThreshold = 0.001f))
             flight.flying = false
         } else if (wasOpen) {
             wasOpen = false
             val from = flight.target
-            if (uri == null || source == null || from == null) {
+            if (uri == null || source == null || from == null || flight.grounded) {
                 flight.flying = false
                 return@LaunchedEffect
             }
@@ -180,7 +199,7 @@ fun CoverFlightLayer(flight: CoverFlight, open: Boolean, currentUri: Uri?, pose:
             flight.anchor = pose?.map(from) ?: from
             flight.flying = true
             flight.progress.snapTo(1f)
-            flight.progress.animateTo(0f, if (fluid) spring(dampingRatio = 0.8f, stiffness = 170f) else spring(dampingRatio = 0.72f, stiffness = 380f))
+            flight.progress.animateTo(0f, spring(dampingRatio = 1f, stiffness = if (fluid) 230f else 380f, visibilityThreshold = 0.001f))
             flight.flying = false
             flight.anchor = null
         }
@@ -227,7 +246,7 @@ private fun TravellingCover(flight: CoverFlight, uri: Uri, fluid: Boolean, modif
         val t = p.coerceIn(0f, 1f)
         // How much of a drop the cover is: none at either end, all of it half way.
         val melt = if (fluid) sin(t * PI.toFloat()) else 0f
-        val full = boxAt(p)
+        val full = boxAt(t)
         val width = (full.width * (1f - Shrink * melt)).coerceAtLeast(1f)
         val height = (full.height * (1f - Shrink * melt)).coerceAtLeast(1f)
         var left = full.center.x - width / 2f
@@ -238,45 +257,53 @@ private fun TravellingCover(flight: CoverFlight, uri: Uri, fluid: Boolean, modif
         if (morphs.size == 1) {
             morphs[0].toPath(t, path)
         } else if (t < 0.5f) {
-            // Round early and stay round through the middle.
-            morphs[0].toPath((t * 2.8f).coerceAtMost(1f), path)
+            morphs[0].toPath(ease(t * 2.4f), path)
         } else {
-            morphs[1].toPath(((t - 0.5f) * 2.8f - 0.4f).coerceIn(0f, 1f), path)
+            morphs[1].toPath(ease((t - 0.5f) * 2.4f - 0.2f), path)
         }
         matrix.setScale(width, height)
         matrix.postTranslate(left, top)
         path.transform(matrix)
-        if (melt > 0.02f) {
-            // What is left behind on the way: a smaller drop toward where the cover came from, still joined to it.
-            val behind = if (flight.progress.targetValue > 0.5f) t - Lag * melt else t + Lag * melt
-            val tail = boxAt(behind.coerceIn(0f, 1f)).center
-            val radius = minOf(width, height) * 0.24f * melt
-            val head = full.center
-            val dx = tail.x - head.x
-            val dy = tail.y - head.y
-            val length = hypot(dx, dy)
-            if (length > 1f) {
-                // Unit vector across the line between the two, for the neck's sides.
-                val nx = -dy / length
-                val ny = dx / length
-                val wide = minOf(width, height) * 0.34f
-                val waist = radius * 0.55f
-                val midX = head.x + dx / 2f
-                val midY = head.y + dy / 2f
-                val neck = Path().apply {
-                    moveTo(head.x + nx * wide, head.y + ny * wide)
-                    quadTo(midX + nx * waist, midY + ny * waist, tail.x + nx * radius, tail.y + ny * radius)
-                    lineTo(tail.x - nx * radius, tail.y - ny * radius)
-                    quadTo(midX - nx * waist, midY - ny * waist, head.x - nx * wide, head.y - ny * wide)
-                    close()
+        if (fluid) {
+            // The faster it moves the more it draws out behind, like a drop of water; at rest it is whole again.
+            val speed = flight.progress.velocity
+            val stretch = (abs(speed) / FullStretchSpeed).coerceAtMost(1f) * melt
+            val dx = to.center.x - from.center.x
+            val dy = to.center.y - from.center.y
+            val travel = hypot(dx, dy)
+            if (stretch > 0.04f && travel > 1f) {
+                val head = full.center
+                val big = minOf(width, height) / 2f
+                val small = big * (1f - 0.6f * stretch)
+                val reach = minOf(big * 1.1f * stretch, travel * 0.5f)
+                val way = if (speed >= 0f) -1f else 1f
+                val ux = way * dx / travel
+                val uy = way * dy / travel
+                val tail = androidx.compose.ui.geometry.Offset(head.x + ux * reach, head.y + uy * reach)
+                // Nothing to add while the small end still lies inside the large one.
+                if (reach + small > big) {
+                    // The two sides run straight along the tangents of both circles, so the outline has no waist.
+                    val cos = ((big - small) / reach).coerceIn(-1f, 1f)
+                    val sin = sqrt(1f - cos * cos)
+                    val ax = ux * cos - uy * sin
+                    val ay = uy * cos + ux * sin
+                    val bx = ux * cos + uy * sin
+                    val by = uy * cos - ux * sin
+                    val drop = Path().apply {
+                        moveTo(head.x + ax * big, head.y + ay * big)
+                        lineTo(tail.x + ax * small, tail.y + ay * small)
+                        lineTo(tail.x + bx * small, tail.y + by * small)
+                        lineTo(head.x + bx * big, head.y + by * big)
+                        close()
+                    }
+                    path.op(drop, Path.Op.UNION)
+                    path.op(Path().apply { addCircle(tail.x, tail.y, small, Path.Direction.CW) }, Path.Op.UNION)
+                    // The picture covers the tail too.
+                    left = minOf(left, tail.x - small)
+                    top = minOf(top, tail.y - small)
+                    right = maxOf(right, tail.x + small)
+                    bottom = maxOf(bottom, tail.y + small)
                 }
-                path.op(neck, Path.Op.UNION)
-                path.op(Path().apply { addCircle(tail.x, tail.y, radius, Path.Direction.CW) }, Path.Op.UNION)
-                // The picture covers the tail too.
-                left = minOf(left, tail.x - radius)
-                top = minOf(top, tail.y - radius)
-                right = maxOf(right, tail.x + radius)
-                bottom = maxOf(bottom, tail.y + radius)
             }
         }
         val drawn = androidx.compose.ui.geometry.Size(right - left, bottom - top)
@@ -303,7 +330,12 @@ private fun TravellingCover(flight: CoverFlight, uri: Uri, fluid: Boolean, modif
     }
 }
 
+private fun ease(x: Float): Float {
+    val c = x.coerceIn(0f, 1f)
+    return c * c * (3f - 2f * c)
+}
+
 /** How much smaller the cover gets as a drop, at its smallest. */
-private const val Shrink = 0.45f
-/** How far behind, as a share of the way, the drop it leaves is. */
-private const val Lag = 0.3f
+private const val Shrink = 0.18f
+/** The speed, in flights per second, at which the drop is drawn out all the way. */
+private const val FullStretchSpeed = 3.5f
